@@ -10,11 +10,11 @@ VALUES
 
 INSERT INTO users (name, username, email, hashed_password, profile_picture, is_admin)
 VALUES
-('Alice Santos', 'alice', 'alice@example.com', 'hashed_pw_1', 1, TRUE),
-('Bruno Costa', 'bruno', 'bruno@example.com', 'hashed_pw_2', 2, FALSE),
-('Carla Ribeiro', 'carla', 'carla@example.com', 'hashed_pw_3', NULL, FALSE),
-('David Lima', 'david', 'david@example.com', 'hashed_pw_4', NULL, FALSE),
-('Eva Torres', 'eva', 'eva@example.com', 'hashed_pw_5', NULL, FALSE);
+('Alice Santos', 'alice', 'alice@example.com', '$argon2i$v=19$m=65536,t=4,p=1$YUJUb0luZmRuUWZZWU5LSg$YaVnFVt0j5i4gHBGsiuyX//eN9q3XnOwsKJdYwyr4wE', 1, TRUE),
+('Bruno Costa', 'bruno', 'bruno@example.com', '$argon2i$v=19$m=65536,t=4,p=1$Wk9uV1Fxc3Y4L0QuaTAyZg$Vp7useg5THxBQUJGOxtXmxylKMJlcdNQ0CKRvS2dVgs', 2, FALSE),
+('Carla Ribeiro', 'carla', 'carla@example.com', '$argon2i$v=19$m=65536,t=4,p=1$NnB4R0ZSbHlTOHVaLjVpRg$lCv3kyn6/cf0aujErpwwspig+dUnxw8J2ahYXByLNwo', NULL, FALSE),
+('David Lima', 'david', 'david@example.com', '$argon2i$v=19$m=65536,t=4,p=1$TTA1MENWdFRPenROVndxTg$QDPNZdEdpAmJM7I5c3/IIgDlUBCFoUlgFKhdupCGn5U', NULL, FALSE),
+('Eva Torres', 'eva', 'eva@example.com', '$argon2i$v=19$m=65536,t=4,p=1$bFdHd1k5YmoyNWVzTFNCVQ$3/XtM5yEFmuuSdTunFkL5MEDQb6OhTUklDIVJB2CAf8', NULL, FALSE);
 
 INSERT INTO categories (name)
 VALUES

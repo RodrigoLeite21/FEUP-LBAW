@@ -1,0 +1,171 @@
+CREATE
+OR REPLACE FUNCTION update_campaign_raised_amount () RETURNS TRIGGER AS $BODY$
+BEGIN
+  UPDATE campaigns
+  SET raised_amount = raised_amount + NEW.amount,
+      updated_at = NOW()
+  WHERE id = NEW.campaign_id;
+
+  RETURN NEW;
+END;
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_update_raised_amount
+AFTER INSERT ON contributions FOR EACH ROW
+EXECUTE FUNCTION update_campaign_raised_amount ();
+
+CREATE
+OR REPLACE FUNCTION decrease_campaign_raised_amount () RETURNS TRIGGER AS $BODY$
+DECLARE
+  contrib RECORD;
+BEGIN
+  SELECT * INTO contrib FROM contributions WHERE refund_id = NEW.id;
+
+  IF contrib.campaign_id IS NOT NULL THEN
+    UPDATE campaigns
+    SET raised_amount = GREATEST(0, raised_amount - contrib.amount),
+        updated_at = NOW()
+    WHERE id = contrib.campaign_id;
+  END IF;
+
+  RETURN NEW;
+END
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_decrease_raised_amount
+AFTER INSERT ON refunds FOR EACH ROW
+EXECUTE FUNCTION decrease_campaign_raised_amount ();
+
+CREATE
+OR REPLACE FUNCTION complete_campaign_if_goal_met () RETURNS TRIGGER AS $BODY$
+DECLARE
+  current_goal NUMERIC;
+  new_total NUMERIC;
+BEGIN
+  SELECT goal_amount, raised_amount INTO current_goal, new_total
+  FROM campaigns
+  WHERE id = NEW.campaign_id;
+
+  IF new_total >= current_goal THEN
+    UPDATE campaigns
+    SET status = 'completed',
+        updated_at = NOW()
+    WHERE id = NEW.campaign_id;
+
+    INSERT INTO notifications (user_id, message)
+    SELECT creator_id, 'Your campaign has reached its goal and is now completed!'
+    FROM campaigns
+    WHERE id = NEW.campaign_id;
+  END IF;
+
+  RETURN NEW;
+END
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_auto_complete_campaign
+AFTER INSERT ON contributions FOR EACH ROW
+EXECUTE FUNCTION complete_campaign_if_goal_met ();
+
+CREATE
+OR REPLACE FUNCTION suspend_campaign_if_expired () RETURNS TRIGGER AS $BODY$
+BEGIN
+  IF NEW.deadline < CURRENT_DATE AND NEW.status = 'active' THEN
+    NEW.status := 'canceled';
+  END IF;
+  RETURN NEW;
+END
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_suspend_expired_campaign BEFORE
+UPDATE ON campaigns FOR EACH ROW
+EXECUTE FUNCTION suspend_campaign_if_expired ();
+
+CREATE
+OR REPLACE FUNCTION notify_campaign_owner_on_comment () RETURNS TRIGGER AS $BODY$
+DECLARE
+  creator_id INT;
+BEGIN
+  SELECT creator_id INTO creator_id FROM campaigns WHERE id = NEW.campaign_id;
+
+  IF creator_id IS NOT NULL THEN
+    INSERT INTO notifications (user_id, message)
+    VALUES (creator_id, 'New comment on your campaign.');
+  END IF;
+
+  RETURN NEW;
+END
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_notify_on_comment
+AFTER INSERT ON comments FOR EACH ROW
+EXECUTE FUNCTION notify_campaign_owner_on_comment ();
+
+CREATE
+OR REPLACE FUNCTION notify_owner_on_contribution () RETURNS TRIGGER AS $BODY$
+DECLARE
+  creator_id INT;
+BEGIN
+  SELECT creator_id INTO creator_id FROM campaigns WHERE id = NEW.campaign_id;
+
+  IF creator_id IS NOT NULL THEN
+    INSERT INTO notifications (user_id, message)
+    VALUES (creator_id, 'Your campaign received a new contribution!');
+  END IF;
+
+  RETURN NEW;
+END
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_notify_on_contribution
+AFTER INSERT ON contributions FOR EACH ROW
+EXECUTE FUNCTION notify_owner_on_contribution ();
+
+CREATE
+OR REPLACE FUNCTION notify_admins_on_report () RETURNS TRIGGER AS $BODY$
+BEGIN
+  INSERT INTO notifications (user_id, message)
+  SELECT id, 'A new report has been filed and requires review.'
+  FROM users WHERE is_admin = TRUE;
+
+  RETURN NEW;
+END
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_notify_admin_on_report
+AFTER INSERT ON reports FOR EACH ROW
+EXECUTE FUNCTION notify_admins_on_report ();
+
+CREATE
+OR REPLACE FUNCTION notify_reporter_on_status_change () RETURNS TRIGGER AS $BODY$
+DECLARE
+  msg TEXT;
+BEGIN
+  IF OLD.status <> NEW.status THEN
+    msg := 'Your report status has been updated to ' || NEW.status;
+    INSERT INTO notifications (user_id, message)
+    VALUES (OLD.reporter_id, msg);
+  END IF;
+  RETURN NEW;
+END
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_notify_reporter_status_change
+AFTER
+UPDATE ON reports FOR EACH ROW
+EXECUTE FUNCTION notify_reporter_on_status_change ();
+
+CREATE
+OR REPLACE FUNCTION anonymize_deleted_user () RETURNS TRIGGER AS $BODY$
+BEGIN
+  IF NEW.is_deleted = TRUE AND OLD.is_deleted = FALSE THEN
+    NEW.name := 'Deleted User';
+    NEW.username := 'deleted_' || NEW.id;
+    NEW.email := 'deleted_' || NEW.id || '@deleted.local';
+  END IF;
+  RETURN NEW;
+END
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_anonymize_deleted_user BEFORE
+UPDATE ON users FOR EACH ROW
+EXECUTE FUNCTION anonymize_deleted_user ();

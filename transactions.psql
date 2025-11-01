@@ -1,0 +1,98 @@
+BEGIN TRANSACTION;
+
+SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+
+-- Insert new campaign
+INSERT INTO campaigns (creator_id, category_id, title, description, goal_amount, deadline)
+ VALUES ($creator_id, $category_id, $title, $description, $goal_amount, $deadline);
+
+-- Assign creator as campaign manager
+INSERT INTO campaign_managers (campaign_id, user_id, is_creator)
+ VALUES (currval('campaigns_id_seq'), $creator_id, TRUE);
+
+END TRANSACTION;
+
+BEGIN TRANSACTION;
+
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+
+-- Insert contribution
+INSERT INTO contributions (campaign_id, user_id, amount)
+ VALUES ($campaign_id, $user_id, $amount);
+
+-- Update campaign’s raised amount
+UPDATE campaigns
+SET raised_amount = raised_amount + $amount,
+    updated_at = NOW()
+WHERE id = $campaign_id;
+
+END TRANSACTION;
+
+BEGIN TRANSACTION;
+
+SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+
+-- Insert refund record
+INSERT INTO refunds (refund_amount, user_id)
+ VALUES ($refund_amount, $user_id);
+
+-- Link refund to contribution
+UPDATE contributions
+SET refund_id = currval('refunds_id_seq')
+WHERE id = $contribution_id;
+
+-- Decrease campaign raised amount
+UPDATE campaigns
+SET raised_amount = raised_amount - $refund_amount,
+    updated_at = NOW()
+WHERE id = $campaign_id;
+
+-- Update campaign status only if below goal
+UPDATE campaigns
+SET status = 'active'
+WHERE id = $campaign_id
+  AND raised_amount < goal_amount
+  AND status = 'completed';
+
+END TRANSACTION;
+
+BEGIN TRANSACTION;
+
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+
+-- Insert new comment
+INSERT INTO comments (campaign_id, user_id, content)
+ VALUES ($campaign_id, $user_id, $content);
+
+-- Create notification for campaign creator
+INSERT INTO notifications (user_id, message)
+ VALUES ($creator_id, $message);
+
+-- Link notification to comment
+INSERT INTO notifications_comments (id, comment_id)
+ VALUES (currval('notifications_id_seq'), currval('comments_id_seq'));
+
+END TRANSACTION;
+
+BEGIN TRANSACTION;
+
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE READ ONLY;
+
+-- Get campaign information
+SELECT title, goal_amount, raised_amount, deadline, status
+FROM campaigns
+WHERE id = $campaign_id;
+
+-- Get summary of contributions
+SELECT COUNT(*) AS total_contributions, SUM(amount) AS total_amount
+FROM contributions
+WHERE campaign_id = $campaign_id;
+
+-- Get latest campaign updates
+SELECT message, created_at
+FROM campaign_updates
+WHERE campaign_id = $campaign_id
+ORDER BY created_at DESC
+LIMIT 5;
+
+END TRANSACTION;

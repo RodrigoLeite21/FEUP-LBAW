@@ -288,3 +288,56 @@ $BODY$ LANGUAGE plpgsql;
 CREATE TRIGGER trg_prevent_self_contribution
 BEFORE INSERT ON contributions FOR EACH ROW
 EXECUTE FUNCTION prevent_self_contribution();
+
+
+CREATE OR REPLACE FUNCTION check_user_can_be_deleted()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM campaigns
+    WHERE creator_id = NEW.id AND status = 'active'
+  ) THEN
+    RAISE EXCEPTION 'Cannot delete user with active campaigns.';
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_check_user_can_be_deleted
+BEFORE UPDATE OF is_deleted ON users
+FOR EACH ROW
+WHEN (OLD.is_deleted = FALSE AND NEW.is_deleted = TRUE)
+EXECUTE FUNCTION check_user_can_be_deleted();
+
+
+CREATE OR REPLACE FUNCTION turn_contributions_invalid()
+RETURNS TRIGGER AS $BODY$
+BEGIN
+  IF (OLD.status IS DISTINCT FROM NEW.status AND NEW.status = 'suspended') THEN
+    UPDATE contributions
+      SET is_invalid = TRUE
+    WHERE campaign_id = NEW.id;
+  END IF;
+  RETURN NEW;
+END;
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_invalidate_contributions
+AFTER UPDATE OF status ON campaigns
+FOR EACH ROW
+WHEN (NEW.status = 'suspended')
+EXECUTE FUNCTION turn_contributions_invalid();
+
+
+CREATE OR REPLACE FUNCTION update_comment_time()
+RETURNS TRIGGER AS $BODY$
+BEGIN
+   NEW.updated_at := NOW();
+   RETURN NEW;
+END;
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_update_comments
+BEFORE UPDATE OF content ON comments
+FOR EACH ROW
+EXECUTE FUNCTION update_comment_time();

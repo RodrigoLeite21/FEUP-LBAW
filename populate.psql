@@ -60,11 +60,11 @@ VALUES
 (3, 5, 100.00, FALSE, 1),
 (5, 1, 25.00, FALSE, 2);
 
-INSERT INTO comments (campaign_id, user_id, content)
+INSERT INTO comments (campaign_id, user_id, content, created_at, updated_at)
 VALUES
-(1, 2, 'Excelente iniciativa!'),
-(3, 5, 'Mal posso esperar para ajudar nesta causa.'),
-(2, 4, 'Muito interessante o projeto!');
+(1, 2, 'Excelente iniciativa!', '2025-10-01 12:00:00', NULL),
+(3, 5, 'Mal posso esperar para ajudar nesta causa.', '2025-10-03 12:04:08', '2025-10-04 17:06:07'),
+(2, 4, 'Muito interessante o projeto!','2025-10-08 09:00:00', NULL);
 
 INSERT INTO follows (user_id, campaign_id)
 VALUES

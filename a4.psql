@@ -98,6 +98,7 @@ CREATE TABLE contributions (
     user_id INT REFERENCES users (id) ON DELETE SET NULL,
     amount NUMERIC(12, 2) NOT NULL CHECK (amount > 0),
     is_anonymous BOOLEAN NOT NULL DEFAULT FALSE,
+    is_invalid BOOLEAN NOT NULL DEFAULT FALSE,
     refund_id INT REFERENCES refunds (id) DEFAULT NULL,
     created_at DATE NOT NULL DEFAULT NOW()
 );
@@ -109,8 +110,8 @@ CREATE TABLE comments (
     campaign_id INT NOT NULL REFERENCES campaigns (id) ON DELETE CASCADE,
     user_id INT REFERENCES users (id) ON DELETE SET NULL,
     content TEXT NOT NULL,
-    created_at DATE NOT NULL DEFAULT NOW(),
-    updated_at DATE
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP
 );
 
 DROP TABLE IF EXISTS follows;

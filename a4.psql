@@ -71,7 +71,7 @@ CREATE TABLE campaign_updates (
     campaign_id INT NOT NULL REFERENCES campaigns (id) ON DELETE CASCADE,
     manager_id INT REFERENCES campaign_managers (id) ON DELETE SET NULL,
     message TEXT NOT NULL,
-    created_at DATE DEFAULT NOW()
+    created_at DATE NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE campaign_media (
@@ -139,7 +139,7 @@ CREATE TABLE reports (
     reported_comment_id INT REFERENCES comments (id) ON DELETE CASCADE,
     reason TEXT,
     status report_status NOT NULL DEFAULT 'pending',
-    created_at DATE DEFAULT NOW(),
+    created_at NOT NULL DATE DEFAULT NOW(),
     CONSTRAINT one_target CHECK (
         (
             reported_campaign_id IS NOT NULL

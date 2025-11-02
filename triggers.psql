@@ -1,5 +1,5 @@
 CREATE
-OR REPLACE FUNCTION update_campaign_raised_amount () RETURNS TRIGGER AS $BODY$
+OR REPLACE FUNCTION update_campaign_raised_amount() RETURNS TRIGGER AS $BODY$
 BEGIN
   UPDATE campaigns
   SET raised_amount = raised_amount + NEW.amount,
@@ -12,10 +12,10 @@ $BODY$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trg_update_raised_amount
 AFTER INSERT ON contributions FOR EACH ROW
-EXECUTE FUNCTION update_campaign_raised_amount ();
+EXECUTE FUNCTION update_campaign_raised_amount();
 
 CREATE
-OR REPLACE FUNCTION decrease_campaign_raised_amount () RETURNS TRIGGER AS $BODY$
+OR REPLACE FUNCTION decrease_campaign_raised_amount() RETURNS TRIGGER AS $BODY$
 DECLARE
   contrib RECORD;
 BEGIN
@@ -29,15 +29,15 @@ BEGIN
   END IF;
 
   RETURN NEW;
-END
+END;
 $BODY$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trg_decrease_raised_amount
 AFTER INSERT ON refunds FOR EACH ROW
-EXECUTE FUNCTION decrease_campaign_raised_amount ();
+EXECUTE FUNCTION decrease_campaign_raised_amount();
 
 CREATE
-OR REPLACE FUNCTION complete_campaign_if_goal_met () RETURNS TRIGGER AS $BODY$
+OR REPLACE FUNCTION complete_campaign_if_goal_met() RETURNS TRIGGER AS $BODY$
 DECLARE
   current_goal NUMERIC;
   new_total NUMERIC;
@@ -59,12 +59,12 @@ BEGIN
   END IF;
 
   RETURN NEW;
-END
+END;
 $BODY$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trg_auto_complete_campaign
 AFTER INSERT ON contributions FOR EACH ROW
-EXECUTE FUNCTION complete_campaign_if_goal_met ();
+EXECUTE FUNCTION complete_campaign_if_goal_met();
 
 CREATE
 OR REPLACE FUNCTION suspend_campaign_if_expired () RETURNS TRIGGER AS $BODY$
@@ -73,89 +73,124 @@ BEGIN
     NEW.status := 'canceled';
   END IF;
   RETURN NEW;
-END
+END;
 $BODY$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trg_suspend_expired_campaign BEFORE
 UPDATE ON campaigns FOR EACH ROW
-EXECUTE FUNCTION suspend_campaign_if_expired ();
+EXECUTE FUNCTION suspend_campaign_if_expired();
 
-CREATE
-OR REPLACE FUNCTION notify_campaign_owner_on_comment () RETURNS TRIGGER AS $BODY$
+
+CREATE OR REPLACE FUNCTION notify_campaign_managers_on_comment()
+RETURNS TRIGGER AS $BODY$
 DECLARE
-  creator_id INT;
+  campaign_title TEXT;
 BEGIN
-  SELECT creator_id INTO creator_id FROM campaigns WHERE id = NEW.campaign_id;
+  SELECT title INTO campaign_title
+  FROM campaigns
+  WHERE id = NEW.campaign_id;
 
-  IF creator_id IS NOT NULL THEN
+  WITH inserted AS (
     INSERT INTO notifications (user_id, message)
-    VALUES (creator_id, 'New comment on your campaign.');
-  END IF;
+    SELECT
+      cm.user_id,
+      format('New comment on campaign "%s".', COALESCE(campaign_title, ''))
+    FROM campaign_managers cm
+    JOIN campaigns c ON c.id = NEW.campaign_id
+    WHERE cm.campaign_id = NEW.campaign_id
+    RETURNING id
+  )
+  INSERT INTO notifications_comments (id, comment_id)
+  SELECT id, NEW.id
+  FROM inserted;
 
   RETURN NEW;
-END
+END;
 $BODY$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trg_notify_on_comment
 AFTER INSERT ON comments FOR EACH ROW
-EXECUTE FUNCTION notify_campaign_owner_on_comment ();
+EXECUTE FUNCTION notify_campaign_managers_on_comment();
 
-CREATE
-OR REPLACE FUNCTION notify_owner_on_contribution () RETURNS TRIGGER AS $BODY$
+
+CREATE OR REPLACE FUNCTION notify_campaign_managers_on_contribution()
+RETURNS TRIGGER AS $BODY$
 DECLARE
-  creator_id INT;
+  campaign_title TEXT;
 BEGIN
-  SELECT creator_id INTO creator_id FROM campaigns WHERE id = NEW.campaign_id;
+  SELECT title INTO campaign_title
+  FROM campaigns
+  WHERE id = NEW.campaign_id;
 
-  IF creator_id IS NOT NULL THEN
+  WITH inserted AS (
     INSERT INTO notifications (user_id, message)
-    VALUES (creator_id, 'Your campaign received a new contribution!');
-  END IF;
+    SELECT
+      cm.user_id,
+      format('%s received a new contribution!', COALESCE(c.title, ''))
+    FROM campaign_managers cm
+    JOIN campaigns c ON c.id = NEW.campaign_id
+    WHERE cm.campaign_id = NEW.campaign_id
+    RETURNING id
+  )
+  INSERT INTO notifications_contributions (id, contribution_id)
+  SELECT id, NEW.id
+  FROM inserted;
 
   RETURN NEW;
-END
+END;
 $BODY$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trg_notify_on_contribution
 AFTER INSERT ON contributions FOR EACH ROW
-EXECUTE FUNCTION notify_owner_on_contribution ();
+EXECUTE FUNCTION notify_campaign_managers_on_contribution();
 
-CREATE
-OR REPLACE FUNCTION notify_admins_on_report () RETURNS TRIGGER AS $BODY$
+
+CREATE OR REPLACE FUNCTION notify_admins_on_report() RETURNS TRIGGER AS $BODY$
 BEGIN
-  INSERT INTO notifications (user_id, message)
-  SELECT id, 'A new report has been filed and requires review.'
-  FROM users WHERE is_admin = TRUE;
+  WITH inserted AS (
+    INSERT INTO notifications (user_id, message)
+    SELECT id, 'A new report has been filed and requires review.'
+    FROM users
+    WHERE is_admin = TRUE
+    RETURNING id
+  )
+  INSERT INTO notifications_reports (id, report_id)
+  SELECT id, NEW.id
+  FROM inserted;
 
   RETURN NEW;
-END
+END;
 $BODY$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trg_notify_admin_on_report
 AFTER INSERT ON reports FOR EACH ROW
-EXECUTE FUNCTION notify_admins_on_report ();
+EXECUTE FUNCTION notify_admins_on_report();
 
-CREATE
-OR REPLACE FUNCTION notify_reporter_on_status_change () RETURNS TRIGGER AS $BODY$
+CREATE OR REPLACE FUNCTION notify_reporter_on_status_change() RETURNS TRIGGER AS $BODY$
 DECLARE
   msg TEXT;
+  notif_id INT;
 BEGIN
   IF OLD.status <> NEW.status THEN
     msg := 'Your report status has been updated to ' || NEW.status;
     INSERT INTO notifications (user_id, message)
-    VALUES (OLD.reporter_id, msg);
+    VALUES (OLD.reporter_id, msg)
+    RETURNING id INTO notif_id;
+
+    INSERT INTO notifications_reports (id, report_id)
+    VALUES (notif_id, NEW.id);
   END IF;
   RETURN NEW;
-END
+END;
 $BODY$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trg_notify_reporter_status_change
-AFTER
-UPDATE ON reports FOR EACH ROW
-EXECUTE FUNCTION notify_reporter_on_status_change ();
+AFTER UPDATE ON reports FOR EACH ROW
+EXECUTE FUNCTION notify_reporter_on_status_change();
+
 
 CREATE
-OR REPLACE FUNCTION anonymize_deleted_user () RETURNS TRIGGER AS $BODY$
+OR REPLACE FUNCTION anonymize_deleted_user() RETURNS TRIGGER AS $BODY$
 BEGIN
   IF NEW.is_deleted = TRUE AND OLD.is_deleted = FALSE THEN
     NEW.name := 'Deleted User';
@@ -168,4 +203,88 @@ $BODY$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trg_anonymize_deleted_user BEFORE
 UPDATE ON users FOR EACH ROW
-EXECUTE FUNCTION anonymize_deleted_user ();
+EXECUTE FUNCTION anonymize_deleted_user();
+
+
+CREATE OR REPLACE FUNCTION prevent_campaign_change_if_contributed()
+RETURNS TRIGGER AS $BODY$
+BEGIN
+  IF EXISTS (SELECT 1 FROM contributions WHERE campaign_id = OLD.id) THEN
+    IF TG_OP = 'UPDATE' AND (
+         (NEW.goal_amount IS DISTINCT FROM OLD.goal_amount)
+      OR (NEW.deadline IS DISTINCT FROM OLD.deadline)
+    ) THEN
+      RAISE EXCEPTION 'Cannot change goal_amount or deadline: campaign already has contributions';
+    ELSIF TG_OP = 'DELETE' THEN
+      RAISE EXCEPTION 'Cannot delete campaign: campaign already has contributions';
+    END IF;
+  END IF;
+
+  RETURN CASE WHEN TG_OP = 'UPDATE' THEN NEW ELSE OLD END;
+END;
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_prevent_edit_after_contribution
+BEFORE UPDATE ON campaigns
+FOR EACH ROW
+EXECUTE FUNCTION prevent_campaign_change_if_contributed();
+
+CREATE TRIGGER trg_prevent_delete_after_contribution
+BEFORE DELETE ON campaigns
+FOR EACH ROW
+EXECUTE FUNCTION prevent_campaign_change_if_contributed();
+
+
+
+CREATE OR REPLACE FUNCTION check_contribution_limit()
+RETURNS TRIGGER AS $BODY$
+DECLARE
+    goal NUMERIC(12,2);
+    raised NUMERIC(12,2);
+    remaining NUMERIC(12,2);
+BEGIN
+    SELECT goal_amount, raised_amount
+    INTO goal, raised
+    FROM campaigns
+    WHERE id = NEW.campaign_id;
+
+    remaining := goal - raised;
+
+    IF NEW.amount > remaining THEN
+        RAISE EXCEPTION 'Contribution cannot be accepted. The value exceeds remaining goal amount';
+    END IF;
+
+    RETURN NEW;
+END;
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_check_contribution_limit
+BEFORE INSERT ON contributions
+FOR EACH ROW
+EXECUTE FUNCTION check_contribution_limit();
+
+
+CREATE OR REPLACE FUNCTION prevent_self_contribution()
+RETURNS TRIGGER AS $BODY$
+DECLARE
+    is_manager BOOLEAN;
+BEGIN
+    SELECT EXISTS (
+        SELECT 1
+        FROM campaign_managers
+        WHERE campaign_id = NEW.campaign_id
+          AND user_id = NEW.user_id
+    ) INTO is_manager;
+
+    IF NEW.user_id IS NOT NULL AND is_manager THEN
+        RAISE EXCEPTION
+            'Campaigns cannot receive financial contributions from their managers.';
+    END IF;
+
+    RETURN NEW;
+END;
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_prevent_self_contribution
+BEFORE INSERT ON contributions FOR EACH ROW
+EXECUTE FUNCTION prevent_self_contribution();

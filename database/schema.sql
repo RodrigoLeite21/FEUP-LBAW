@@ -150,7 +150,7 @@ CREATE TABLE reports (
     reported_comment_id INT REFERENCES comments (id) ON DELETE CASCADE,
     reason TEXT,
     status report_status NOT NULL DEFAULT 'pending',
-    created_at NOT NULL DATE DEFAULT NOW(),
+    created_at DATE NOT NULL DEFAULT NOW(),
     CONSTRAINT one_target CHECK (
         (
             reported_campaign_id IS NOT NULL

@@ -1,4 +1,4 @@
-BEGIN TRANSACTION;
+START TRANSACTION;
 
 SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 
@@ -10,9 +10,10 @@ INSERT INTO campaigns (creator_id, category_id, title, description, goal_amount,
 INSERT INTO campaign_managers (campaign_id, user_id, is_creator)
  VALUES (currval('campaigns_id_seq'), $creator_id, TRUE);
 
-END TRANSACTION;
+COMMIT;
 
-BEGIN TRANSACTION;
+
+START TRANSACTION;
 
 SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
 
@@ -20,43 +21,27 @@ SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
 INSERT INTO contributions (campaign_id, user_id, amount)
  VALUES ($campaign_id, $user_id, $amount);
 
--- Update campaign’s raised amount
-UPDATE campaigns
-SET raised_amount = raised_amount + $amount,
-    updated_at = NOW()
-WHERE id = $campaign_id;
+COMMIT;
 
-END TRANSACTION;
 
-BEGIN TRANSACTION;
+START TRANSACTION;
 
 SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 
--- Insert refund record
-INSERT INTO refunds (refund_amount, user_id)
- VALUES ($refund_amount, $user_id);
-
--- Link refund to contribution
-UPDATE contributions
-SET refund_id = currval('refunds_id_seq')
-WHERE id = $contribution_id;
-
--- Decrease campaign raised amount
-UPDATE campaigns
-SET raised_amount = raised_amount - $refund_amount,
-    updated_at = NOW()
-WHERE id = $campaign_id;
-
--- Update campaign status only if below goal
+-- Insert refund record (include contribution_id)
+INSERT INTO refunds (refund_amount, user_id, contribution_id)
+ VALUES ($refund_amount, $user_id, $contribution_id);
+ 
 UPDATE campaigns
 SET status = 'active'
-WHERE id = $campaign_id
+WHERE id = $campaign_id 
   AND raised_amount < goal_amount
   AND status = 'completed';
 
-END TRANSACTION;
+COMMIT;
 
-BEGIN TRANSACTION;
+
+START TRANSACTION;
 
 SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 
@@ -68,13 +53,14 @@ INSERT INTO comments (campaign_id, user_id, content)
 INSERT INTO notifications (user_id, message)
  VALUES ($creator_id, $message);
 
--- Link notification to comment
-INSERT INTO notifications_comments (id, comment_id)
+INSERT INTO notifications_comments (notification_id, comment_id)
  VALUES (currval('notifications_id_seq'), currval('comments_id_seq'));
 
-END TRANSACTION;
+COMMIT;
 
-BEGIN TRANSACTION;
+
+
+START TRANSACTION;
 
 SET TRANSACTION ISOLATION LEVEL SERIALIZABLE READ ONLY;
 
@@ -95,4 +81,32 @@ WHERE campaign_id = $campaign_id
 ORDER BY created_at DESC
 LIMIT 5;
 
-END TRANSACTION;
+COMMIT;
+
+
+BEGIN TRANSACTION;
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+
+UPDATE users
+SET is_deleted = TRUE
+WHERE id = $user_id;
+
+UPDATE comments
+SET user_id = NULL
+WHERE user_id = $user_id;
+
+UPDATE contributions
+SET user_id = NULL
+WHERE user_id = $user_id;
+
+UPDATE campaign_managers
+SET user_id = NULL, is_creator = FALSE
+WHERE user_id = $user_id;
+
+UPDATE campaign_updates
+SET manager_id = NULL
+WHERE manager_id IN (
+  SELECT id FROM campaign_managers WHERE user_id IS NULL
+);
+
+COMMIT;

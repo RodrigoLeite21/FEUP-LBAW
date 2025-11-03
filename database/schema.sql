@@ -545,3 +545,51 @@ EXECUTE FUNCTION update_comment_time();
 -- INDEXES
 -- --------------------------------------------------------
 
+CREATE INDEX idx_campaign_creator ON campaigns USING btree (creator_id);
+CLUSTER campaigns USING idx_campaign_creator;
+
+CREATE INDEX idx_contribution_campaign ON contributions USING btree (campaign_id);
+
+CREATE INDEX idx_notifications_user_read
+ON notifications USING btree (user_id, is_read);
+
+
+-- Add column for search vectors
+ALTER TABLE campaigns
+ADD COLUMN search_vectors TSVECTOR;
+ 
+-- Maintain search vectors automatically
+CREATE FUNCTION campaigns_search_update() RETURNS TRIGGER AS $$
+BEGIN
+  NEW.search_vectors := 
+    setweight(to_tsvector('english', coalesce(NEW.title, '')), 'A') || 
+    setweight(to_tsvector('english', coalesce(NEW.description, '')), 'B');
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_campaigns_search_update
+BEFORE INSERT OR UPDATE ON campaigns
+FOR EACH ROW
+EXECUTE PROCEDURE campaigns_search_update();
+
+-- Create GIN index for fast full-text search
+CREATE INDEX idx_campaigns_search ON campaigns USING GIN (search_vectors);
+
+
+ALTER TABLE campaign_updates
+ADD COLUMN search_vector TSVECTOR;
+
+CREATE FUNCTION campaign_updates_search_update()RETURNS TRIGGER AS $$
+BEGIN
+  NEW.search_vector := to_tsvector('english', coalesce(NEW.message, ''));
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_campaign_updates_search_update
+BEFORE INSERT OR UPDATE ON campaign_updates
+FOR EACH ROW
+EXECUTE PROCEDURE campaign_updates_search_update();
+
+CREATE INDEX idx_campaign_updates_search
+ON campaign_updates USING GIN (search_vector);
+

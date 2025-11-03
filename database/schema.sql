@@ -1,0 +1,547 @@
+SET search_path TO lbaw2515;
+
+-- --------------------------------------------------------
+-- DROP OLD SCHEMA
+-- --------------------------------------------------------
+
+DROP TABLE IF EXISTS notifications_reports;
+DROP TABLE IF EXISTS notifications_updates;
+DROP TABLE IF EXISTS notifications_contributions;
+DROP TABLE IF EXISTS notifications_comments;
+DROP TABLE IF EXISTS notifications;
+
+DROP TABLE IF EXISTS reports;
+DROP TABLE IF EXISTS favorites;
+DROP TABLE IF EXISTS follows;
+DROP TABLE IF EXISTS comments;
+DROP TABLE IF EXISTS contributions;
+DROP TABLE IF EXISTS refunds;
+
+DROP TABLE IF EXISTS campaign_media;
+DROP TABLE IF EXISTS campaign_updates;
+DROP TABLE IF EXISTS campaign_managers;
+DROP TABLE IF EXISTS campaigns;
+DROP TABLE IF EXISTS categories;
+
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS media;
+
+DROP TYPE IF EXISTS campaign_status;
+DROP TYPE IF EXISTS report_status;
+
+-- --------------------------------------------------------
+-- TYPES
+-- --------------------------------------------------------
+
+CREATE TYPE campaign_status AS ENUM ('active', 'suspended', 'canceled', 'completed');
+CREATE TYPE report_status AS ENUM ('pending', 'reviewed', 'dismissed');
+
+
+-- --------------------------------------------------------
+-- TABLES
+-- --------------------------------------------------------
+
+CREATE TABLE media (
+    id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+    is_video BOOLEAN,
+    relative_path TEXT NOT NULL,
+    uploaded_at DATE DEFAULT NOW() NOT NULL
+);
+
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+    name TEXT NOT NULL,
+    username TEXT UNIQUE NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    hashed_password TEXT NOT NULL,
+    profile_picture INT REFERENCES media (id) ON UPDATE CASCADE ON DELETE CASCADE,
+    is_admin BOOLEAN NOT NULL DEFAULT FALSE,
+    is_banned BOOLEAN NOT NULL DEFAULT FALSE,
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at DATE DEFAULT NOW() NOT NULL
+);
+
+CREATE TABLE categories (
+    id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+    name VARCHAR(100) UNIQUE NOT NULL
+);
+
+CREATE TABLE campaigns (
+    id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+    creator_id INT REFERENCES users (id) ON DELETE RESTRICT,
+    category_id INT REFERENCES categories (id) ON DELETE SET NULL,
+    title VARCHAR(255) NOT NULL,
+    description TEXT NOT NULL,
+    goal_amount NUMERIC(12, 2) NOT NULL CHECK (goal_amount > 0),
+    raised_amount NUMERIC(12, 2) NOT NULL DEFAULT 0 CHECK (raised_amount >= 0 AND raised_amount <= goal_amount),
+    deadline DATE NOT NULL,
+    status campaign_status NOT NULL DEFAULT 'active',
+    created_at DATE NOT NULL DEFAULT NOW(),
+    updated_at DATE,
+    CHECK (deadline > created_at)
+);
+
+CREATE TABLE campaign_managers (
+    id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+    campaign_id INT REFERENCES campaigns (id) ON UPDATE CASCADE ON DELETE CASCADE,
+    user_id INT REFERENCES users (id) ON UPDATE CASCADE ON DELETE CASCADE,
+    is_creator BOOLEAN DEFAULT FALSE,
+    UNIQUE (campaign_id, user_id)
+);
+
+CREATE TABLE campaign_updates (
+    id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+    campaign_id INT NOT NULL REFERENCES campaigns (id) ON DELETE CASCADE,
+    manager_id INT REFERENCES campaign_managers (id) ON DELETE SET NULL,
+    message TEXT NOT NULL,
+    created_at DATE NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE campaign_media (
+    id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+    campaign_id INT NOT NULL REFERENCES campaigns (id) ON UPDATE CASCADE ON DELETE CASCADE,
+    media_id INT UNIQUE NOT NULL REFERENCES media (id) ON UPDATE CASCADE ON DELETE CASCADE,
+    display_order INT DEFAULT 0 CHECK (display_order >= 0)
+);
+
+CREATE TABLE contributions (
+    id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+    campaign_id INT NOT NULL REFERENCES campaigns (id) ON DELETE CASCADE,
+    user_id INT REFERENCES users (id) ON DELETE SET NULL,
+    amount NUMERIC(12, 2) NOT NULL CHECK (amount > 0),
+    is_anonymous BOOLEAN NOT NULL DEFAULT FALSE,
+    is_invalid BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at DATE NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE refunds (
+    id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+    refund_amount NUMERIC(12, 2) NOT NULL CHECK (refund_amount > 0),
+    user_id INT REFERENCES users (id) ON DELETE SET NULL,
+    contribution_id INT NOT NULL REFERENCES contributions (id),
+    created_at DATE NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE comments (
+    id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+    campaign_id INT NOT NULL REFERENCES campaigns (id) ON DELETE CASCADE,
+    user_id INT REFERENCES users (id) ON DELETE SET NULL,
+    content TEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP
+);
+
+CREATE TABLE follows (
+    user_id INT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    campaign_id INT NOT NULL REFERENCES campaigns (id) ON DELETE CASCADE,
+    PRIMARY KEY (user_id, campaign_id)
+);
+
+CREATE TABLE favorites (
+    user_id INT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    campaign_id INT NOT NULL REFERENCES campaigns (id) ON DELETE CASCADE,
+    PRIMARY KEY (user_id, campaign_id)
+);
+
+CREATE TABLE reports (
+    id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+    reporter_id INT REFERENCES users (id) ON DELETE SET NULL,
+    reported_campaign_id INT REFERENCES campaigns (id) ON DELETE CASCADE,
+    reported_comment_id INT REFERENCES comments (id) ON DELETE CASCADE,
+    reason TEXT,
+    status report_status NOT NULL DEFAULT 'pending',
+    created_at NOT NULL DATE DEFAULT NOW(),
+    CONSTRAINT one_target CHECK (
+        (
+            reported_campaign_id IS NOT NULL
+            AND reported_comment_id IS NULL
+        )
+        OR (
+            reported_campaign_id IS NULL
+            AND reported_comment_id IS NOT NULL
+        )
+    )
+);
+
+CREATE TABLE notifications (
+    id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+    user_id INT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    message TEXT NOT NULL,
+    is_read BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at DATE NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE notifications_comments (
+    notification_id INT PRIMARY KEY REFERENCES notifications (id) ON DELETE CASCADE,
+    comment_id INT NOT NULL REFERENCES comments (id) ON DELETE CASCADE
+);
+
+CREATE TABLE notifications_contributions (
+    notification_id INT PRIMARY KEY REFERENCES notifications (id) ON DELETE CASCADE,
+    contribution_id INT NOT NULL REFERENCES contributions (id) ON DELETE CASCADE
+);
+
+CREATE TABLE notifications_updates (
+    notification_id INT PRIMARY KEY REFERENCES notifications (id) ON DELETE CASCADE,
+    update_id INT NOT NULL REFERENCES campaign_updates (id) ON DELETE CASCADE
+);
+
+CREATE TABLE notifications_reports (
+    notification_id INT PRIMARY KEY REFERENCES notifications (id) ON DELETE CASCADE,
+    report_id INT NOT NULL REFERENCES reports (id) ON DELETE CASCADE
+);
+
+
+-- --------------------------------------------------------
+-- TRIGGERS AND UDFs
+-- --------------------------------------------------------
+
+-- update_campaign_raised_amount trigger/function pair
+CREATE OR REPLACE FUNCTION update_campaign_raised_amount() RETURNS TRIGGER AS $BODY$
+BEGIN
+  UPDATE campaigns
+  SET raised_amount = raised_amount + NEW.amount,
+      updated_at = NOW()
+  WHERE id = NEW.campaign_id;
+
+  RETURN NEW;
+END;
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_update_raised_amount
+AFTER INSERT ON contributions FOR EACH ROW
+EXECUTE FUNCTION update_campaign_raised_amount();
+
+-- decrease_campaign_raised_amount trigger/function pair
+CREATE OR REPLACE FUNCTION decrease_campaign_raised_amount() RETURNS TRIGGER AS $BODY$
+DECLARE
+  contrib RECORD;
+BEGIN
+  SELECT * INTO contrib FROM contributions WHERE id = NEW.contribution_id;
+
+  IF FOUND AND contrib.campaign_id IS NOT NULL THEN
+    UPDATE campaigns
+    SET raised_amount = GREATEST(0, raised_amount - contrib.amount),
+        updated_at = NOW()
+    WHERE id = contrib.campaign_id;
+  END IF;
+
+  RETURN NEW;
+END;
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_decrease_raised_amount
+AFTER INSERT ON refunds FOR EACH ROW
+EXECUTE FUNCTION decrease_campaign_raised_amount();
+
+-- complete_campaign_if_goal_met trigger/function pair
+CREATE OR REPLACE FUNCTION complete_campaign_if_goal_met() RETURNS TRIGGER AS $BODY$
+DECLARE
+  current_goal NUMERIC;
+  new_total NUMERIC;
+BEGIN
+  SELECT goal_amount, raised_amount INTO current_goal, new_total
+  FROM campaigns
+  WHERE id = NEW.campaign_id;
+
+  IF new_total >= current_goal THEN
+    UPDATE campaigns
+    SET status = 'completed',
+        updated_at = NOW()
+    WHERE id = NEW.campaign_id;
+
+    INSERT INTO notifications (user_id, message)
+    SELECT creator_id, 'Your campaign has reached its goal and is now completed!'
+    FROM campaigns
+    WHERE id = NEW.campaign_id;
+  END IF;
+
+  RETURN NEW;
+END;
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_auto_complete_campaign
+AFTER INSERT ON contributions FOR EACH ROW
+EXECUTE FUNCTION complete_campaign_if_goal_met();
+
+-- cancel_campaign_if_expired trigger/function pair
+CREATE OR REPLACE FUNCTION cancel_campaign_if_expired () RETURNS TRIGGER AS $BODY$
+BEGIN
+  IF NEW.deadline < CURRENT_DATE AND NEW.status = 'active' THEN
+    NEW.status := 'canceled';
+  END IF;
+  RETURN NEW;
+END;
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_cancel_expired_campaign BEFORE
+UPDATE ON campaigns FOR EACH ROW
+EXECUTE FUNCTION cancel_campaign_if_expired();
+
+-- notify_campaign_managers_on_comment trigger/function pair
+CREATE OR REPLACE FUNCTION notify_campaign_managers_on_comment()
+RETURNS TRIGGER AS $BODY$
+DECLARE
+  campaign_title TEXT;
+BEGIN
+  SELECT title INTO campaign_title
+  FROM campaigns
+  WHERE id = NEW.campaign_id;
+
+  WITH inserted AS (
+    INSERT INTO notifications (user_id, message)
+    SELECT
+      cm.user_id,
+      format('New comment on campaign "%s".', COALESCE(campaign_title, ''))
+    FROM campaign_managers cm
+    JOIN campaigns c ON c.id = NEW.campaign_id
+    WHERE cm.campaign_id = NEW.campaign_id
+    RETURNING id
+  )
+  INSERT INTO notifications_comments (notification_id, comment_id)
+  SELECT id, NEW.id
+  FROM inserted;
+
+  RETURN NEW;
+END;
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_notify_on_comment
+AFTER INSERT ON comments FOR EACH ROW
+EXECUTE FUNCTION notify_campaign_managers_on_comment();
+
+-- notify_campaign_managers_on_contribution trigger/function pair
+CREATE OR REPLACE FUNCTION notify_campaign_managers_on_contribution()
+RETURNS TRIGGER AS $BODY$
+DECLARE
+  campaign_title TEXT;
+BEGIN
+  SELECT title INTO campaign_title
+  FROM campaigns
+  WHERE id = NEW.campaign_id;
+
+  WITH inserted AS (
+    INSERT INTO notifications (user_id, message)
+    SELECT
+      cm.user_id,
+      format('%s received a new contribution!', COALESCE(c.title, ''))
+    FROM campaign_managers cm
+    JOIN campaigns c ON c.id = NEW.campaign_id
+    WHERE cm.campaign_id = NEW.campaign_id
+    RETURNING id
+  )
+  INSERT INTO notifications_contributions (notification_id, contribution_id)
+  SELECT id, NEW.id
+  FROM inserted;
+
+  RETURN NEW;
+END;
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_notify_on_contribution
+AFTER INSERT ON contributions FOR EACH ROW
+EXECUTE FUNCTION notify_campaign_managers_on_contribution();
+
+-- notify_admins_on_report trigger/function pair
+CREATE OR REPLACE FUNCTION notify_admins_on_report() RETURNS TRIGGER AS $BODY$
+BEGIN
+  WITH inserted AS (
+    INSERT INTO notifications (user_id, message)
+    SELECT id, 'A new report has been filed and requires review.'
+    FROM users
+    WHERE is_admin = TRUE
+    RETURNING id
+  )
+  INSERT INTO notifications_reports (notification_id, report_id)
+  SELECT id, NEW.id
+  FROM inserted;
+
+  RETURN NEW;
+END;
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_notify_admin_on_report
+AFTER INSERT ON reports FOR EACH ROW
+EXECUTE FUNCTION notify_admins_on_report();
+
+-- notify_reporter_on_status_change trigger/function pair
+CREATE OR REPLACE FUNCTION notify_reporter_on_status_change() RETURNS TRIGGER AS $BODY$
+DECLARE
+  msg TEXT;
+  notif_id INT;
+BEGIN
+  IF OLD.status <> NEW.status THEN
+    msg := 'Your report status has been updated to ' || NEW.status;
+    INSERT INTO notifications (user_id, message)
+    VALUES (OLD.reporter_id, msg)
+    RETURNING id INTO notif_id;
+
+    INSERT INTO notifications_reports (notification_id, report_id)
+    VALUES (notif_id, NEW.id);
+  END IF;
+  RETURN NEW;
+END;
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_notify_reporter_status_change
+AFTER UPDATE ON reports FOR EACH ROW
+EXECUTE FUNCTION notify_reporter_on_status_change();
+
+-- anonymize_deleted_user trigger/function pair
+CREATE
+OR REPLACE FUNCTION anonymize_deleted_user() RETURNS TRIGGER AS $BODY$
+BEGIN
+  IF NEW.is_deleted = TRUE AND OLD.is_deleted = FALSE THEN
+    NEW.name := 'Deleted User';
+    NEW.username := 'deleted_' || NEW.id;
+    NEW.email := 'deleted_' || NEW.id || '@deleted.local';
+  END IF;
+  RETURN NEW;
+END
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_anonymize_deleted_user BEFORE
+UPDATE ON users FOR EACH ROW
+EXECUTE FUNCTION anonymize_deleted_user();
+
+-- prevent_campaign_change_if_contributed trigger/function pair
+CREATE OR REPLACE FUNCTION prevent_campaign_change_if_contributed()
+RETURNS TRIGGER AS $BODY$
+BEGIN
+  IF EXISTS (SELECT 1 FROM contributions WHERE campaign_id = OLD.id) THEN
+    IF TG_OP = 'UPDATE' AND (
+         (NEW.goal_amount IS DISTINCT FROM OLD.goal_amount)
+      OR (NEW.deadline IS DISTINCT FROM OLD.deadline)
+    ) THEN
+      RAISE EXCEPTION 'Cannot change goal_amount or deadline: campaign already has contributions';
+    ELSIF TG_OP = 'DELETE' THEN
+      RAISE EXCEPTION 'Cannot delete campaign: campaign already has contributions';
+    END IF;
+  END IF;
+
+  RETURN CASE WHEN TG_OP = 'UPDATE' THEN NEW ELSE OLD END;
+END;
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_prevent_edit_after_contribution
+BEFORE UPDATE ON campaigns
+FOR EACH ROW
+EXECUTE FUNCTION prevent_campaign_change_if_contributed();
+
+CREATE TRIGGER trg_prevent_delete_after_contribution
+BEFORE DELETE ON campaigns
+FOR EACH ROW
+EXECUTE FUNCTION prevent_campaign_change_if_contributed();
+
+-- check_contribution_limit trigger/function pair
+CREATE OR REPLACE FUNCTION check_contribution_limit()
+RETURNS TRIGGER AS $BODY$
+DECLARE
+    goal NUMERIC(12,2);
+    raised NUMERIC(12,2);
+    remaining NUMERIC(12,2);
+BEGIN
+    SELECT goal_amount, raised_amount
+    INTO goal, raised
+    FROM campaigns
+    WHERE id = NEW.campaign_id;
+
+    remaining := goal - raised;
+
+    IF NEW.amount > remaining THEN
+        RAISE EXCEPTION 'Contribution cannot be accepted. The value exceeds remaining goal amount';
+    END IF;
+
+    RETURN NEW;
+END;
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_check_contribution_limit
+BEFORE INSERT ON contributions
+FOR EACH ROW
+EXECUTE FUNCTION check_contribution_limit();
+
+-- prevent_self_contribution trigger/function pair
+CREATE OR REPLACE FUNCTION prevent_self_contribution()
+RETURNS TRIGGER AS $BODY$
+DECLARE
+    is_manager BOOLEAN;
+BEGIN
+    SELECT EXISTS (
+        SELECT 1
+        FROM campaign_managers
+        WHERE campaign_id = NEW.campaign_id
+          AND user_id = NEW.user_id
+    ) INTO is_manager;
+
+    IF NEW.user_id IS NOT NULL AND is_manager THEN
+        RAISE EXCEPTION
+            'Campaigns cannot receive financial contributions from their managers.';
+    END IF;
+
+    RETURN NEW;
+END;
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_prevent_self_contribution
+BEFORE INSERT ON contributions FOR EACH ROW
+EXECUTE FUNCTION prevent_self_contribution();
+
+-- check_user_can_be_deleted trigger/function pair
+CREATE OR REPLACE FUNCTION check_user_can_be_deleted()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM campaigns
+    WHERE creator_id = NEW.id AND status = 'active'
+  ) THEN
+    RAISE EXCEPTION 'Cannot delete user with active campaigns.';
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_check_user_can_be_deleted
+BEFORE UPDATE OF is_deleted ON users
+FOR EACH ROW
+WHEN (OLD.is_deleted = FALSE AND NEW.is_deleted = TRUE)
+EXECUTE FUNCTION check_user_can_be_deleted();
+
+-- turn_contributions_invalid trigger/function pair
+CREATE OR REPLACE FUNCTION turn_contributions_invalid()
+RETURNS TRIGGER AS $BODY$
+BEGIN
+  IF (OLD.status IS DISTINCT FROM NEW.status AND NEW.status = 'suspended') THEN
+    UPDATE contributions
+      SET is_invalid = TRUE
+    WHERE campaign_id = NEW.id;
+  END IF;
+  RETURN NEW;
+END;
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_invalidate_contributions
+AFTER UPDATE OF status ON campaigns
+FOR EACH ROW
+WHEN (NEW.status = 'suspended')
+EXECUTE FUNCTION turn_contributions_invalid();
+
+-- update_comment_time trigger/function pair
+CREATE OR REPLACE FUNCTION update_comment_time()
+RETURNS TRIGGER AS $BODY$
+BEGIN
+   NEW.updated_at := NOW();
+   RETURN NEW;
+END;
+$BODY$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_update_comments
+BEFORE UPDATE OF content ON comments
+FOR EACH ROW
+EXECUTE FUNCTION update_comment_time();
+
+
+-- --------------------------------------------------------
+-- INDEXES
+-- --------------------------------------------------------
+

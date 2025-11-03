@@ -47,18 +47,18 @@ VALUES
 (2, 4, 1),
 (3, 5, 1);
 
-INSERT INTO refunds (refund_amount, user_id)
+INSERT INTO contributions (campaign_id, user_id, amount, is_anonymous)
 VALUES
-(15.00, 2),
-(25.00, 3);
+(1, 5, 20.00, FALSE),
+(1, 3, 10.00, TRUE),
+(2, 4, 50.00, FALSE),
+(3, 2, 100.00, FALSE),
+(4, 1, 25.00, FALSE);
 
-INSERT INTO contributions (campaign_id, user_id, amount, is_anonymous, refund_id)
+INSERT INTO refunds (refund_amount, user_id, contribution_id)
 VALUES
-(1, 2, 20.00, FALSE, NULL),
-(1, 3, 10.00, TRUE, NULL),
-(2, 4, 50.00, FALSE, NULL),
-(3, 5, 100.00, FALSE, 1),
-(5, 1, 25.00, FALSE, 2);
+(15.00, 2, 4),
+(25.00, 3, 5);
 
 INSERT INTO comments (campaign_id, user_id, content, created_at, updated_at)
 VALUES
@@ -79,21 +79,3 @@ VALUES
 INSERT INTO reports (reporter_id, reported_campaign_id, reported_comment_id, reason)
 VALUES
 (3, 2, NULL, 'Conteúdo enganoso');
-
-INSERT INTO notifications (user_id, message)
-VALUES
-(1, 'Recebeste uma nova contribuição na tua campanha.'),
-(2, 'Um dos teus comentários recebeu resposta.'),
-(3, 'O teu relatório foi revisto.');
-
-INSERT INTO notifications_comments (id, comment_id)
-VALUES
-(2, 1);
-
-INSERT INTO notifications_contributions (id, contribution_id)
-VALUES
-(1, 1);
-
-INSERT INTO notifications_reports (id, report_id)
-VALUES
-(3, 1);

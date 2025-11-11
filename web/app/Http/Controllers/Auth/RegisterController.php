@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Auth;
 
+use Storage;
 use App\Http\Controllers\Controller;
+use App\Models\Media;
 use Illuminate\Http\Request;
 
 use Illuminate\Support\Facades\Auth;
@@ -38,15 +40,45 @@ class RegisterController extends Controller
         // Validate registration input.
         $request->validate([
             'name' => 'required|string|max:250',
+            'username' => 'required|string|max:64|unique:users',
             'email' => 'required|email|max:250|unique:users',
-            'password' => 'required|min:8|confirmed'
+            'password' => 'required|min:8|confirmed',
+            'picture' => 'nullable|array',
+            'picture.base64' => 'required_with:picture|string',
+            'picture.filename' => 'required_with:picture|string|max:255',
         ]);
+
+        $mediaId = null;
+
+        if ($request->picture) {
+            $base64Data = $request->picture->base64;
+            $timestamp = now()->format('Ymd_His');
+            $filename = $timestamp . '_' . $request->picture->filename;
+    
+            $imageData = base64_decode($base64Data);
+    
+            if ($imageData === false) {
+                return response()->json(['error' => 'Invalid base64 image data'], 400);
+            }
+            
+            $path = 'uploads/' . $filename;
+            Storage::disk('public')->put($path, $imageData);
+    
+            $media = Media::create([
+                'is_video'=>false,
+                'relative_path'=>$path,   
+            ]);
+    
+            $mediaId = $media->id;
+        }
 
         // Create the new user.
         User::create([
             'name' => $request->name,
             'email' => $request->email,
-            'password' => Hash::make($request->password)
+            'username' => $request->username,
+            'password' => Hash::make($request->password),
+            'profile_picture' => $mediaId ?? ""
         ]);
 
         // Attempt login for the newly registered user.
@@ -56,8 +88,7 @@ class RegisterController extends Controller
         // Regenerate session for security (protection against session fixation).
         $request->session()->regenerate();
 
-        // Redirect to cards page with a success message.
-        return redirect()->route('cards.index')
+        return redirect()->route('profile.index')
             ->withSuccess('You have successfully registered & logged in!');
     }
 }

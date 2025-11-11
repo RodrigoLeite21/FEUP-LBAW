@@ -59,18 +59,22 @@ paths:
 
       responses:
         "302":
-          description: "Redirect after processing the login credentials."
+          description: >
+            Redirect after processing the login credentials.
+              - On success: redirect to `/profile` or to the specified `return_url` if provided.
+              - On failure: redirect back to `/login`.
           headers:
             Location:
+              description: >
+                The redirect destination.  
               schema:
-                type: string
-              examples:
-                302Success:
-                  description: "Successful authentication. Redirect to user profile."
-                  value: "/profile"
-                302Error:
-                  description: "Failed authentication. Redirect to login form."
-                  value: "/login"
+                oneOf:
+                  - type: string
+                    example: "/profile"
+                  - type: string
+                    example: "https://example.com/return/path"
+                  - type: string
+                    example: "/login"
   
   /logout:
     post:

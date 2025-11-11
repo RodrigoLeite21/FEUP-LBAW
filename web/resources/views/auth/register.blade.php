@@ -1,11 +1,12 @@
 @extends('layouts.app')
 
 @section('content')
-<form method="POST" action="{{ route('register') }}">
+<form class="w-full flex flex-col gap-2" method="POST" action="{{ route('register') }}">
     @csrf
 
     <label for="name">Name</label>
     <input
+        class="w-full rounded shadow border p-2 outline-none"
         id="name"
         type="text"
         name="name"
@@ -20,6 +21,7 @@
 
     <label for="email">E-Mail Address</label>
     <input
+        class="w-full rounded shadow border p-2 outline-none"
         id="email"
         type="email"
         name="email"
@@ -28,12 +30,28 @@
         autocomplete="email"
         inputmode="email"
     >
-    @error('email')
-      <span id="email-error" class="error" role="alert">{{ $message }}</span>
+    @error('username')
+      <span id="username-error" class="error" role="alert">{{ $message }}</span>
+    @enderror
+
+    <label for="username">Username</label>
+    <input
+        class="w-full rounded shadow border p-2 outline-none"
+        id="username"
+        type="username"
+        name="username"
+        value="{{ old('username') }}"
+        required
+        autocomplete="username"
+        inputmode="username"
+    >
+    @error('username')
+      <span id="username-error" class="error" role="alert">{{ $message }}</span>
     @enderror
 
     <label for="password">Password</label>
     <input
+        class="w-full rounded shadow border p-2 outline-none"
         id="password"
         type="password"
         name="password"
@@ -46,6 +64,7 @@
 
     <label for="password-confirm">Confirm Password</label>
     <input
+        class="w-full rounded shadow border p-2 outline-none"
         id="password-confirm"
         type="password"
         name="password_confirmation"

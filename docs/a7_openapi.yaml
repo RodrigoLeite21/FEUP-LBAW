@@ -1,0 +1,573 @@
+openapi: 3.0.0
+info:
+  version: "1.0"
+  title: "Fundly REST API"
+  description: "Web Resources Specification (A7) for Fundly"
+
+servers:
+  - url: http://lbaw.fe.up.pt
+    description: Production server
+  - url: http://localhost:8000
+    description: Local server
+
+tags:
+  - name: "M01: Auth"
+  - name: "M02: Campaigns"
+  - name: "M03: Contributions"
+  - name: "M04: Comments"
+  - name: "M05: Reports"
+  - name: "M06: Notifications"
+  - name: "M07: Refunds"
+  - name: "M08: Users"
+  - name: "M09: Static Pages"
+
+#M01: AUTH
+
+paths:
+  /login:
+    get:
+      operationId: R101
+      summary: "R101: Login Form"
+      description: "Provide login form. Access: PUB"
+      tags:
+        - "M01: Auth"
+      responses:
+        "200":
+          description: "Ok. Show log-in UI"
+    post:
+      operationId: R102
+      summary: "R102: Login Action"
+      description: "Processes the login form submission. Access: PUB"
+      tags:
+        - "M01: Auth"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+                return_url:
+                  type: string 
+              required:
+                - email
+                - password
+
+      responses:
+        "302":
+          description: "Redirect after processing the login credentials."
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: "Successful authentication. Redirect to user profile."
+                  value: "/profile"
+                302Error:
+                  description: "Failed authentication. Redirect to login form."
+                  value: "/login"
+  
+  /logout:
+    post:
+      operationId: R103
+      summary: 'R103: Logout Action'
+      description: 'Logout the current authenticated used. Access: USR, ADM'
+      tags:
+        - 'M01: Auth'
+      responses:
+        '302':
+          description: 'Redirect after processing logout.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Successful logout. Redirect to login form.'
+                  value: '/login'
+  /register:
+    get:
+      operationId: R104
+      summary: 'R104: Register Form'
+      description: 'Provide new user registration form. Access: PUB'
+      tags:
+        - 'M01: Auth'
+      responses:
+        '200':
+          description: 'Ok. Show sign-up UI'
+
+    post:
+      operationId: R105
+      summary: 'R105: Register Action'
+      description: 'Processes the new user registration form submission. Access: PUB'
+      tags:
+        - 'M01: Auth'
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                name:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+                picture:
+                  type: object
+                  properties:
+                    base64:
+                      type: string
+                      format: byte
+                    filename:
+                      type: string
+                  required:
+                  - base64
+                  - filename
+              required:
+                - email
+                - password
+                - username
+
+      responses:
+        '302':
+          description: 'Redirect after processing the new user information.'
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: 'Successful authentication. Redirect to user profile.'
+                  value: '/profile'
+                302Failure:
+                  description: 'Failed authentication. Redirect to login form.'
+                  value: '/login'
+
+
+#M02: Campaigns
+  /campaigns/new:
+    get:
+      operationId: R201
+      summary: "R201: Create campaign form"
+      description: "Provide a form to create a campaign. Access: USR"
+      tags:
+        - "M02: Campaigns"
+      responses:
+        "200":
+          description: "Ok. Show create campaign UI"
+  
+  /campaigns:
+    get:
+      operationId: R202
+      summary: "R202: Campaigns"
+      description: "Page where campaigns are listed. Access: PUB"
+      tags:
+        - "M02: Campaigns"
+      responses:
+        "200":
+          description: "Ok. Show campaigns page."
+
+  /campaigns/{id}:
+    get:
+      operationId: R203
+      summary: "R203: Campaign page"
+      description: "Page where the campaign's details are showed. Access: PUB"
+      tags:
+        - "M02: Campaigns"
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "200":
+          description: "Ok. Show campaign page."
+
+  /api/campaigns:
+    get:
+      operationId: R203
+      summary: 'R203: Search Campaigns API'
+      description: 'Search for campaigns and return them as a JSON object. Access: PUB'
+      tags:
+        - 'M02: Campaigns'
+      parameters:
+        - in: query
+          name: query
+          description: String to use for full-text search
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: item
+          description: Category of the works
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: owner
+          description: Boolean with the owner flag value
+          schema:
+            type: boolean
+          required: false
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    creator_id:
+                      type: integer
+                    title:
+                      type: string
+                    description:
+                      type: string
+                    goal_amount:
+                      type: number
+                    raised_amount:
+                      type: number
+                    deadline:
+                      type: number
+                      description: "UNIX Timestamp"
+                    created_at:
+                      type: number
+                      description: "UNIX Timestamp"
+                    updated_at:
+                      type: number
+                      description: "UNIX Timestamp"
+                    media:
+                      type: array
+                      items:
+                        properties:
+                          path:
+                            type: string
+                          is_vide:
+                            type: boolean
+
+    post:
+      operationId: R204
+      summary: 'R204: Create campaign'
+      description: 'Create a new campaign. Access: USR'
+      tags:
+        - 'M02: Campaigns'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                category_id:
+                  type: integer
+                creator_id:
+                  type: integer
+                title:
+                  type: string
+                description:
+                  type: string
+                goal_amount:
+                  type: number
+                deadline:
+                  type: number
+                  description: "UNIX Timestamp"
+                campaign_media:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      base64:
+                        type: string
+                        format: byte
+                      filename:
+                        type: string
+                    required:
+                    - base64
+                    - filename
+              required:
+                - title
+      responses:
+        '302':
+          description: "Redirect to new campaign's page."
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: "Created successfully. Redirect to campaign's page."
+                  value: '/campaigns/{id}'
+
+  /api/campaigns/{id}:
+    get:
+      operationId: R205
+      summary: 'R205: Search Campaigns API'
+      description: 'Search for campaigns and return them as a JSON object. Access: PUB'
+      tags: 
+        - "M02: Campaigns"
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                    id:
+                      type: integer
+                    creator_id:
+                      type: integer
+                    title:
+                      type: string
+                    description:
+                      type: string
+                    goal_amount:
+                      type: number
+                    raised_amount:
+                      type: number
+                    deadline:
+                      type: number
+                      description: "UNIX Timestamp"
+                    created_at:
+                      type: number
+                      description: "UNIX Timestamp"
+                    updated_at:
+                      type: number
+                      description: "UNIX Timestamp"
+                    media:
+                      type: array
+                      items:
+                        properties:
+                          path:
+                            type: string
+                          is_vide:
+                            type: boolean
+
+
+
+#M03: Contributions
+
+
+#M04: Comments
+
+
+#M05: Reports
+
+
+#M06: Notifications
+
+
+#M07: Refunds
+
+
+#M08: Users
+  /profile:
+    get:
+      operationId: R106
+      summary: 'R106: View user profile'
+      description: 'Show the individual user profile. Access: USR'
+      tags:
+        - 'M08: Users'
+
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+
+      responses:
+        '200':
+          description: 'Ok. Show view profile UI'
+
+  /users/{id}:
+    get:
+      operationId: R106
+      summary: 'R107: Get user object'
+      description: "Get the user's database object. Access: USR, ADM"
+      tags:
+        - 'M08: Users'
+
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+
+      responses:
+        '200':
+          description: "User's object"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  username:
+                    type: string
+                  email:
+                    type: string
+                  name:
+                    type: string
+                  profile_picture:
+                    type: string
+                  created_at:
+                    type: number
+                    description: UNIX Timestamp
+  /users/{id}/is-banned:
+    get:
+      operationId: R107
+      summary: 'R108: Get if user is banned'
+      description: "Get a boolean that informs if the user is banned. Access: PUB"
+      tags:
+        - 'M08: Users'
+
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+
+      responses:
+        '200':
+          description: "User's banned status"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  banned:
+                    type: boolean
+
+  /users/{id}/is-admin:
+    get:
+      operationId: R109
+      summary: 'R109: Get if user is admin'
+      description: "Get a boolean that informs if the user is admin. Access: PUB"
+      tags:
+        - 'M08: Users'
+
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+
+      responses:
+        '200':
+          description: "User's admin status"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  admin:
+                    type: boolean
+
+  /users/{id}/is-deleted:
+    get:
+      operationId: R110
+      summary: 'R110: Get if user is deleted'
+      description: "Get a boolean that informs if the user is deleted. Access: PUB"
+      tags:
+        - 'M08: Users'
+
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+
+      responses:
+        '200':
+          description: "User's deleted status"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deleted:
+                    type: boolean
+
+  /users/{id}/ban:
+    patch:
+      operationId: R111
+      summary: 'R111: Ban a user'
+      description: "Update the user's is_banned field and perform related actions. Access: ADM"
+      tags:
+        - 'M08: Users'
+
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+
+      responses:
+        '200':
+          description: "Object indicating success"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+
+  /users/{id}/delete:
+    patch:
+      operationId: R112
+      summary: 'R112: Delete a user'
+      description: "Set the is_deleted field of the user and perform related actions. Access: USR"
+      tags:
+        - 'M08: Users'
+
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+
+      responses:
+        "302":
+          description: "Redirect after deleting the user."
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                302Success:
+                  description: "Successful deletion. Redirect to homepage."
+                  value: "/"
+
+
+#M09: Static Pages

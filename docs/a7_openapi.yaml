@@ -115,7 +115,7 @@ paths:
       requestBody:
         required: true
         content:
-          application/json:
+          multipart/form-data:
             schema:
               type: object
               properties:
@@ -128,16 +128,8 @@ paths:
                 password:
                   type: string
                 picture:
-                  type: object
-                  properties:
-                    base64:
-                      type: string
-                      format: byte
-                    filename:
-                      type: string
-                  required:
-                  - base64
-                  - filename
+                  type: string
+                  format: binary
               required:
                 - email
                 - password

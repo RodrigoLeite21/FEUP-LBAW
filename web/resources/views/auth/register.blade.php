@@ -2,7 +2,8 @@
 
 @section('content')
 
-  <form class="w-full flex flex-col max-w-lg gap-4 mx-auto p-6 mt-8" method="POST" action="{{ route('register') }}">
+  <form class="w-full flex flex-col max-w-lg gap-4 mx-auto p-6 mt-8" method="POST" enctype="multipart/form-data"
+    action="{{ route('register') }}">
     <div class="flex flex-col gap-1 items-start">
       <h1 class="text-3xl font-bold">Create your Fundly Account</h1>
       <h2 class="text-base font-medium text-gray-600">Create you account to start contributting and raising funds!</h2>
@@ -49,12 +50,23 @@
       <input class="w-full border-b border-gray-400 py-1.5 outline-none bg-gray-100 rounded-t pl-2" id="password-confirm"
         type="password" name="password_confirmation" required autocomplete="new-password">
     </div>
+    <div class="w-full flex flex-col gap-1">
+      <label class="text-sm font-semibold" for="picture">Profile Picture</label>
+      <input class="w-full border-b border-gray-400 py-1.5 outline-none bg-gray-100 appearance-none rounded-t pl-2"
+        id="picture" type="file" name="picture">
+      @error('picture')
+        <span id="picture-error" class="text-xs font-medium text-red-600" role="alert">{{ $message }}</span>
+      @enderror
+    </div>
     <div class="w-full flex flex-col gap-0.5 items-start">
       <button
-        class="w-full h-10 flex items-center justify-center text-sm font-bold bg-green-600 text-white rounded-lg hover:cursor-pointer hover:bg-green-700 transition-colors"
+        class="w-full h-10 flex items-center justify-center text-sm font-bold bg-green-700 text-white rounded-lg hover:cursor-pointer hover:bg-green-800 transition-colors"
         type="submit">Create your account</button>
-      <p class="text-xs font-light text-left">Already have an account? <a class="font-semibold underline"
-          href="{{ route('login') }}">Login.</a></p>
+      <p class="text-xs text-left">Already have an account?
+        <a class="font-semibold underline" href="{{ route('login') }}">
+          Login.
+        </a>
+      </p>
     </div>
 
   </form>

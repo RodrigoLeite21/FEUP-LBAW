@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Hash;
 
 class User extends Authenticatable
 {
@@ -71,7 +72,7 @@ class User extends Authenticatable
      */
     public function setHashedPasswordAttribute($value): void
     {
-        $this->attributes['hashed_password'] = bcrypt($value);
+        $this->attributes['hashed_password'] = Hash::make($value);
     }
 
     /**

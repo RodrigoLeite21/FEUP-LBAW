@@ -78,7 +78,8 @@ CREATE TABLE users (
     is_admin BOOLEAN NOT NULL DEFAULT FALSE,
     is_banned BOOLEAN NOT NULL DEFAULT FALSE,
     is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
-    created_at DATE DEFAULT NOW() NOT NULL
+    created_at DATE DEFAULT NOW() NOT NULL,
+    remember_token TEXT
 );
 
 CREATE TABLE categories (

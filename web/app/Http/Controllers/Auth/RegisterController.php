@@ -1,15 +1,13 @@
 <?php
 
 namespace App\Http\Controllers\Auth;
-
+use Illuminate\Support\Facades\DB;
 use Storage;
 use App\Http\Controllers\Controller;
 use App\Models\Media;
 use Illuminate\Http\Request;
 
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-
 use Illuminate\View\View;
 
 use App\Models\User;
@@ -37,49 +35,59 @@ class RegisterController extends Controller
      */
     public function register(Request $request)
     {
-        // Validate registration input.
-        $request->validate([
-            'name' => 'required|string|max:250',
-            'username' => 'required|string|max:64|unique:users',
-            'email' => 'required|email|max:250|unique:users',
-            'password' => 'required|min:8|confirmed',
-            'picture' => 'nullable|array',
-            'picture.base64' => 'required_with:picture|string',
-            'picture.filename' => 'required_with:picture|string|max:255',
-        ]);
+        DB::beginTransaction();
 
-        $mediaId = null;
+        try {
+            // Validate registration input.
+            $mediaId = null;
+            $storedFilePath = null;
 
-        if ($request->picture) {
-            $base64Data = $request->picture->base64;
-            $timestamp = now()->format('Ymd_His');
-            $filename = $timestamp . '_' . $request->picture->filename;
-    
-            $imageData = base64_decode($base64Data);
-    
-            if ($imageData === false) {
-                return response()->json(['error' => 'Invalid base64 image data'], 400);
-            }
-            
-            $path = 'uploads/' . $filename;
-            Storage::disk('public')->put($path, $imageData);
-    
-            $media = Media::create([
-                'is_video'=>false,
-                'relative_path'=>$path,   
+            $request->validate([
+                'name' => 'required|string|max:250',
+                'username' => 'required|string|max:64|unique:users',
+                'email' => 'required|email|max:250|unique:users',
+                'password' => 'required|min:8|confirmed',
+                'picture' => 'nullable|file|image|max:5120', // 5MB max
             ]);
-    
-            $mediaId = $media->id;
-        }
 
-        // Create the new user.
-        User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'username' => $request->username,
-            'password' => Hash::make($request->password),
-            'profile_picture' => $mediaId ?? ""
-        ]);
+            if ($request->picture) {
+                $file = $request->file('picture');
+                $timestamp = now()->format('Ymd_His');
+                $filename = $timestamp . '_' . $file->getClientOriginalName();
+
+                // Store file in 'public/uploads'
+                $storedFilePath = $file->storeAs('uploads', $filename, 'public');
+
+                $media = Media::create([
+                    'is_video' => false,
+                    'relative_path' => $storedFilePath,
+                ]);
+
+                $mediaId = $media->id;
+            }
+
+            // Create the new user.
+            User::create([
+                'name' => $request->name,
+                'email' => $request->email,
+                'username' => $request->username,
+                'hashed_password' => $request->password,
+                'profile_picture' => $mediaId ?? ""
+            ]);
+
+            DB::commit();
+        } catch (\Exception $e) {
+            if ($storedFilePath && Storage::disk('public')->exists($storedFilePath)) {
+                Storage::disk('public')->delete($storedFilePath);
+            }
+
+            // Rollback database changes
+            DB::rollBack();
+
+            // Re-throw or return an error
+            return redirect()->back()
+                ->withErrors(['register_error' => 'Registration failed, please try again.']);
+        }
 
         // Attempt login for the newly registered user.
         $credentials = $request->only('email', 'password');

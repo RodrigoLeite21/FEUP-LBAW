@@ -65,32 +65,13 @@
 
                             <input name="search" id="search" value="{{ request('search') }}"
                                 class="lg:w-3xs w-[210px] h-8 rounded-full pl-4 text-sm bg-gray-50 
-                                                                                                                                   focus:outline focus:outline-green-800 text-black focus:shadow"
+                                                                                                                                       focus:outline focus:outline-green-800 text-black focus:shadow"
                                 placeholder="Search for a campaign" />
 
                             <button id="searchSubmitButton" type="submit"
                                 class="hidden items-center hover:scale-105 transition-transform hover:cursor-pointer justify-center h-3 w-6  shadow-xl absolute right-4 z-10">
                                 <img src="{{ url('/images/enter.png') }}" />
                             </button>
-                            <script>
-                                document.addEventListener("DOMContentLoaded", () => {
-                                    const input = document.getElementById("search");
-                                    const button = document.getElementById("searchSubmitButton");
-
-                                    function toggleButton() {
-                                        if (input.value.trim() !== "") {
-                                            button.classList.remove("hidden");
-                                            button.classList.add("flex");
-                                        } else {
-                                            button.classList.add("hidden");
-                                            button.classList.remove("flex");
-                                        }
-                                    }
-
-                                    input.addEventListener("input", toggleButton);
-                                    toggleButton();
-                                });
-                            </script>
                         </form>
                         <button class="lg:hidden flex items-center justify-center w-6 h-6">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
@@ -101,25 +82,6 @@
                             </svg></button>
                     @endunless
                     @auth
-                        <script>
-                            document.addEventListener("DOMContentLoaded", () => {
-                                const btn = document.getElementById("profileDropdownButton");
-                                const menu = document.getElementById("profileDropdownMenu");
-
-                                // Toggle dropdown
-                                btn.addEventListener("click", (e) => {
-                                    e.stopPropagation();
-                                    menu.classList.toggle("hidden");
-                                });
-
-                                // Close when clicking outside
-                                document.addEventListener("click", (e) => {
-                                    if (!menu.classList.contains("hidden")) {
-                                        menu.classList.add("hidden");
-                                    }
-                                });
-                            });
-                        </script>
                         <div class="relative">
                             <!-- Profile picture button -->
                             <button id="profileDropdownButton" class="flex items-center hover:cursor-pointer">
@@ -201,7 +163,7 @@
                         @if (!Request::is('login') && !Request::is('register'))
                             <a href="{{ route('login') }}"
                                 class="px-4 py-1.5 bg-white text-green-700 font-semibold text-sm rounded-full shadow-sm 
-                                                                                                                                              hover:bg-transparent hover:outline-2 hover:outline-white hover:text-white transition">
+                                                                                                                                                      hover:bg-transparent hover:outline-2 hover:outline-white hover:text-white transition">
                                 Log in / Sign up
                             </a>
                         @endif

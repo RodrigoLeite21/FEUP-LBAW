@@ -12,28 +12,6 @@
                 class="items-center justify-center hover:scale-105 transition-transform hover:cursor-pointer h-3 w-6 hidden shadow-xl absolute right-4 z-10">
                 <img src="{{url('/images/enter.png')}}" />
             </button>
-            <script>
-                document.addEventListener("DOMContentLoaded", function () {
-                    const input = document.getElementById("search");
-                    const button = document.getElementById("searchSubmitButton");
-
-                    const originalValue = input.value;
-
-                    function updateButtonVisibility() {
-                        if (input.value.trim() !== originalValue.trim()) {
-                            button.classList.remove("hidden");
-                            button.classList.add("flex");
-                        } else {
-                            button.classList.add("hidden");
-                            button.classList.remove("flex");
-                        }
-                    }
-
-                    input.addEventListener("input", updateButtonVisibility);
-
-                    updateButtonVisibility();
-                });
-            </script>
         </form>
         <div class="flex flex-col gap-6 w-full mt-4">
             <form method="get" class="flex flex-col gap-2 items-start w-full">

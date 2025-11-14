@@ -51,7 +51,20 @@ npm install
 
 ---
 
-## **4. Initialize the Database**
+## **4. Create the Storage Symlink**
+
+Laravel stores uploaded files in `storage/app/public`  
+but serves them from `public/storage`.
+
+Create the required symbolic link:
+
+```sh
+php artisan storage:link
+```
+
+---
+
+## **5. Initialize the Database**
 
 If this is your first time running the project:
 
@@ -63,7 +76,7 @@ This will populate the database with initial data.
 
 ---
 
-## **5. Run the Development Environment**
+## **6. Run the Development Environment**
 
 You need **two terminals** open:
 
@@ -81,7 +94,7 @@ This enables live reloading for Tailwind CSS and front-end assets.
 
 ---
 
-## **6. Building Assets for Production**
+## **7. Building Assets for Production**
 
 Before pushing or deploying:
 
@@ -93,7 +106,7 @@ This generates the optimized CSS/JS files.
 
 ---
 
-## **7. Shutting Down the Database**
+## **8. Shutting Down the Database**
 
 When you finish development:
 

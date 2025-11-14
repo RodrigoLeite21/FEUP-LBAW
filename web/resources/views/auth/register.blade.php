@@ -36,17 +36,56 @@
         <span id="username-error" class="text-xs font-medium text-red-600" role="alert">{{ $message }}</span>
       @enderror
     </div>
-    <div class="w-full flex flex-col gap-1">
+    <div class="w-full flex flex-col gap-1 relative">
       <label class="text-sm font-semibold" for="password">Password</label>
       <input class="w-full border-b border-gray-400 py-1.5 outline-none bg-gray-100 rounded-t pl-2" id="password"
         type="password" name="password" required autocomplete="new-password">
+      <button type="button" data-toggle="password" class="absolute right-2 top-7">
+        <!-- Show icon -->
+        <svg data-icon="show" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+          class="lucide lucide-eye-off-icon lucide-eye-off w-5 h-5 inline">
+          <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" />
+          <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+          <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+          <path d="m2 2 20 20" />
+        </svg>
+        <!-- Hide icon -->
+        <svg data-icon="hide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+          class="lucide lucide-eye-icon lucide-eye w-5 h-5 inline" style="display: none;">
+
+          <path
+            d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      </button>
       @error('password')
         <span id="password-error" class="text-xs font-medium text-red-600" role="alert">{{ $message }}</span>
       @enderror
     </div>
-    <div class="w-full flex flex-col gap-1">
+    <div class="w-full flex flex-col gap-1 relative">
       <label class="text-sm font-semibold" for="password-confirm">Confirm Password</label>
+      <button type="button" data-toggle="password" class="absolute right-2 top-7">
+        <!-- Show icon -->
+        <svg data-icon="show" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+          class="lucide lucide-eye-off-icon lucide-eye-off w-5 h-5 inline">
+          <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" />
+          <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+          <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+          <path d="m2 2 20 20" />
+        </svg>
+        <!-- Hide icon -->
+        <svg data-icon="hide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+          class="lucide lucide-eye-icon lucide-eye w-5 h-5 inline" style="display: none;">
 
+          <path
+            d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      </button>
       <input class="w-full border-b border-gray-400 py-1.5 outline-none bg-gray-100 rounded-t pl-2" id="password-confirm"
         type="password" name="password_confirmation" required autocomplete="new-password">
     </div>

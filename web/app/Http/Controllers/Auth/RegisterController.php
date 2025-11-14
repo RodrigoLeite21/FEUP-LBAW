@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers\Auth;
 use Illuminate\Support\Facades\DB;
-use Storage;
 use App\Http\Controllers\Controller;
+use App\Enums\MediaContext;
 use App\Models\Media;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -40,32 +41,19 @@ class RegisterController extends Controller
         try {
             // Validate registration input.
             $mediaId = null;
-            $storedFilePath = null;
 
             $request->validate([
                 'name' => 'required|string|max:250',
                 'username' => 'required|string|max:64|unique:users',
                 'email' => 'required|email|max:250|unique:users',
                 'password' => 'required|min:8|confirmed',
-                'picture' => 'nullable|file|image|max:5120', // 5MB max
+                'picture' => 'nullable|file',
             ]);
 
-            if ($request->picture) {
-                $file = $request->file('picture');
-                $timestamp = now()->format('Ymd_His');
-                $filename = $timestamp . '_' . $file->getClientOriginalName();
-
-                // Store file in 'public/uploads'
-                $storedFilePath = $file->storeAs('uploads', $filename, 'public');
-
-                $media = Media::create([
-                    'is_video' => false,
-                    'relative_path' => $storedFilePath,
-                ]);
-
+            if ($request->hasFile('picture')) {
+                $media = Media::upload($request->file('picture'), MediaContext::PROFILE);
                 $mediaId = $media->id;
             }
-
             // Create the new user.
             User::create([
                 'name' => $request->name,
@@ -76,14 +64,14 @@ class RegisterController extends Controller
             ]);
 
             DB::commit();
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            error_log($e->getMessage());
+            throw $e;
         } catch (\Exception $e) {
-            if ($storedFilePath && Storage::disk('public')->exists($storedFilePath)) {
-                Storage::disk('public')->delete($storedFilePath);
-            }
-
             // Rollback database changes
             DB::rollBack();
-
+            error_log($e->getMessage());
             // Re-throw or return an error
             return redirect()->back()
                 ->withErrors(['register_error' => 'Registration failed, please try again.']);
@@ -96,7 +84,7 @@ class RegisterController extends Controller
         // Regenerate session for security (protection against session fixation).
         $request->session()->regenerate();
 
-        return redirect()->route('profile.index')
+        return redirect()->route('home')
             ->withSuccess('You have successfully registered & logged in!');
     }
 }

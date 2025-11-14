@@ -7,23 +7,29 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 
 // Home
-use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Campaigns\CampaignController;
 
-Route::get('/', [HomeController::class, 'index'])
-    ->name('home');
+Route::get('/', [CampaignController::class, 'index'])->name('home');
+
+Route::resource('campaigns', CampaignController::class)
+    ->except(['index']); // index already mapped to /
 
 
 // Authentication
-Route::controller(LoginController::class)->group(function () {
-    Route::get('/login', 'showLoginForm')->name('login');
-    Route::post('/login', 'authenticate');
+Route::middleware('guest')->group(function () {
+    Route::controller(LoginController::class)->group(function () {
+        Route::get('/login', 'showLoginForm')->name('login');
+        Route::post('/login', 'authenticate');
+    });
+
+    Route::controller(RegisterController::class)->group(function () {
+        Route::get('/register', 'showRegistrationForm')->name('register');
+        Route::post('/register', 'register');
+    });
 });
 
 Route::controller(LogoutController::class)->group(function () {
     Route::get('/logout', 'logout')->name('logout');
 });
 
-Route::controller(RegisterController::class)->group(function () {
-    Route::get('/register', 'showRegistrationForm')->name('register');
-    Route::post('/register', 'register');
-});
+

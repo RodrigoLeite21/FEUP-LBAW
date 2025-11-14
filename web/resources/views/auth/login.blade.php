@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <form method="POST" class="w-full flex flex-col max-w-lg gap-4 mx-auto p-6 mt-8" action="{{ route('login') }}">
+    <form method="POST" class="w-full flex flex-col max-w-lg gap-4 mx-auto p-6" action="{{ route('login') }}">
         <div class="flex flex-col gap-1 items-start">
             <h1 class="text-3xl font-bold">Welcome back!</h1>
             <h2 class="text-base font-medium text-gray-600">Fill in your details and get back to your Fundly account!

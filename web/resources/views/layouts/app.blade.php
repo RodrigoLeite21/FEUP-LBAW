@@ -22,13 +22,14 @@
 
 <body>
     <main>
-        <header class="w-full flex flex-col items-center bg-green-700 text-white">
+        <header class="fixed z-50 w-full flex flex-col items-center bg-green-700 text-white shadow">
             <div class="w-full max-w-7xl px-4 mx-auto flex flex-row justify-between items-center h-16 relative">
-                <h1 class="text-3xl uppercase font-black hover:scale-105 transition-transform">
+                <h1 class="text-xl uppercase font-black hover:scale-105 transition-transform">
                     <a href="{{ route('home') }}">Fundly</a>
                 </h1>
                 <div class="md:flex hidden flex-row items-center gap-4 justify-start">
-                    <p class="text-sm font-bold uppercase hover:animate-pulse"><a class="flex flex-row items-center justify-center gap-2" href="#">Donate <svg
+                    <p class="text-sm font-bold uppercase hover:animate-pulse"><a
+                            class="flex flex-row items-center justify-center gap-2" href="#">Donate <svg
                                 xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" width="24" height="24"
                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round"
@@ -58,21 +59,47 @@
                     <p class="text-sm font-bold uppercase hover:animate-pulse"><a href="#">FAQ</a></p>
                     <p class="text-sm font-bold uppercase hover:animate-pulse"><a href="#">About Us</a></p>
                     <div class="w-px bg-white h-6"></div>
-                    <form class="lg:flex relative hidden flex-row items-center">
-                        <input
-                            class="lg:w-3xs w-[210px] h-8 rounded-full pl-4 text-sm bg-gray-50 focus:outline focus:outline-green-800 text-black focus:shadow"
-                            placeholder="Search for a campaign" />
-                        <button
-                            class="flex items-center justify-center h-3 w-6 bg-white shadow-xl absolute right-4 z-10"><img
-                                src="{{url('/images/enter.png')}}" /></button>
-                    </form>
-                    <button class="lg:hidden flex items-center justify-center w-6 h-6">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                            class="lucide lucide-search-icon lucide-search">
-                            <path d="m21 21-4.34-4.34" />
-                            <circle cx="11" cy="11" r="8" />
-                        </svg></button>
+                    @unless (Request::is('/'))
+                        <form method="get" action="{{ route('home') }}"
+                            class="lg:flex relative hidden flex-row items-center">
+
+                            <input name="search" id="search" value="{{ request('search') }}"
+                                class="lg:w-3xs w-[210px] h-8 rounded-full pl-4 text-sm bg-gray-50 
+                                                                                                                                   focus:outline focus:outline-green-800 text-black focus:shadow"
+                                placeholder="Search for a campaign" />
+
+                            <button id="searchSubmitButton" type="submit"
+                                class="hidden items-center hover:scale-105 transition-transform hover:cursor-pointer justify-center h-3 w-6  shadow-xl absolute right-4 z-10">
+                                <img src="{{ url('/images/enter.png') }}" />
+                            </button>
+                            <script>
+                                document.addEventListener("DOMContentLoaded", () => {
+                                    const input = document.getElementById("search");
+                                    const button = document.getElementById("searchSubmitButton");
+
+                                    function toggleButton() {
+                                        if (input.value.trim() !== "") {
+                                            button.classList.remove("hidden");
+                                            button.classList.add("flex");
+                                        } else {
+                                            button.classList.add("hidden");
+                                            button.classList.remove("flex");
+                                        }
+                                    }
+
+                                    input.addEventListener("input", toggleButton);
+                                    toggleButton();
+                                });
+                            </script>
+                        </form>
+                        <button class="lg:hidden flex items-center justify-center w-6 h-6">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                class="lucide lucide-search-icon lucide-search">
+                                <path d="m21 21-4.34-4.34" />
+                                <circle cx="11" cy="11" r="8" />
+                            </svg></button>
+                    @endunless
                     @auth
                         <script>
                             document.addEventListener("DOMContentLoaded", () => {
@@ -170,7 +197,15 @@
                             </div>
                         </div>
                     @endauth
-
+                    @guest
+                        @if (!Request::is('login') && !Request::is('register'))
+                            <a href="{{ route('login') }}"
+                                class="px-4 py-1.5 bg-white text-green-700 font-semibold text-sm rounded-full shadow-sm 
+                                                                                                                                              hover:bg-transparent hover:outline-2 hover:outline-white hover:text-white transition">
+                                Log in / Sign up
+                            </a>
+                        @endif
+                    @endguest
                 </div>
                 <div class="w-6 h-6  md:hidden block">
                     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -188,9 +223,89 @@
 
         </header>
 
-        <section id="content">
+        <section id="content" class="pb-12 pt-24 w-full max-w-7xl px-4 mx-auto min-h-screen">
             @yield('content')
         </section>
+        <footer class="w-full bg-green-800 text-white mt-24">
+            <div class="max-w-7xl mx-auto px-4 py-10 grid md:grid-cols-4 sm:grid-cols-2 grid-cols-1 gap-8">
+
+                <!-- Brand -->
+                <div>
+                    <h2 class="text-2xl font-black uppercase">Fundly</h2>
+                    <p class="text-sm text-green-200 mt-2">
+                        Empowering people to raise funds and support causes that matter.
+                    </p>
+                </div>
+
+                <!-- Navigation -->
+                <div>
+                    <h3 class="text-sm font-bold uppercase mb-3">Explore</h3>
+                    <ul class="flex flex-col gap-2 text-sm text-green-100">
+                        <li><a href="#" class="hover:text-white">Donate</a></li>
+                        <li><a href="#" class="hover:text-white">Fundraise</a></li>
+                        <li><a href="#" class="hover:text-white">FAQ</a></li>
+                        <li><a href="#" class="hover:text-white">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-white">About Us</a></li>
+                    </ul>
+                </div>
+
+                <!-- Legal -->
+                <div>
+                    <h3 class="text-sm font-bold uppercase mb-3">Legal</h3>
+                    <ul class="flex flex-col gap-2 text-sm text-green-100">
+                        <li><a href="#" class="hover:text-white">Terms of Service</a></li>
+                        <li><a href="#" class="hover:text-white">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-white">Cookies</a></li>
+                    </ul>
+                </div>
+
+                <!-- Social -->
+                <div>
+                    <h3 class="text-sm font-bold uppercase mb-3">Follow us</h3>
+                    <div class="flex gap-4">
+
+                        <!-- Instagram -->
+                        <a href="#" class="hover:scale-110 transition-transform">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" width="24" height="24"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round"
+                                class="lucide lucide-instagram-icon lucide-instagram">
+                                <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                            </svg>
+                        </a>
+
+                        <!-- X -->
+                        <a href="#" class="hover:scale-110 transition-transform">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 1024 1024"
+                                fill="currentColor" fillRule="evenodd">
+                                <path
+                                    d="M818 800 498.11 333.745l.546.437L787.084 0h-96.385L455.738 272 269.15 0H16.367l298.648 435.31-.036-.037L0 800h96.385l261.222-302.618L565.217 800zM230.96 72.727l448.827 654.546h-76.38L154.217 72.727z"
+                                    transform="translate(103 112)" />
+                            </svg>
+                        </a>
+
+                        <!-- Facebook -->
+                        <a href="#" class="hover:scale-110 transition-transform">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" width="24" height="24"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round"
+                                class="lucide lucide-facebook-icon lucide-facebook">
+                                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                            </svg>
+                        </a>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom strip -->
+            <div class="bg-green-900 py-4 text-center text-sm text-green-200">
+                © {{ date('Y') }} Fundly — All rights reserved.
+            </div>
+        </footer>
     </main>
 </body>
 

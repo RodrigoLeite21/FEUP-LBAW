@@ -5,9 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-
-// Import Eloquent relationship classes.
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Hash;
 
 class User extends Authenticatable
 {
@@ -15,7 +14,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     // Disable default created_at and updated_at timestamps for this model.
-    public $timestamps  = false;
+    public $timestamps = false;
 
     /**
      * The attributes that are mass assignable.
@@ -27,8 +26,14 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'username',
         'email',
-        'password',
+        'hashed_password',
+        'profile_picture',
+        'is_admin',
+        'is_banned',
+        'is_deleted',
+        'created_at',
     ];
 
     /**
@@ -37,9 +42,8 @@ class User extends Authenticatable
      *
      * @var list<string>
      */
-    protected $hidden = [
-        'password',
-        'remember_token',
+     protected $hidden = [
+        'hashed_password',
     ];
 
     /**
@@ -50,20 +54,32 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            // Ensures password is always hashed automatically when set.
-            'password' => 'hashed',
+            'is_admin' => 'boolean',
+            'is_banned' => 'boolean',
+            'is_deleted' => 'boolean',
+            'created_at' => 'datetime',
         ];
     }
 
-    /**
-     * Get the cards owned by this user.
-     *
-     * Defines a one-to-many relationship:
-     * a user can have multiple cards.
-     */
-    public function cards(): HasMany
+     public function profilePicture(): BelongsTo
     {
-        return $this->hasMany(Card::class);
+        return $this->belongsTo(Media::class, 'profile_picture');
+    }
+
+     /**
+     * Override the default password setter.
+     * Hashes the password automatically when it’s set.
+     */
+    public function setHashedPasswordAttribute($value): void
+    {
+        $this->attributes['hashed_password'] = Hash::make($value);
+    }
+
+    /**
+     * Get the auth password for the user (used by Laravel Auth).
+     */
+    public function getAuthPassword(): string
+    {
+        return $this->hashed_password;
     }
 }

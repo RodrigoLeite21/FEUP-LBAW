@@ -1,13 +1,14 @@
 <?php
 
 namespace App\Http\Controllers\Auth;
-
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Enums\MediaContext;
+use App\Models\Media;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-
 use Illuminate\View\View;
 
 use App\Models\User;
@@ -35,19 +36,46 @@ class RegisterController extends Controller
      */
     public function register(Request $request)
     {
-        // Validate registration input.
-        $request->validate([
-            'name' => 'required|string|max:250',
-            'email' => 'required|email|max:250|unique:users',
-            'password' => 'required|min:8|confirmed'
-        ]);
+        DB::beginTransaction();
 
-        // Create the new user.
-        User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password)
-        ]);
+        try {
+            // Validate registration input.
+            $mediaId = null;
+
+            $request->validate([
+                'name' => ['required', 'string', 'max:250'],
+                'username' => ['required', 'string', 'max:64', 'unique:users'],
+                'email' => ['required', 'email', 'max:250', 'unique:users'],
+                'password' => ['required', 'string', 'min:8', 'confirmed'],
+                'picture' => ['nullable', 'file'],
+            ]);
+
+            if ($request->hasFile('picture')) {
+                $media = Media::upload($request->file('picture'), MediaContext::PROFILE);
+                $mediaId = $media->id;
+            }
+            // Create the new user.
+            User::create([
+                'name' => $request->name,
+                'email' => $request->email,
+                'username' => $request->username,
+                'hashed_password' => $request->password,
+                'profile_picture' => $mediaId ?? ""
+            ]);
+
+            DB::commit();
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            error_log($e->getMessage());
+            throw $e;
+        } catch (\Exception $e) {
+            // Rollback database changes
+            DB::rollBack();
+            error_log($e->getMessage());
+            // Re-throw or return an error
+            return redirect()->back()
+                ->withErrors(['register_error' => 'Registration failed, please try again.']);
+        }
 
         // Attempt login for the newly registered user.
         $credentials = $request->only('email', 'password');
@@ -56,8 +84,7 @@ class RegisterController extends Controller
         // Regenerate session for security (protection against session fixation).
         $request->session()->regenerate();
 
-        // Redirect to cards page with a success message.
-        return redirect()->route('cards.index')
+        return redirect()->route('home')
             ->withSuccess('You have successfully registered & logged in!');
     }
 }

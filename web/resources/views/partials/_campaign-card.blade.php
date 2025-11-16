@@ -1,0 +1,53 @@
+<div data-id="{{ $campaign->id }}" class="col-span-1 flex flex-col gap-1">
+    @if ($campaign->mediaItems->first())
+        @if ($campaign->mediaItems->first()->media->is_video)
+            <video class="w-full h-auto aspect-video object-cover rounded shadow" autoplay muted loop
+                src="{{ asset('storage/' . $campaign->mediaItems->first()->media->relative_path) }}"></video>
+        @else
+            <img class="w-full h-auto aspect-video object-cover rounded shadow"
+                src="{{ asset('storage/' . $campaign->mediaItems->first()->media->relative_path) }}"
+                alt="{{ $campaign->title }}">
+        @endif
+    @else
+        <div class="w-full aspect-video rounded shadow bg-gray-300 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                class="lucide lucide-image-icon lucide-image w-6 h-6 text-gray-500">
+                <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                <circle cx="9" cy="9" r="2" />
+                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+            </svg>
+        </div>
+    @endif
+    <div class="w-full flex flex-col items-start mt-1 gap-0.5">
+        <h2 class="font-bold">{{ $campaign->title }}</h2>
+        <p class="text-gray-600 text-sm truncate w-full  mb-2">{{ $campaign->description }}</p>
+        @php
+            $progress = ($campaign->raised_amount / $campaign->goal_amount) * 100;
+            $displayWidth = $progress > 0 && $progress < 3 ? 3 : $progress;
+
+            if ($displayWidth < 5) {
+                $barColor = 'bg-green-700';
+            } elseif ($displayWidth < 15) {
+                $barColor = 'bg-gradient-to-r from-green-400 to-green-600';
+            } else {
+                $barColor = 'bg-gradient-to-r from-green-500 to-green-700';
+            }
+        @endphp
+        <div class="w-full flex items-center justify-start rounded-full h-3 bg-gray-300 overflow-hidden">
+            <div class="h-3 transition-all {{ $barColor }}" style="width: {{ $displayWidth }}%;">
+            </div>
+        </div>
+        @if ($campaign->raised_amount > 0)
+            <p class="inline-block text-sm font-bold text-green-800">
+                €{{ number_format($campaign->raised_amount, 0) }} raised
+            </p>
+        @else
+            <p class="inline-block text-sm font-bold text-green-800">
+                No contributions yet
+            </p>
+        @endif
+
+    </div>
+
+</div>

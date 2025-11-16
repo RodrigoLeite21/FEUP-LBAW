@@ -1,50 +1,76 @@
 @extends('layouts.app')
 
 @section('content')
-<form method="POST" action="{{ route('login') }}">
-    @csrf
+    <form method="POST" class="w-full flex flex-col max-w-lg gap-4 mx-auto p-6" action="{{ route('login') }}">
+        <div class="flex flex-col gap-1 items-start">
+            <h1 class="text-3xl font-bold">Welcome back!</h1>
+            <h2 class="text-base font-medium text-gray-600">Fill in your details and get back to your Fundly account!
+            </h2>
+        </div>
+        @csrf
+        <div class="w-full flex flex-col gap-1">
+            <label class="text-sm font-semibold" for="email">E-mail</label>
+            <input class="w-full border-b border-gray-400 py-1.5 outline-none bg-gray-100 rounded-t pl-2" id="email"
+                name="email" type="email" value="{{ old('email') }}" required autofocus inputmode="email"
+                autocomplete="email">
+            @error('email')
+                <span id="email-error" class="error" role="alert">
+                    {{ $message }}
+                </span>
+            @enderror
+        </div>
+        <div class="w-full flex flex-col gap-1 relative">
+            <label class="text-sm font-semibold" for="password">Password</label>
+            <button type="button" data-toggle="password" class="absolute right-2 top-7">
+                <!-- Show icon -->
+                <svg data-icon="show" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-eye-off-icon lucide-eye-off w-5 h-5 inline">
+                    <path
+                        d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" />
+                    <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+                    <path
+                        d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+                    <path d="m2 2 20 20" />
+                </svg>
+                <!-- Hide icon -->
+                <svg data-icon="hide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-eye-icon lucide-eye w-5 h-5 inline" style="display: none;">
 
-    <label for="email">E-mail</label>
-    <input
-        id="email"
-        name="email"
-        type="email"
-        value="{{ old('email') }}"
-        required
-        autofocus
-        inputmode="email"
-        autocomplete="email"
-    >
-    @error('email')
-        <span id="email-error" class="error" role="alert">
-            {{ $message }}
-        </span>
-    @enderror
+                    <path
+                        d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+                    <circle cx="12" cy="12" r="3" />
+                </svg>
+            </button>
+            <input class="w-full border-b border-gray-400 py-1.5 outline-none bg-gray-100 rounded-t pl-2" id="password"
+                name="password" type="password" required autocomplete="current-password">
+            @error('password')
+                <span id="password-error" class="error" role="alert">
+                    {{ $message }}
+                </span>
+            @enderror
+        </div>
 
-    <label for="password" >Password</label>
-    <input
-        id="password"
-        name="password"
-        type="password"
-        required
-        autocomplete="current-password"
-    >
-    @error('password')
-        <span id="password-error" class="error" role="alert">
-            {{ $message }}
-        </span>
-    @enderror
+        <label class="text-sm font-semibold">
+            <input class="translate-y-0.5 text-green-700" type="checkbox" name="remember" value="1"
+                @checked(old('remember'))>
+            Remember me
+        </label>
 
-    <label>
-        <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
-        Remember me
-    </label>
 
-    <button type="submit">Login</button>
-    <a class="button button-outline" href="{{ route('register') }}">Register</a>
+        <button
+            class="w-full h-10 flex items-center justify-center text-sm font-bold bg-green-700 text-white rounded-lg hover:cursor-pointer hover:bg-green-800 transition-colors"
+            type="submit">Login</button>
+        <p class="text-xs text-left">
+            Don't have an account yet?
+            <a class="font-semibold underline" href="{{ route('register') }}">
+                Create one.
+            </a>
+        </p>
 
-    @if (session('status'))
-        <p class="success" role="status">{{ session('status') }}</p>
-    @endif
-</form>
+        @if (session('status'))
+            <p class="success" role="status">{{ session('status') }}</p>
+        @endif
+    </form>
 @endsection

@@ -1,5 +1,5 @@
 <?php
- 
+
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
@@ -20,7 +20,7 @@ class LoginController extends Controller
     public function showLoginForm()
     {
         if (Auth::check()) {
-            return redirect()->route('cards.index');
+            return view('pages.campaigns.index');
         } else {
             return view('auth.login');
         }
@@ -39,17 +39,47 @@ class LoginController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
+            'return_url' => ['nullable', 'string'],
         ]);
- 
+
+
         // Attempt to authenticate and log in the user.
         if (Auth::attempt($credentials, $request->filled('remember'))) {
             // Regenerate the session ID to prevent session fixation attacks.
             $request->session()->regenerate();
- 
-            // Redirect the user to their intended destination (default: /cards).
-            return redirect()->intended(route('cards.index'));
+
+            $returnUrl = $request->input('return_url');
+
+            // Safe routes that users are allowed to redirect into
+            $allowedRouteNames = [
+                'home',
+                #'profile.index' # for example,
+            ];
+
+            // Convert the allowed route names into real paths (e.g. '/campaigns')
+            $allowedPrefixes = array_map(
+                fn($name) => parse_url(route($name, [], false), PHP_URL_PATH),
+                $allowedRouteNames
+            );
+
+            $isAllowed = false;
+
+            if ($returnUrl && str_starts_with($returnUrl, '/')) {
+                foreach ($allowedPrefixes as $prefix) {
+                    if (str_starts_with($returnUrl, $prefix)) {
+                        $isAllowed = true;
+                        break;
+                    }
+                }
+            }
+
+            if ($isAllowed) {
+                return redirect()->to($returnUrl);
+            }
+
+            return redirect()->intended(route('home'));
         }
- 
+
         // Authentication failed: return back with an error message.
         return back()->withErrors([
             'email' => 'The provided credentials do not match our records.',

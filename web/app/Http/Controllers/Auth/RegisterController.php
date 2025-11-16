@@ -43,11 +43,11 @@ class RegisterController extends Controller
             $mediaId = null;
 
             $request->validate([
-                'name' => 'required|string|max:250',
-                'username' => 'required|string|max:64|unique:users',
-                'email' => 'required|email|max:250|unique:users',
-                'password' => 'required|min:8|confirmed',
-                'picture' => 'nullable|file',
+                'name' => ['required', 'string', 'max:250'],
+                'username' => ['required', 'string', 'max:64', 'unique:users'],
+                'email' => ['required', 'email', 'max:250', 'unique:users'],
+                'password' => ['required', 'string', 'min:8', 'confirmed'],
+                'picture' => ['nullable', 'file'],
             ]);
 
             if ($request->hasFile('picture')) {

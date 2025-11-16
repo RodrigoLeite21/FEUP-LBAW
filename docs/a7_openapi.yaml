@@ -43,7 +43,7 @@ paths:
       requestBody:
         required: true
         content:
-          application/json:
+          application/x-www-form-urlencoded:
             schema:
               type: object
               properties:
@@ -115,7 +115,7 @@ paths:
       requestBody:
         required: true
         content:
-          multipart/form-data:
+          application/x-www-form-urlencoded:
             schema:
               type: object
               properties:
@@ -151,8 +151,46 @@ paths:
                   value: '/login'
 
 
-#M02: Campaigns
-  /campaigns/new:
+# M02: Campaigns
+  /:
+    get:
+      operationId: R200
+      summary: "R200: Home page"
+      description: "Home page showing a paginated and filterable list of campaigns. Access: PUB"
+      tags:
+        - "M02: Campaigns"
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+          required: false
+          description: "Search term to filter campaigns by title or description."
+        - in: query
+          name: category
+          schema:
+            type: integer
+          required: false
+          description: "Filter campaigns by category ID."
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [active, completed, closed]
+          required: false
+          description: "Filter campaigns by status."
+        - in: query
+          name: sort
+          schema:
+            type: string
+            enum: [newest, oldest, goal, raised, ending]
+            default: newest
+          required: false
+          description: "Sorting mode."        
+      responses:
+        "200":
+          description: "Ok. Show home page with campaign list."
+  /campaigns/create:
     get:
       operationId: R201
       summary: "R201: Create campaign form"
@@ -162,204 +200,145 @@ paths:
       responses:
         "200":
           description: "Ok. Show create campaign UI"
-  
+
   /campaigns:
-    get:
-      operationId: R202
-      summary: "R202: Campaigns"
-      description: "Page where campaigns are listed. Access: PUB"
-      tags:
-        - "M02: Campaigns"
-      responses:
-        "200":
-          description: "Ok. Show campaigns page."
-
-  /campaigns/{id}:
-    get:
-      operationId: R203
-      summary: "R203: Campaign page"
-      description: "Page where the campaign's details are showed. Access: PUB"
-      tags:
-        - "M02: Campaigns"
-      parameters:
-        - in: path
-          name: id
-          schema:
-            type: integer
-          required: true
-      responses:
-        "200":
-          description: "Ok. Show campaign page."
-
-  /api/campaigns:
-    get:
-      operationId: R203
-      summary: 'R203: Search Campaigns API'
-      description: 'Search for campaigns and return them as a JSON object. Access: PUB'
-      tags:
-        - 'M02: Campaigns'
-      parameters:
-        - in: query
-          name: query
-          description: String to use for full-text search
-          schema:
-            type: string
-          required: false
-        - in: query
-          name: item
-          description: Category of the works
-          schema:
-            type: string
-          required: false
-        - in: query
-          name: owner
-          description: Boolean with the owner flag value
-          schema:
-            type: boolean
-          required: false
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id:
-                      type: integer
-                    creator_id:
-                      type: integer
-                    title:
-                      type: string
-                    description:
-                      type: string
-                    goal_amount:
-                      type: number
-                    raised_amount:
-                      type: number
-                    deadline:
-                      type: number
-                      description: "UNIX Timestamp"
-                    created_at:
-                      type: number
-                      description: "UNIX Timestamp"
-                    updated_at:
-                      type: number
-                      description: "UNIX Timestamp"
-                    media:
-                      type: array
-                      items:
-                        properties:
-                          path:
-                            type: string
-                          is_vide:
-                            type: boolean
-
     post:
       operationId: R204
-      summary: 'R204: Create campaign'
-      description: 'Create a new campaign. Access: USR'
+      summary: "R204: Create campaign"
+      description: "Create a new campaign. Supports media uploads. Access: USR"
       tags:
-        - 'M02: Campaigns'
+        - "M02: Campaigns"
       requestBody:
         required: true
         content:
-          application/json:
+          application/x-www-form-urlencoded:
             schema:
               type: object
               properties:
-                category_id:
-                  type: integer
-                creator_id:
-                  type: integer
                 title:
                   type: string
+                  maxLength: 255
                 description:
                   type: string
                 goal_amount:
                   type: number
                 deadline:
-                  type: number
-                  description: "UNIX Timestamp"
-                campaign_media:
+                  type: string
+                  format: date
+                media:
                   type: array
+                  description: "Optional uploaded media files"
                   items:
-                    type: object
-                    properties:
-                      base64:
-                        type: string
-                        format: byte
-                      filename:
-                        type: string
-                    required:
-                    - base64
-                    - filename
+                    type: string
+                    format: binary
               required:
                 - title
+                - description
+                - goal_amount
+                - deadline
       responses:
-        '302':
-          description: "Redirect to new campaign's page."
+        "302":
+          description: "Redirect to newly created campaign page."
           headers:
             Location:
               schema:
                 type: string
               examples:
-                302Success:
-                  description: "Created successfully. Redirect to campaign's page."
-                  value: '/campaigns/{id}'
+                success:
+                  value: "/campaigns/123"
 
-  /api/campaigns/{id}:
+  /campaigns/{id}:
     get:
-      operationId: R205
-      summary: 'R205: Search Campaigns API'
-      description: 'Search for campaigns and return them as a JSON object. Access: PUB'
-      tags: 
+      operationId: R203
+      summary: "R203: Campaign details"
+      description: "Show campaign page. Access: PUB"
+      tags:
         - "M02: Campaigns"
       parameters:
         - in: path
           name: id
+          required: true
           schema:
             type: integer
-          required: true
       responses:
-        '200':
-          description: Success
-          content:
-            application/json:
+        "200":
+          description: "Ok. Show campaign details."
+
+    patch:
+      operationId: R206
+      summary: "R206: Update campaign"
+      description: >
+        Update an existing campaign, including:
+          - campaign information
+          - uploading new media[] files
+          - removing existing media via removed_media_ids[]
+        Access: USR (campaign manager)
+      tags:
+        - "M02: Campaigns"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  maxLength: 255
+                description:
+                  type: string
+                goal_amount:
+                  type: number
+                deadline:
+                  type: string
+                  format: date
+                removed_media_ids:
+                  type: array
+                  description: "IDs of media entries to delete"
+                  items:
+                    type: string
+                media:
+                  type: array
+                  description: "New media files to upload"
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        "302":
+          description: "Redirect to updated campaign page."
+          headers:
+            Location:
               schema:
-                type: object
-                properties:
-                    id:
-                      type: integer
-                    creator_id:
-                      type: integer
-                    title:
-                      type: string
-                    description:
-                      type: string
-                    goal_amount:
-                      type: number
-                    raised_amount:
-                      type: number
-                    deadline:
-                      type: number
-                      description: "UNIX Timestamp"
-                    created_at:
-                      type: number
-                      description: "UNIX Timestamp"
-                    updated_at:
-                      type: number
-                      description: "UNIX Timestamp"
-                    media:
-                      type: array
-                      items:
-                        properties:
-                          path:
-                            type: string
-                          is_vide:
-                            type: boolean
+                type: string
+
+    delete:
+      operationId: R207
+      summary: "R207: Delete campaign"
+      description: "Delete campaign and all associated media. Access: USR (owner) or ADM"
+      tags:
+        - "M02: Campaigns"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "302":
+          description: "Redirect after deleting campaign."
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                success:
+                  value: "/"
 
 
 

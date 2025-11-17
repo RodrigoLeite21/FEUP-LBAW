@@ -22,7 +22,7 @@ class CampaignController extends Controller
         $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
             'category' => ['nullable', 'integer', 'exists:categories,id'],
-            'status' => ['nullable', 'string', 'in:active,completed,closed'],
+            'status' => ['nullable', 'string', 'in:active,suspended,canceled,completed'],
             'sort' => ['nullable', 'string', 'in:newest,oldest,goal,raised,ending'],
         ]);
 

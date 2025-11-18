@@ -14,7 +14,7 @@
                 name="email" type="email" value="{{ old('email') }}" required autofocus inputmode="email"
                 autocomplete="email">
             @error('email')
-                <span id="email-error" class="error" role="alert">
+                <span id="email-error" class="text-xs font-medium text-red-600" role="alert" role="alert">
                     {{ $message }}
                 </span>
             @enderror
@@ -46,7 +46,7 @@
             <input class="w-full border-b border-gray-400 py-1.5 outline-none bg-gray-100 rounded-t pl-2" id="password"
                 name="password" type="password" required autocomplete="current-password">
             @error('password')
-                <span id="password-error" class="error" role="alert">
+                <span id="password-error" class="text-xs font-medium text-red-600" role="alert" role="alert">
                     {{ $message }}
                 </span>
             @enderror

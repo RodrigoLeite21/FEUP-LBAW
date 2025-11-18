@@ -201,7 +201,7 @@ paths:
         "200":
           description: "Ok. Show create campaign UI"
 
-  /campaigns:
+  /api/campaigns:
     post:
       operationId: R204
       summary: "R204: Create campaign"
@@ -247,7 +247,7 @@ paths:
                 success:
                   value: "/campaigns/123"
 
-  /campaigns/{id}:
+  /api/campaigns/{id}:
     get:
       operationId: R203
       summary: "R203: Campaign details"
@@ -340,7 +340,60 @@ paths:
                 success:
                   value: "/"
 
-
+  /api/campaigns/follow/{id}:
+    post:
+      operationId: R208
+      summary: "R208: Follow a campaign"
+      description: "Start following a campaign to get updates on it. Access: USR (not campaign manager)"
+      tags:
+          - "M02: Campaigns"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "OK. Started following account."
+        "403":
+          description: "Not allowed, probably a campaign manager trying to follow their own campaign."
+        "302":
+          description:  "Redirect to login page if not authenticated."
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                success:
+                  value: "/login?return_url={campaign_url}"
+  /api/campaigns/unfollow/{id}:
+    post:
+      operationId: R209
+      summary: "R209: Un-follow a campaign"
+      description: "Unfollow a campaign to stop getting updates on it. Access: USR (follows campaign)"
+      tags:
+          - "M02: Campaigns"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "OK. Stopped following account."
+        "403":
+          description: "Not allowed, probably doesn't follow campaign."
+        "302":
+          description:  "Redirect to login page if not authenticated."
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                success:
+                  value: "/login?return_url={campaign_url}"
 
 #M03: Contributions
 

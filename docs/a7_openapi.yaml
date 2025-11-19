@@ -51,8 +51,6 @@ paths:
                   type: string
                 password:
                   type: string
-                return_url:
-                  type: string 
               required:
                 - email
                 - password
@@ -61,7 +59,7 @@ paths:
         "302":
           description: >
             Redirect after processing the login credentials.
-              - On success: redirect to `/profile` or to the specified `return_url` if provided.
+              - On success: redirect to the previous location.
               - On failure: redirect back to `/login`.
           headers:
             Location:
@@ -70,9 +68,7 @@ paths:
               schema:
                 oneOf:
                   - type: string
-                    example: "/profile"
-                  - type: string
-                    example: "https://example.com/return/path"
+                    example: "{previous_route}"
                   - type: string
                     example: "/login"
   
@@ -366,7 +362,7 @@ paths:
                 type: string
               examples:
                 success:
-                  value: "/login?return_url={campaign_url}"
+                  value: "/login"
   /api/campaigns/unfollow/{id}:
     post:
       operationId: R209
@@ -393,7 +389,7 @@ paths:
                 type: string
               examples:
                 success:
-                  value: "/login?return_url={campaign_url}"
+                  value: "/login"
 
 #M03: Contributions
 

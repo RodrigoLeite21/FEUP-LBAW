@@ -18,10 +18,11 @@ class LoginController extends Controller
      * to the cards dashboard instead of showing the form.
      */
     public function showLoginForm()
-    {
+    {   
         if (Auth::check()) {
             return view('pages.campaigns.index');
         } else {
+            session(['url.intended' => url()->previous()]);
             return view('auth.login');
         }
     }
@@ -39,7 +40,6 @@ class LoginController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
-            'return_url' => ['nullable', 'string'],
         ]);
 
 
@@ -47,35 +47,6 @@ class LoginController extends Controller
         if (Auth::attempt($credentials, $request->filled('remember'))) {
             // Regenerate the session ID to prevent session fixation attacks.
             $request->session()->regenerate();
-
-            $returnUrl = $request->input('return_url');
-
-            // Safe routes that users are allowed to redirect into
-            $allowedRouteNames = [
-                'home',
-                #'profile.index' # for example,
-            ];
-
-            // Convert the allowed route names into real paths (e.g. '/campaigns')
-            $allowedPrefixes = array_map(
-                fn($name) => parse_url(route($name, [], false), PHP_URL_PATH),
-                $allowedRouteNames
-            );
-
-            $isAllowed = false;
-
-            if ($returnUrl && str_starts_with($returnUrl, '/')) {
-                foreach ($allowedPrefixes as $prefix) {
-                    if (str_starts_with($returnUrl, $prefix)) {
-                        $isAllowed = true;
-                        break;
-                    }
-                }
-            }
-
-            if ($isAllowed) {
-                return redirect()->to($returnUrl);
-            }
 
             return redirect()->intended(route('home'));
         }

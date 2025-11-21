@@ -20,7 +20,7 @@ Make sure you have installed:
 Before running the project, copy the example environment file:
 
 ```sh
-cp .env.testing .env
+cp .env.example .env
 ```
 
 ---

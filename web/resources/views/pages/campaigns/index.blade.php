@@ -35,7 +35,8 @@
                             <option value="">Any status</option>
                             <option value="active" @selected(request('status') == 'active')>Active</option>
                             <option value="completed" @selected(request('status') == 'completed')>Completed</option>
-                            <option value="closed" @selected(request('status') == 'closed')>Closed</option>
+                            <option value="suspended" @selected(request('status') == 'suspended')>Suspended</option>
+                            <option value="canceled" @selected(request('status') == 'canceled')>Canceled</option>
                         </select>
                     </div>
 

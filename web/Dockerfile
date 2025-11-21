@@ -26,6 +26,13 @@ RUN apt-get update \
        zip \
        unzip \
        git \
+       libfreetype6-dev \
+       libjpeg62-turbo-dev \
+       libpng-dev \
+    && docker-php-ext-configure gd \
+       --with-freetype \
+       --with-jpeg \
+    && docker-php-ext-install gd \
     && docker-php-ext-install pdo_pgsql \
     && rm -rf /var/lib/apt/lists/* \
     && rm -f /etc/nginx/sites-enabled/default
@@ -39,7 +46,6 @@ WORKDIR /var/www
 # Install PHP dependencies inside the container
 COPY composer.json composer.lock ./
 RUN composer install --optimize-autoloader --prefer-dist --no-progress --no-interaction --no-scripts
-
 # Copy application source into the image (owned by www-data)
 COPY --chown=www-data:www-data . .
 

@@ -106,8 +106,12 @@ class Media extends Authenticatable
                     'image/jpeg',
                     'image/png',
                     'image/webp',
+                    'image/gif',
+
                     'video/mp4',
+                    'video/avi',
                     'video/quicktime',
+                    'video/webm',
                 ],
             ],
         };

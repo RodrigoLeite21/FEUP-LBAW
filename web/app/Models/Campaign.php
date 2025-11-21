@@ -23,6 +23,7 @@ class Campaign extends Model
         'raised_amount' => 'decimal:2',
         'deadline' => 'date',
         'created_at' => 'date',
+        'updated_at' => 'datetime',
     ];
 
     // Relationships

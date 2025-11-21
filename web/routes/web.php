@@ -12,9 +12,15 @@ use App\Http\Controllers\Campaigns\CampaignController;
 
 Route::get('/', [CampaignController::class, 'index'])->name('home');
 
-Route::resource('campaigns', CampaignController::class)
-    ->except(['index']); // index already mapped to /
+// Campaign Managing
+Route::middleware('auth')->group(function () {
+    Route::get('/campaigns/create', [CampaignController::class, 'create'])->name('campaigns.create');
+    Route::post('/campaigns', [CampaignController::class, 'store'])->name('campaigns.store');
+    Route::get('/campaigns/{campaign}/edit', [CampaignController::class, 'edit'])->name('campaigns.edit');
+    Route::delete('/campaigns/{campaign}', [CampaignController::class, 'destroy'])->name('campaigns.destroy');
+});
 
+Route::get('/campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
 
 // Authentication
 Route::middleware('guest')->group(function () {
@@ -32,15 +38,4 @@ Route::middleware('guest')->group(function () {
 Route::controller(LogoutController::class)->group(function () {
     Route::get('/logout', 'logout')->name('logout');
 });
-
-//Profile
-Route::middleware('auth')->group(function () {
-    Route::controller(ProfileController::class)->group(function () {
-        Route::get('/profile', 'show')->name('profile.show');
-        Route::get('/profile/edit', 'edit')->name('profile.edit');
-        Route::post('/profile/edit', 'update')->name('profile.update');
-    });
-});
-
-
 

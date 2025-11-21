@@ -12,6 +12,8 @@ use Storage;
 use App\Enums\MediaContext;
 use App\Models\CampaignMedia;
 use App\Models\Media;
+use App\Http\Requests\StoreCampaignRequest;
+
 class CampaignController extends Controller
 {
     /**
@@ -97,23 +99,13 @@ class CampaignController extends Controller
     /**
      * Store new campaign.
      */
-    public function store(Request $request)
+    public function store(StoreCampaignRequest $request)
     {
-        $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
-            'category_id' => ['required', 'string'],
-            'goal_amount' => ['required', 'numeric', 'min:1'],
-            'deadline' => ['required', 'date', 'after:today'],
-            'media' => ['nullable', 'array'],
-            'media.*' => ['file'],
-        ]);
-
         DB::beginTransaction();
 
         try {
             $campaign = Campaign::create([
-                'creator_id' => Auth::id(),
+                'creator_id' => auth()->id(),
                 'category_id' => $request->category_id,
                 'title' => $request->title,
                 'description' => $request->description,
@@ -136,19 +128,19 @@ class CampaignController extends Controller
 
             DB::commit();
 
-        } catch (ValidationException $e) {
-            DB::rollBack();
-            throw $e; // let Laravel show proper validation errors
+            return redirect()->route('campaigns.show', $campaign)
+                ->withSuccess('Campaign created successfully!');
 
         } catch (\Throwable $e) {
             DB::rollBack();
+
+            // Log full exception for debugging
+            Log::error('Campaign creation failed: '.$e->getMessage(), ['exception' => $e]);
+
             return redirect()->back()
                 ->withErrors(['campaign_error' => 'Could not create campaign. Please try again.'])
                 ->withInput();
         }
-
-        return redirect()->route('pages.campaigns.show', $campaign)
-            ->withSuccess('Campaign created successfully!');
     }
 
     /**
@@ -172,7 +164,10 @@ class CampaignController extends Controller
             'removed_media_ids' => ['nullable', 'array'],
             'removed_media_ids.*' => ['string', 'exists:media,id'],
             'media' => ['nullable', 'array'],
-            'media.*' => ['file'],
+            'media.*' => [
+                'file',
+                'mimes:jpg,jpeg,png,webp,gif,mp4,avi,mov,mkv,quicktime,webm',
+            ],
         ]);
 
 

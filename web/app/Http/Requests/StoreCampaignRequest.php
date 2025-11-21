@@ -21,7 +21,10 @@ class StoreCampaignRequest extends FormRequest
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'media.*.filename' => ['nullable', 'string'],
             'media' => ['nullable', 'array'],
-            'media.*' => ['file'],
+            'media.*' => [
+                'file',
+                'mimes:jpg,jpeg,png,webp,gif,mp4,avi,mov,mkv,quicktime,webm',
+            ],
         ];
     }
 }

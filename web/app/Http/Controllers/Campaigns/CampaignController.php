@@ -38,33 +38,28 @@ class CampaignController extends Controller
         $campaigns = Campaign::query()
             ->with(['creator', 'mediaItems.media'])
             ->when($search, function ($query, $search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('title', 'ILIKE', "%{$search}%")
-                        ->orWhere('description', 'ILIKE', "%{$search}%");
-                });
+                $query
+                    ->whereRaw("search_vectors @@ plainto_tsquery('english', ?)", [$search])
+                    ->orderByRaw("ts_rank(search_vectors, plainto_tsquery('english', ?)) DESC", [$search]);
             })
-            ->when($categoryId, function ($query) use ($categoryId) {
-                $query->where('category_id', $categoryId);
-            })
-            ->when($status, function ($query, $status) {
-                $query->where('status', $status);
-            })
+            ->when($categoryId, fn($q) => $q->where('category_id', $categoryId))
+            ->when($status, fn($q) => $q->where('status', $status))
             ->when($sort, function ($query, $sort) {
                 switch ($sort) {
                     case 'oldest':
-                        $query->orderBy('created_at', 'asc');
+                        $query->orderBy('created_at');
                         break;
                     case 'goal':
-                        $query->orderBy('goal_amount', 'desc');
+                        $query->orderByDesc('goal_amount');
                         break;
                     case 'raised':
-                        $query->orderBy('raised_amount', 'desc');
+                        $query->orderByDesc('raised_amount');
                         break;
                     case 'ending':
-                        $query->orderBy('deadline', 'asc');
+                        $query->orderBy('deadline');
                         break;
-                    default: // newest
-                        $query->orderBy('created_at', 'desc');
+                    default:
+                        $query->orderByDesc('created_at');
                 }
             })
             ->paginate(12)

@@ -51,8 +51,6 @@ paths:
                   type: string
                 password:
                   type: string
-                return_url:
-                  type: string 
               required:
                 - email
                 - password
@@ -61,7 +59,7 @@ paths:
         "302":
           description: >
             Redirect after processing the login credentials.
-              - On success: redirect to `/profile` or to the specified `return_url` if provided.
+              - On success: redirect to the previous location.
               - On failure: redirect back to `/login`.
           headers:
             Location:
@@ -70,9 +68,7 @@ paths:
               schema:
                 oneOf:
                   - type: string
-                    example: "/profile"
-                  - type: string
-                    example: "https://example.com/return/path"
+                    example: "{previous_route}"
                   - type: string
                     example: "/login"
   
@@ -366,7 +362,7 @@ paths:
                 type: string
               examples:
                 success:
-                  value: "/login?return_url={campaign_url}"
+                  value: "/login"
   /api/campaigns/unfollow/{id}:
     post:
       operationId: R209
@@ -393,7 +389,7 @@ paths:
                 type: string
               examples:
                 success:
-                  value: "/login?return_url={campaign_url}"
+                  value: "/login"
 
 #M03: Contributions
 
@@ -418,22 +414,48 @@ paths:
       description: 'Show the individual user profile. Access: USR'
       tags:
         - 'M08: Users'
-
-      parameters:
-        - in: path
-          name: id
-          schema:
-            type: integer
-          required: true
-
       responses:
         '200':
           description: 'Ok. Show view profile UI'
+  /profile/edit:
+    get:
+      operationId: R107
+      summary: 'R107: View user profile edit form'
+      description: 'Show the form to edit the profile. Access: USR'
+      tags:
+        - 'M08: Users'
+      responses:
+        '200':
+          description: 'Ok. Show edit profile UI'  
+    post:
+      operationId: R108
+      summary: 'R108: Edit user profile action'
+      description: 'Process the profile edit form submission. Access: USR'
+      tags:
+        - 'M08: Users'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                name:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: 'Ok. Profile updated successfully.'
 
   /users/{id}:
     get:
-      operationId: R106
-      summary: 'R107: Get user object'
+      operationId: R109
+      summary: 'R109: Get user object'
       description: "Get the user's database object. Access: USR, ADM"
       tags:
         - 'M08: Users'
@@ -468,8 +490,8 @@ paths:
                     description: UNIX Timestamp
   /users/{id}/is-banned:
     get:
-      operationId: R107
-      summary: 'R108: Get if user is banned'
+      operationId: R110
+      summary: 'R110: Get if user is banned'
       description: "Get a boolean that informs if the user is banned. Access: PUB"
       tags:
         - 'M08: Users'
@@ -494,8 +516,8 @@ paths:
 
   /users/{id}/is-admin:
     get:
-      operationId: R109
-      summary: 'R109: Get if user is admin'
+      operationId: R111
+      summary: 'R111: Get if user is admin'
       description: "Get a boolean that informs if the user is admin. Access: PUB"
       tags:
         - 'M08: Users'
@@ -520,8 +542,8 @@ paths:
 
   /users/{id}/is-deleted:
     get:
-      operationId: R110
-      summary: 'R110: Get if user is deleted'
+      operationId: R112
+      summary: 'R112: Get if user is deleted'
       description: "Get a boolean that informs if the user is deleted. Access: PUB"
       tags:
         - 'M08: Users'
@@ -546,8 +568,8 @@ paths:
 
   /users/{id}/ban:
     patch:
-      operationId: R111
-      summary: 'R111: Ban a user'
+      operationId: R113
+      summary: 'R113: Ban a user'
       description: "Update the user's is_banned field and perform related actions. Access: ADM"
       tags:
         - 'M08: Users'
@@ -572,8 +594,8 @@ paths:
 
   /users/{id}/delete:
     patch:
-      operationId: R112
-      summary: 'R112: Delete a user'
+      operationId: R114
+      summary: 'R114: Delete a user'
       description: "Set the is_deleted field of the user and perform related actions. Access: USR"
       tags:
         - 'M08: Users'

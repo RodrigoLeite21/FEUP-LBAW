@@ -169,7 +169,10 @@ class CampaignController extends Controller
             'removed_media_ids' => ['nullable', 'array'],
             'removed_media_ids.*' => ['string', 'exists:media,id'],
             'media' => ['nullable', 'array'],
-            'media.*' => ['file'],
+            'media.*' => [
+                'file',
+                'mimes:jpg,jpeg,png,webp,gif,mp4,avi,mov,mkv,quicktime,webm',
+            ],
         ]);
 
 

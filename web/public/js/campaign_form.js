@@ -19,27 +19,30 @@ document.addEventListener('DOMContentLoaded', () => {
             mediaCount.textContent = 'No files selected';
             return;
         }
-        mediaCount.textContent = selectedFiles.length === 1 
-            ? '1 file selected' 
+        mediaCount.textContent = selectedFiles.length === 1
+            ? '1 file selected'
             : `${selectedFiles.length} files selected`;
 
         selectedFiles.forEach((file, index) => {
             const item = document.createElement('div');
             item.className = 'w-32 flex-shrink-0 flex flex-col items-center gap-2 p-2 border rounded';
 
-            const preview = document.createElement(file.type.startsWith('image/') ? 'img' : 'div');
-            preview.className = file.type.startsWith('image/') 
-                ? 'w-16 h-16 object-cover rounded' 
-                : 'w-16 h-16 flex items-center justify-center bg-gray-100 rounded text-xs text-gray-700 text-center px-1';
-
+            let preview;
             if (file.type.startsWith('image/')) {
+                preview = document.createElement('img');
+                preview.className = 'w-16 h-16 object-cover rounded';
                 preview.alt = file.name;
-                const reader = new FileReader();
-                reader.onload = e => preview.src = e.target.result;
-                reader.readAsDataURL(file);
+                preview.src = URL.createObjectURL(file);
+                preview.onload = () => URL.revokeObjectURL(preview.src);
             }
             else {
-                preview.textContent = file.type.startsWith('video/') ? 'VIDEO' : 'FILE';
+                preview = document.createElement('video');
+                preview.className = 'w-16 h-16 object-cover rounded bg-black';
+                preview.src = URL.createObjectURL(file);
+                preview.muted = true;
+                preview.playsInline = true;
+                preview.preload = 'metadata';
+                preview.onloadeddata = () => URL.revokeObjectURL(preview.src);
             }
 
             const info = document.createElement('div');
@@ -65,12 +68,14 @@ document.addEventListener('DOMContentLoaded', () => {
     addBtn.addEventListener('click', () => fileInput.click());
 
     fileInput.addEventListener('change', e => {
-        Array.from(e.target.files).forEach(f => {
+        const incoming = e.target && e.target.files ? Array.from(e.target.files) : [];
+        incoming.forEach(f => {
             const allowed = ['image/', 'video/'];
             if (!allowed.some(p => f.type.startsWith(p))) {
                 return;
             }
-            if (!selectedFiles.some(sf => sf.name === f.name && sf.size === f.size && sf.lastModified === f.lastModified)) {
+            const exists = selectedFiles.some(sf => sf.name === f.name && sf.size === f.size && sf.lastModified === f.lastModified);
+            if (!exists) {
                 selectedFiles.push(f);
             }
         });

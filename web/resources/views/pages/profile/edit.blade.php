@@ -9,7 +9,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('profile.update') }}" class="flex flex-col gap-5">
+    <form method="post" action="{{ route('profile.update') }}" class="flex flex-col gap-5">
         @csrf
 
         <div>

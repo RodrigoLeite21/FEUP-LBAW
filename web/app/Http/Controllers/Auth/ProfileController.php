@@ -15,7 +15,7 @@ class ProfileController extends Controller
     public function show()
     {
         $user = Auth::user();
-        return view('profile.show', compact('user'));
+        return view('pages.profile.show', compact('user'));
     }
 
     /**
@@ -24,7 +24,7 @@ class ProfileController extends Controller
     public function edit()
     {
         $user = Auth::user();
-        return view('profile.edit', compact('user'));
+        return view('pages.profile.edit', compact('user'));
     }
 
     /**

@@ -42,7 +42,7 @@
                                     d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91" />
                             </svg></a></p>
                     <p class="text-sm font-bold uppercase hover:animate-pulse">
-                        <a class="flex flex-row items-center justify-center gap-2" href="#">Fundraise <svg
+                        <a class="flex flex-row items-center justify-center gap-2" href="{{ route('campaigns.create') }}">Fundraise <svg
                                 xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" width="24" height="24"
                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round"
@@ -204,7 +204,7 @@
                     <h3 class="text-sm font-bold uppercase mb-3">Explore</h3>
                     <ul class="flex flex-col gap-2 text-sm text-green-100">
                         <li><a href="#" class="hover:text-white">Donate</a></li>
-                        <li><a href="#" class="hover:text-white">Fundraise</a></li>
+                        <li><a href="{{ route('campaigns.create') }}" class="hover:text-white">Fundraise</a></li>
                         <li><a href="#" class="hover:text-white">FAQ</a></li>
                         <li><a href="#" class="hover:text-white">Contact Us</a></li>
                         <li><a href="#" class="hover:text-white">About Us</a></li>

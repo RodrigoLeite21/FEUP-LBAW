@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class CampaignMedia extends Model
 {
+    public $timestamps = false;
+
     protected $fillable = [
         'campaign_id',
         'media_id',

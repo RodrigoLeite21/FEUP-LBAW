@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Auth\ProfileController;
 
 // Home
 use App\Http\Controllers\Campaigns\CampaignController;
@@ -31,5 +32,13 @@ Route::middleware('guest')->group(function () {
 Route::controller(LogoutController::class)->group(function () {
     Route::get('/logout', 'logout')->name('logout');
 });
+
+//Profile
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::post('/profile/edit', [ProfileController::class, 'update'])->name('profile.update');
+});
+
 
 

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class CampaignUpdate extends Model
 {
+    public $timestamps = false;
     protected $fillable = [
         'campaign_id',
         'manager_id',

@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\ProfileController;
 
 // Home
 use App\Http\Controllers\Campaigns\CampaignController;
+use App\Http\Controllers\Contributions\ContributionController;
 
 Route::get('/', [CampaignController::class, 'index'])->name('home');
 
@@ -18,6 +19,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/campaigns', [CampaignController::class, 'store'])->name('campaigns.store');
     Route::get('/campaigns/{campaign}/edit', [CampaignController::class, 'edit'])->name('campaigns.edit');
     Route::delete('/campaigns/{campaign}', [CampaignController::class, 'destroy'])->name('campaigns.destroy');
+    Route::get('/campaigns/{campaign}/contribute', [ContributionController::class, 'create'])
+        ->name('contributions.create');
+
+    Route::post('/campaigns/{campaign}/contribute', [ContributionController::class, 'store'])
+        ->name('contributions.store');
 });
 
 Route::get('/campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');

@@ -28,25 +28,12 @@
                     <a href="{{ route('home') }}">Fundly</a>
                 </h1>
                 <div class="md:flex hidden flex-row items-center gap-4 justify-start">
-                    <p class="text-sm font-bold uppercase hover:animate-pulse"><a
-                            class="flex flex-row items-center justify-center gap-2" href="#">Donate <svg
-                                xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" width="24" height="24"
-                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round"
-                                class="lucide lucide-hand-heart-icon lucide-hand-heart">
-                                <path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16" />
-                                <path
-                                    d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95" />
-                                <path d="m2 15 6 6" />
-                                <path
-                                    d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91" />
-                            </svg></a></p>
                     <p class="text-sm font-bold uppercase hover:animate-pulse">
                         <a class="flex flex-row items-center justify-center gap-2" href="{{ route('campaigns.create') }}">Fundraise <svg
-                                xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" width="24" height="24"
+                                xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round"
-                                class="lucide lucide-handshake-icon lucide-handshake">
+                                class="lucide lucide-handshake-icon lucide-handshake w-5 h-5">
                                 <path d="m11 17 2 2a1 1 0 1 0 3-3" />
                                 <path
                                     d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" />
@@ -96,10 +83,10 @@
 
                                 <a href="{{ route('profile.show') }}"
                                     class="px-4 py-2 text-sm hover:bg-gray-100 flex flex-row items-center justify-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" width="24" height="24"
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                                         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                         stroke-linecap="round" stroke-linejoin="round"
-                                        class="lucide lucide-circle-user-icon lucide-circle-user">
+                                        class="lucide lucide-circle-user-icon lucide-circle-user w-4 h-4">
                                         <circle cx="12" cy="12" r="10" />
                                         <circle cx="12" cy="10" r="3" />
                                         <path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662" />
@@ -109,10 +96,10 @@
                                 </a>
                                 <a href="#"
                                     class="px-4 py-2 text-sm hover:bg-gray-100 flex flex-row items-center justify-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" width="24" height="24"
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                                         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                         stroke-linecap="round" stroke-linejoin="round"
-                                        class="lucide lucide-handshake-icon lucide-handshake">
+                                        class="lucide lucide-handshake-icon lucide-handshake w-4 h-4">
                                         <path d="m11 17 2 2a1 1 0 1 0 3-3" />
                                         <path
                                             d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" />
@@ -125,10 +112,10 @@
                                 </a>
                                 <a href="#"
                                     class="px-4 py-2 text-sm hover:bg-gray-100 flex flex-row items-center justify-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" width="24" height="24"
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                                         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                         stroke-linecap="round" stroke-linejoin="round"
-                                        class="lucide lucide-hand-heart-icon lucide-hand-heart">
+                                        class="lucide lucide-hand-heart-icon lucide-hand-heart w-4 h-4">
                                         <path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16" />
                                         <path
                                             d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95" />
@@ -144,10 +131,10 @@
                                 <form method="GET" action="{{ url('/logout') }}">
                                     <button type="submit"
                                         class="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 hover:cursor-pointer flex flex-row items-center justify-center gap-2">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" width="24" height="24"
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                                             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                             stroke-linecap="round" stroke-linejoin="round"
-                                            class="lucide lucide-log-out-icon lucide-log-out">
+                                            class="lucide lucide-log-out-icon lucide-log-out w-4 h-4">
                                             <path d="m16 17 5-5-5-5" />
                                             <path d="M21 12H9" />
                                             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
@@ -203,7 +190,6 @@
                 <div>
                     <h3 class="text-sm font-bold uppercase mb-3">Explore</h3>
                     <ul class="flex flex-col gap-2 text-sm text-green-100">
-                        <li><a href="#" class="hover:text-white">Donate</a></li>
                         <li><a href="{{ route('campaigns.create') }}" class="hover:text-white">Fundraise</a></li>
                         <li><a href="#" class="hover:text-white">FAQ</a></li>
                         <li><a href="#" class="hover:text-white">Contact Us</a></li>
@@ -228,10 +214,10 @@
 
                         <!-- Instagram -->
                         <a href="#" class="hover:scale-110 transition-transform">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" width="24" height="24"
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round"
-                                class="lucide lucide-instagram-icon lucide-instagram">
+                                class="lucide lucide-instagram-icon lucide-instagram w-6 h-6">
                                 <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
                                 <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                                 <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
@@ -250,10 +236,10 @@
 
                         <!-- Facebook -->
                         <a href="#" class="hover:scale-110 transition-transform">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" width="24" height="24"
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                 stroke-linecap="round" stroke-linejoin="round"
-                                class="lucide lucide-facebook-icon lucide-facebook">
+                                class="lucide lucide-facebook-icon lucide-facebook w-6 h-6">
                                 <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
                             </svg>
                         </a>

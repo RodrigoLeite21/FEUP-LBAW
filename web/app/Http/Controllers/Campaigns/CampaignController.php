@@ -13,7 +13,6 @@ use App\Models\CampaignMedia;
 use App\Models\Media;
 use App\Models\CampaignManager;
 use App\Http\Requests\StoreCampaignRequest;
-use App\Models\CampaignManager;
 
 class CampaignController extends Controller
 {

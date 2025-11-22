@@ -58,4 +58,14 @@ class Campaign extends Model
     {
         return $this->hasMany(CampaignUpdate::class)->orderBy('created_at', 'desc');
     }
+
+    public function followers()
+    {
+        return $this->belongsToMany(
+            User::class,
+            'follows',
+            'campaign_id',
+            'user_id'
+        );
+    }
 }

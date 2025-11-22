@@ -5,6 +5,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Campaign;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Auth;
 use App\Models\Category;
 use DB;
 use Storage;
@@ -26,15 +27,16 @@ class CampaignController extends Controller
             'category' => ['nullable', 'integer', 'exists:categories,id'],
             'status' => ['nullable', 'string', 'in:active,suspended,canceled,completed'],
             'sort' => ['nullable', 'string', 'in:newest,oldest,goal,raised,ending'],
+            'follows' => ['nullable'],
         ]);
-
+    
         $search = $request->search;
         $categoryId = $request->category;
         $status = $request->status;
         $sort = $request->sort ?? 'newest';
-
+    
         $categories = Category::orderBy('name')->get();
-
+    
         $campaigns = Campaign::query()
             ->with(['creator', 'mediaItems.media'])
             ->when($search, function ($query, $search) {
@@ -44,6 +46,9 @@ class CampaignController extends Controller
             })
             ->when($categoryId, fn($q) => $q->where('category_id', $categoryId))
             ->when($status, fn($q) => $q->where('status', $status))
+            ->when($request->has('follows') && Auth::check(), function ($q) {
+                $q->whereIn('id', Auth::user()->followedCampaigns()->pluck('campaign_id'));
+            })
             ->when($sort, function ($query, $sort) {
                 switch ($sort) {
                     case 'oldest':
@@ -64,7 +69,7 @@ class CampaignController extends Controller
             })
             ->paginate(12)
             ->withQueryString();
-
+    
         return view('pages.campaigns.index', compact(
             'campaigns',
             'search',
@@ -73,7 +78,7 @@ class CampaignController extends Controller
             'categories'
         ));
     }
-
+    
     /**
      * Show one campaign.
      */

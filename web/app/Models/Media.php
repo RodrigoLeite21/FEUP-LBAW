@@ -104,12 +104,15 @@ class Media extends Authenticatable
                 'maxSize' => 10 * 1024 * 1024,
                 'allowedMime' => [
                     'image/jpeg',
+                    'image/jpg',
                     'image/png',
                     'image/webp',
                     'image/gif',
 
                     'video/mp4',
                     'video/avi',
+                    'video/mov',
+                    'video/mkv',
                     'video/quicktime',
                     'video/webm',
                 ],

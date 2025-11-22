@@ -1,4 +1,20 @@
-<div data-id="{{ $campaign->id }}" class="col-span-1 flex flex-col gap-1">
+<div data-id="{{ $campaign->id }}" class="col-span-1 flex flex-col gap-1 relative">
+    @auth
+        @if ($campaign->managers->contains('user_id', auth()->id()))
+            <a href="{{ route('campaigns.edit', $campaign->id) }}"
+                class="absolute top-2 right-2 z-10 p-2 bg-white/90 hover:bg-white rounded-full shadow-md hover:shadow-lg transition-all group"
+                title="Edit campaign">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-pencil-icon lucide-pencil w-4 h-4 group-hover:text-green-700 transition-colors">
+                    <path
+                        d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+                    <path d="m15 5 4 4" />
+                </svg>
+            </a>
+        @endif
+    @endauth
+
     @if ($campaign->mediaItems->first())
         @if ($campaign->mediaItems->first()->media->is_video)
             <video class="w-full h-auto aspect-video object-cover rounded shadow" autoplay muted loop
@@ -52,8 +68,8 @@
             @auth
                 <a href="{{ route('contributions.create', $campaign->id) }}"
                     class="inline-flex items-center gap-1 text-xs font-semibold text-green-700 hover:text-green-800 hover:underline transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                         class="lucide lucide-hand-heart-icon lucide-hand-heart w-3.5 h-3.5">
                         <path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16" />
                         <path

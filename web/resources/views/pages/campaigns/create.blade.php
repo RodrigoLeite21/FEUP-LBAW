@@ -15,7 +15,7 @@
 
         <label class="block mb-2 font-bold">Category</label>
         <select name="category_id" class="w-full mb-6 p-2 border rounded">
-            <option value="">-- Select category --</option>
+            <option value="">- Select category -</option>
             @foreach($categories as $category)
                 <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
                     {{ $category->name }}

@@ -24,10 +24,10 @@
         </select>
 
         <label class="block mb-2 font-bold">Goal (€)</label>
-        <input name="goal_amount" type="number" step="0.1" class="w-full mb-6 p-2 border rounded" required>
+        <input name="goal_amount" type="number" value="{{ old('goal_amount') }}" step="0.1" class="w-full mb-6 p-2 border rounded" required>
 
         <label class="block mb-2 font-bold">Deadline</label>
-        <input name="deadline" type="date" class="w-full mb-6 p-2 border rounded" required>
+        <input name="deadline" type="date" value="{{ old('deadline') }}" class="w-full mb-6 p-2 border rounded" required>
 
         <label class="block mb-1 font-bold">Media</label>
         <span class="font-normal text-sm italic block mt-0 mb-3">Choose images or videos to add to your campaign.</span>

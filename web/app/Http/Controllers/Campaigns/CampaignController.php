@@ -12,6 +12,7 @@ use Storage;
 use App\Enums\MediaContext;
 use App\Models\CampaignMedia;
 use App\Models\Media;
+use App\Models\CampaignManager;
 use App\Http\Requests\StoreCampaignRequest;
 
 class CampaignController extends Controller
@@ -115,6 +116,12 @@ class CampaignController extends Controller
                 'deadline' => $request->deadline,
             ]);
 
+            CampaignManager::create([
+                'campaign_id' => $campaign->id,
+                'user_id' => auth()->id(),
+                'is_creator' => true,
+            ]);
+
             if ($request->hasFile('media')) {
                 $displayOrder = 0;
                 foreach ($request->file('media') as $file) {
@@ -132,12 +139,12 @@ class CampaignController extends Controller
             return redirect()->route('campaigns.show', $campaign)
                 ->withSuccess('Campaign created successfully!');
 
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            throw $e;
+
         } catch (\Throwable $e) {
             DB::rollBack();
-
-            // Log full exception for debugging
-            Log::error('Campaign creation failed: '.$e->getMessage(), ['exception' => $e]);
-
             return redirect()->back()
                 ->withErrors(['campaign_error' => 'Could not create campaign. Please try again.'])
                 ->withInput();

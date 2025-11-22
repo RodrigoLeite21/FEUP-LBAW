@@ -93,7 +93,8 @@ class CampaignController extends Controller
      */
     public function create()
     {
-        return view('pages.campaigns.create');
+        $categories = Category::orderBy('name')->get();
+        return view('pages.campaigns.create', compact('categories'));
     }
 
     /**
@@ -148,7 +149,10 @@ class CampaignController extends Controller
      */
     public function edit(Campaign $campaign)
     {
-        return view('pages.campaigns.edit', compact('campaign'));
+        $this->authorize('update', $campaign);
+
+        $categories = Category::orderBy('name')->get();
+        return view('pages.campaigns.edit', compact('campaign', 'categories'));
     }
 
     /**
@@ -156,19 +160,22 @@ class CampaignController extends Controller
      */
     public function update(Request $request, Campaign $campaign)
     {
+        $this->authorize('update', $campaign);
+
         $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
-            'goal_amount' => ['required', 'numeric', 'min:1'],
-            'deadline' => ['required', 'date', 'after:today'],
-            'removed_media_ids' => ['nullable', 'array'],
-            'removed_media_ids.*' => ['string', 'exists:media,id'],
-            'media' => ['nullable', 'array'],
-            'media.*' => [
+             'title' => ['required', 'string', 'max:255'],
+             'description' => ['required', 'string'],
+             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+             'removed_media_ids' => ['nullable', 'array'],
+             'removed_media_ids.*' => ['string', 'exists:media,id'],
+             'media_order' => ['nullable', 'array'],
+             'media_order.*' => ['string'],
+             'media' => ['nullable', 'array'],
+             'media.*' => [
                 'file',
                 'mimes:jpg,jpeg,png,webp,gif,mp4,avi,mov,mkv,quicktime,webm',
-            ],
-        ]);
+             ],
+         ]);
 
 
         DB::beginTransaction();
@@ -179,11 +186,11 @@ class CampaignController extends Controller
             $campaign->update([
                 'title' => $request->title,
                 'description' => $request->description,
-                'goal_amount' => $request->goal_amount,
-                'deadline' => $request->deadline,
+                'category_id' => $request->category_id,
             ]);
 
             //Remove selected media
+            $removedIds = [];
             if ($request->filled('removed_media_ids')) {
                 foreach ($request->removed_media_ids as $mediaId) {
                     $media = Media::find($mediaId);
@@ -196,22 +203,82 @@ class CampaignController extends Controller
                         CampaignMedia::where('media_id', $mediaId)->delete();
 
                         $media->delete();
+                        $removedIds[] = $mediaId;
                     }
                 }
             }
 
-            //Add new uploaded media
-            if ($request->hasFile('media')) {
-                $displayOrder = $campaign->mediaItems()->max('display_order') + 1 ?? 1;
+            // Process combined order (media_order contains either existing media ids or uids for new files)
+            $uploadedFiles = $request->file('media') ?? [];
+            $newIndex = 0;
+            $order = 0;
 
-                foreach ($request->file('media') as $file) {
-                    $uploaded = Media::upload($file, MediaContext::CAMPAIGN);
+            if ($request->filled('media_order')) {
+                foreach ($request->media_order as $entry) {
+                    // uid_* => new file placeholder
+                    if (is_string($entry) && str_starts_with($entry, 'uid_')) {
+                        if (isset($uploadedFiles[$newIndex])) {
+                            $uploaded = Media::upload($uploadedFiles[$newIndex], MediaContext::CAMPAIGN);
 
+                            CampaignMedia::create([
+                                'campaign_id' => $campaign->id,
+                                'media_id' => $uploaded->id,
+                                'display_order' => $order++,
+                            ]);
+                            $newIndex++;
+                        }
+                        else {
+                            continue;
+                        }
+                    }
+                    else {
+                        if (in_array($entry, $removedIds, true)) {
+                            continue;
+                        }
+
+                        CampaignMedia::where('campaign_id', $campaign->id)
+                            ->where('media_id', $entry)
+                            ->update(['display_order' => $order++]);
+                    }
+                }
+
+                while (isset($uploadedFiles[$newIndex])) {
+                    $uploaded = Media::upload($uploadedFiles[$newIndex], MediaContext::CAMPAIGN);
                     CampaignMedia::create([
                         'campaign_id' => $campaign->id,
                         'media_id' => $uploaded->id,
-                        'display_order' => $displayOrder++,
+                        'display_order' => $order++,
                     ]);
+                    $newIndex++;
+                }
+            }
+            else {
+                $existingCount = $campaign->mediaItems()->count();
+
+                if ($request->filled('existing_media_order')) {
+                    $ord = 0;
+                    foreach ($request->existing_media_order as $mediaId) {
+                        if (in_array($mediaId, $removedIds, true)) {
+                            continue;
+                        }
+                        CampaignMedia::where('campaign_id', $campaign->id)
+                            ->where('media_id', $mediaId)
+                            ->update(['display_order' => $ord++]);
+                    }
+                    $existingCount = $ord;
+                }
+
+                if ($request->hasFile('media')) {
+                    $displayOrder = $existingCount;
+                    foreach ($request->file('media') as $file) {
+                        $uploaded = Media::upload($file, MediaContext::CAMPAIGN);
+
+                        CampaignMedia::create([
+                            'campaign_id' => $campaign->id,
+                            'media_id' => $uploaded->id,
+                            'display_order' => $displayOrder++,
+                        ]);
+                    }
                 }
             }
 
@@ -229,7 +296,7 @@ class CampaignController extends Controller
                 ->withInput();
         }
 
-        return redirect()->route('pages.campaigns.show', $campaign)
+        return redirect()->route('campaigns.show', $campaign)
             ->withSuccess('Campaign updated successfully!');
     }
 
@@ -238,6 +305,8 @@ class CampaignController extends Controller
      */
     public function destroy(Campaign $campaign)
     {
+        $this->authorize('delete', $campaign);
+
         DB::beginTransaction();
 
         try {

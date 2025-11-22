@@ -12,6 +12,10 @@ class CampaignManager extends Model
         'is_creator',
     ];
 
+    protected $casts = [
+        'is_creator' => 'boolean',
+    ];
+
     public function campaign()
     {
         return $this->belongsTo(Campaign::class);

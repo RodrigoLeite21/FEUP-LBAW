@@ -13,6 +13,16 @@
         <label class="block mb-2 font-bold">Description</label>
         <textarea name="description" class="w-full mb-6 p-2 border rounded" required>{{ old('description') }}</textarea>
 
+        <label class="block mb-2 font-bold">Category</label>
+        <select name="category_id" class="w-full mb-6 p-2 border rounded">
+            <option value="">-- Select category --</option>
+            @foreach($categories as $category)
+                <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
+                    {{ $category->name }}
+                </option>
+            @endforeach
+        </select>
+
         <label class="block mb-2 font-bold">Goal (€)</label>
         <input name="goal_amount" type="number" step="0.1" class="w-full mb-6 p-2 border rounded" required>
 
@@ -32,6 +42,7 @@
         <div id="uploadedMediaList" class="flex flex-wrap gap-3 mb-3"></div>
 
         <div class="flex justify-end">
+            <button class="px-4 py-2 bg-gray-500 text-white rounded mr-2" type="button" onclick="window.location='{{ route('home') }}'">Cancel</button>
             <button class="px-4 py-2 bg-green-800 text-white rounded">Create</button>
         </div>
     </form>

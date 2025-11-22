@@ -6,10 +6,16 @@ use Illuminate\Database\Eloquent\Model;
 
 class CampaignManager extends Model
 {
+    public $timestamps = false;
+
     protected $fillable = [
         'campaign_id',
         'user_id',
         'is_creator',
+    ];
+
+    protected $casts = [
+        'is_creator' => 'boolean',
     ];
 
     public function campaign()

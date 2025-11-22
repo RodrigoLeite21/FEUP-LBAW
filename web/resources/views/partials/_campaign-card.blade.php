@@ -3,40 +3,6 @@
         @php
             $isFollowed = Auth::user()->followedCampaigns->contains($campaign->id);
         @endphp
-        @if (!($campaign->managers->contains('user_id', auth()->id())))
-            <form method="POST"
-                action="{{ $isFollowed ? route('campaigns.unfollow', $campaign->id) : route('campaigns.follow', $campaign->id) }}"
-                class="absolute left-2 top-2 z-20">
-
-                @csrf
-                @if ($isFollowed)
-                    @method('DELETE')
-                @endif
-
-                <button type="submit"
-                    class="flex items-center justify-center w-8 h-8 rounded-full bg-white/70 backdrop-blur-sm shadow-md transition hover:scale-110 outline-none focus:ring-2 focus:ring-green-600">
-
-                    @if ($isFollowed)
-                        <!-- FULL HEART -->
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                            class="lucide lucide-heart-icon lucide-heart w-5 h-5 text-red-600">
-                            <path
-                                d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
-                        </svg>
-                    @else
-                        <!-- OUTLINE HEART -->
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                            class="lucide lucide-heart-icon lucide-heart w-5 h-5">
-                            <path
-                                d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
-                        </svg>
-                    @endif
-
-                </button>
-            </form>
-        @endif
         @if ($campaign->managers->contains('user_id', auth()->id()))
             <a href="{{ route('campaigns.edit', $campaign->id) }}"
                 class="absolute top-2 right-2 z-10 p-2 bg-white/90 hover:bg-white rounded-full shadow-md hover:shadow-lg transition-all group"
@@ -50,6 +16,39 @@
                 </svg>
             </a>
         @endif
+        <form method="POST"
+            action="{{ $isFollowed ? route('campaigns.unfollow', $campaign->id) : route('campaigns.follow', $campaign->id) }}"
+            class="follow-form absolute left-2 top-2 z-20" data-campaign-id="{{ $campaign->id }}">
+
+            @csrf
+            @if ($isFollowed)
+                @method('DELETE')
+            @endif
+
+            <button type="submit"
+                class="follow-button flex items-center justify-center w-8 h-8 rounded-full bg-white/70 backdrop-blur-sm shadow-md transition hover:scale-110 outline-none focus:ring-2 focus:ring-green-600">
+
+                @if ($isFollowed)
+                    <!-- FULL HEART -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="lucide lucide-heart-icon lucide-heart w-5 h-5 text-red-600">
+                        <path
+                            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+                    </svg>
+                @else
+                    <!-- OUTLINE HEART -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="lucide lucide-heart-icon lucide-heart w-5 h-5">
+                        <path
+                            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+                    </svg>
+                @endif
+
+            </button>
+        </form>
+
     @endauth
 
     @if ($campaign->mediaItems->first())

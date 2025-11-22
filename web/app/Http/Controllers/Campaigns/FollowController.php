@@ -8,17 +8,35 @@ use App\Models\Campaign;
 
 class FollowController extends Controller
 {
-    public function follow($campaignId)
+    public function follow(Request $request, $campaignId)
     {
         $user = Auth::user();
         $user->followedCampaigns()->syncWithoutDetaching([$campaignId]);
+        
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Campaign followed!',
+                'is_followed' => true
+            ]);
+        }
+        
         return back()->with('status', 'Campaign followed!');
     }
 
-    public function unfollow($campaignId)
+    public function unfollow(Request $request, $campaignId)
     {
         $user = Auth::user();
         $user->followedCampaigns()->detach($campaignId);
+        
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Campaign unfollowed.',
+                'is_followed' => false
+            ]);
+        }
+        
         return back()->with('status', 'Campaign unfollowed.');
     }
 }

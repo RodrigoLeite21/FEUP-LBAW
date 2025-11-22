@@ -1,43 +1,43 @@
-<div data-id="{{ $campaign->id }}" class="col-span-1 flex flex-col gap-1 relative shadow-sm hover:shadow-lg transition-shadow bg-white rounded-lg p-1">
+<div data-id="{{ $campaign->id }}" class="col-span-1 flex flex-col gap-1 relative">
 
     @auth
         @php
             $isFollowed = Auth::user()->followedCampaigns->contains($campaign->id);
         @endphp
+        @if (!($campaign->managers->contains('user_id', auth()->id())))
+            <form method="POST"
+                action="{{ $isFollowed ? route('campaigns.unfollow', $campaign->id) : route('campaigns.follow', $campaign->id) }}"
+                class="absolute left-2 top-2 z-20">
 
-        <form method="POST"
-            action="{{ $isFollowed ? route('campaigns.unfollow', $campaign->id) : route('campaigns.follow', $campaign->id) }}"
-            class="absolute right-2 top-2 z-20">
-
-            @csrf
-            @if ($isFollowed)
-                @method('DELETE')
-            @endif
-
-            <button type="submit"
-                    class="flex items-center justify-center w-8 h-8 rounded-full bg-white/70 backdrop-blur-sm shadow-md transition hover:scale-110 outline-none focus:ring-2 focus:ring-green-600">
-
+                @csrf
                 @if ($isFollowed)
-                    <!-- FULL HEART -->
-                    <svg width="26" height="26" fill="red" viewBox="0 0 24 24">
-                        <path
-                            d="M12.1 21.55a1 1 0 0 1-1.42 0C6.05 17.28 2 13.59 2 9.5A5.5 5.5 0 0 1 7.5 4 
-                            5.5 5.5 0 0 1 12 7.11 5.5 5.5 0 0 1 16.5 4 
-                            5.5 5.5 0 0 1 22 9.5c0 4.09-4.05 7.78-8.68 12.05z"/>
-                    </svg>
-                @else
-                    <!-- OUTLINE HEART -->
-                    <svg width="26" height="26" fill="none" stroke="#555" stroke-width="2"
-                        viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <path
-                            d="M12.1 21.55a1 1 0 0 1-1.42 0C6.05 17.28 2 13.59 2 9.5A5.5 5.5 0 0 1 7.5 4 
-                            5.5 5.5 0 0 1 12 7.11 5.5 5.5 0 0 1 16.5 4 
-                            5.5 5.5 0 0 1 22 9.5c0 4.09-4.05 7.78-8.68 12.05z"/>
-                    </svg>
+                    @method('DELETE')
                 @endif
 
-            </button>
-        </form>
+                <button type="submit"
+                    class="flex items-center justify-center w-8 h-8 rounded-full bg-white/70 backdrop-blur-sm shadow-md transition hover:scale-110 outline-none focus:ring-2 focus:ring-green-600">
+
+                    @if ($isFollowed)
+                        <!-- FULL HEART -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-heart-icon lucide-heart w-5 h-5 text-red-600">
+                            <path
+                                d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+                        </svg>
+                    @else
+                        <!-- OUTLINE HEART -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-heart-icon lucide-heart w-5 h-5">
+                            <path
+                                d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+                        </svg>
+                    @endif
+
+                </button>
+            </form>
+        @endif
     @endauth
 
 
@@ -45,17 +45,17 @@
     @if ($campaign->mediaItems->first())
         @if ($campaign->mediaItems->first()->media->is_video)
             <video class="w-full h-auto aspect-video object-cover rounded shadow" autoplay muted loop
-                   src="{{ asset('storage/' . $campaign->mediaItems->first()->media->relative_path) }}"></video>
+                src="{{ asset('storage/' . $campaign->mediaItems->first()->media->relative_path) }}"></video>
         @else
             <img class="w-full h-auto aspect-video object-cover rounded shadow"
-                 src="{{ asset('storage/' . $campaign->mediaItems->first()->media->relative_path) }}"
-                 alt="{{ $campaign->title }}">
+                src="{{ asset('storage/' . $campaign->mediaItems->first()->media->relative_path) }}"
+                alt="{{ $campaign->title }}">
         @endif
     @else
         <div class="w-full aspect-video rounded shadow bg-gray-300 flex items-center justify-center">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                 class="lucide lucide-image-icon lucide-image w-6 h-6 text-gray-500">
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                class="lucide lucide-image-icon lucide-image w-6 h-6 text-gray-500">
                 <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
                 <circle cx="9" cy="9" r="2" />
                 <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
@@ -95,16 +95,15 @@
 
             @auth
                 <a href="{{ route('contributions.create', $campaign->id) }}"
-                   class="inline-flex items-center gap-1 text-xs font-semibold text-green-700 hover:text-green-800 hover:underline transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                         class="lucide lucide-hand-heart-icon lucide-hand-heart w-3.5 h-3.5">
+                    class="inline-flex items-center gap-1 text-xs font-semibold text-green-700 hover:text-green-800 hover:underline transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="lucide lucide-hand-heart-icon lucide-hand-heart w-3.5 h-3.5">
                         <path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16" />
                         <path
                             d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95" />
                         <path d="m2 15 6 6" />
-                        <path
-                            d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91" />
+                        <path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91" />
                     </svg>
                     Donate
                 </a>

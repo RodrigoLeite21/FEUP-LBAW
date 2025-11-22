@@ -197,7 +197,7 @@ paths:
         "200":
           description: "Ok. Show create campaign UI"
 
-  /api/campaigns:
+  /campaigns:
     post:
       operationId: R204
       summary: "R204: Create campaign"
@@ -243,7 +243,7 @@ paths:
                 success:
                   value: "/campaigns/123"
 
-  /api/campaigns/{id}:
+  /campaigns/{id}:
     get:
       operationId: R203
       summary: "R203: Campaign details"
@@ -336,7 +336,7 @@ paths:
                 success:
                   value: "/"
 
-  /api/campaigns/follow/{id}:
+  /campaigns/follow/{id}:
     post:
       operationId: R208
       summary: "R208: Follow a campaign"
@@ -363,7 +363,7 @@ paths:
               examples:
                 success:
                   value: "/login"
-  /api/campaigns/unfollow/{id}:
+  /campaigns/unfollow/{id}:
     post:
       operationId: R209
       summary: "R209: Un-follow a campaign"
@@ -392,7 +392,84 @@ paths:
                   value: "/login"
 
 #M03: Contributions
-
+  /campaigns/{id}/contribute:
+    get:
+      operationId: R301
+      summary: "R301: Contribution form"
+      description: "Show contribution form for a specific campaign. Access: USR (not campaign manager)"
+      tags:
+        - "M03: Contributions"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: "Campaign ID"
+      responses:
+        "200":
+          description: "Ok. Show contribution form."
+        "403":
+          description: "Forbidden. User is a campaign manager."
+        "302":
+          description: "Redirect to login if not authenticated."
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                redirectToLogin:
+                  value: "/login"
+    post:
+      operationId: R302
+      summary: "R302: Create contribution"
+      description: "Process contribution submission. Access: USR (not campaign manager)"
+      tags:
+        - "M03: Contributions"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: "Campaign ID"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                campaign_id:
+                  type: integer
+                  description: "Campaign ID (hidden field)"
+                amount:
+                  type: number
+                  format: float
+                  minimum: 0.01
+                  description: "Contribution amount in euros"
+                is_anonymous:
+                  type: boolean
+                  description: "Whether the contribution should be anonymous"
+              required:
+                - campaign_id
+                - amount
+      responses:
+        "302":
+          description: "Redirect after processing contribution."
+          headers:
+            Location:
+              schema:
+                type: string
+              examples:
+                success:
+                  description: "Successful contribution. Redirect to campaign page."
+                  value: "/campaigns/{id}"
+                failure:
+                  description: "Failed contribution. Redirect back to form with errors."
+                  value: "/campaigns/{id}/contribute"
+        "403":
+          description: "Forbidden. Campaign managers cannot contribute to their own campaigns."
 
 #M04: Comments
 

@@ -256,31 +256,31 @@ EXECUTE FUNCTION decrease_campaign_raised_amount();
 -- complete_campaign_if_goal_met trigger/function pair
 CREATE OR REPLACE FUNCTION complete_campaign_if_goal_met() RETURNS TRIGGER AS $BODY$
 DECLARE
-  current_goal NUMERIC;
-  new_total NUMERIC;
+  notif_id INT;
 BEGIN
-  SELECT goal_amount, raised_amount INTO current_goal, new_total
-  FROM campaigns
-  WHERE id = NEW.campaign_id;
+  -- Check if raised_amount just changed and now meets/exceeds goal
+  IF NEW.raised_amount >= NEW.goal_amount AND 
+     OLD.raised_amount < NEW.goal_amount AND
+     NEW.status = 'active' THEN
+    
+    -- Update status directly on NEW row
+    NEW.status := 'completed';
+    NEW.updated_at := NOW();
 
-  IF new_total >= current_goal THEN
-    UPDATE campaigns
-    SET status = 'completed',
-        updated_at = NOW()
-    WHERE id = NEW.campaign_id;
-
+    -- Create notification
     INSERT INTO notifications (user_id, message)
-    SELECT creator_id, 'Your campaign has reached its goal and is now completed!'
-    FROM campaigns
-    WHERE id = NEW.campaign_id;
+    VALUES (NEW.creator_id, 'Your campaign has reached its goal and is now completed!');
   END IF;
 
   RETURN NEW;
 END;
 $BODY$ LANGUAGE plpgsql;
 
+-- Change to BEFORE UPDATE trigger
+DROP TRIGGER IF EXISTS trg_auto_complete_campaign ON campaigns;
+
 CREATE TRIGGER trg_auto_complete_campaign
-AFTER INSERT ON contributions FOR EACH ROW
+BEFORE UPDATE OF raised_amount ON campaigns FOR EACH ROW
 EXECUTE FUNCTION complete_campaign_if_goal_met();
 
 -- cancel_campaign_if_expired trigger/function pair
@@ -343,9 +343,8 @@ BEGIN
     INSERT INTO notifications (user_id, message)
     SELECT
       cm.user_id,
-      format('%s received a new contribution!', COALESCE(c.title, ''))
+      format('"%s" received a new contribution!', COALESCE(campaign_title, 'Campaign'))
     FROM campaign_managers cm
-    JOIN campaigns c ON c.id = NEW.campaign_id
     WHERE cm.campaign_id = NEW.campaign_id
     RETURNING id
   )
@@ -438,7 +437,12 @@ BEGIN
     END IF;
   END IF;
 
-  RETURN CASE WHEN TG_OP = 'UPDATE' THEN NEW ELSE OLD END;
+  -- Simplified return
+  IF TG_OP = 'DELETE' THEN
+    RETURN OLD;
+  ELSE
+    RETURN NEW;
+  END IF;
 END;
 $BODY$ LANGUAGE plpgsql;
 

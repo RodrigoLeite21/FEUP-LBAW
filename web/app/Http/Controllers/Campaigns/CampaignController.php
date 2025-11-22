@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Campaigns;
 use App\Http\Controllers\Controller;
 use App\Models\Campaign;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use App\Models\Category;
 use DB;
@@ -14,6 +13,7 @@ use App\Models\CampaignMedia;
 use App\Models\Media;
 use App\Models\CampaignManager;
 use App\Http\Requests\StoreCampaignRequest;
+use App\Models\CampaignManager;
 
 class CampaignController extends Controller
 {
@@ -145,6 +145,9 @@ class CampaignController extends Controller
 
         } catch (\Throwable $e) {
             DB::rollBack();
+            // Log full exception for debugging
+            error_log('Campaign creation failed: '.$e->getMessage());
+            
             return redirect()->back()
                 ->withErrors(['campaign_error' => 'Could not create campaign. Please try again.'])
                 ->withInput();

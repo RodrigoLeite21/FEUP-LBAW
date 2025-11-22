@@ -7,6 +7,7 @@ use App\Models\Category;
 
 class Campaign extends Model
 {
+    public $timestamps = false;
     protected $fillable = [
         'creator_id',
         'category_id',
@@ -40,6 +41,11 @@ class Campaign extends Model
     public function managers()
     {
         return $this->hasMany(CampaignManager::class);
+    }
+
+    public function hasManager($userId)
+    {
+        return $this->managers()->where('user_id', $userId)->exists();
     }
 
     public function mediaItems()

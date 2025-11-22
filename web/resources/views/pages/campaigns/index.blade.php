@@ -17,7 +17,17 @@
             <form method="get" class="flex flex-col gap-2 items-start w-full">
                 <div class="w-full flex flex-row gap-2 flex-wrap items-end">
                     <div class="grow sm:max-w-3xs flex flex-col gap-0.5 items-start">
-                        <label for="category" class="text-sm font-semibold">Filter by category</label>
+                        <label for="category" class="text-sm font-semibold inline-flex items-center gap-1"> <svg
+                                xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                class="lucide lucide-list-icon lucide-list w-4 h-4">
+                                <path d="M3 5h.01" />
+                                <path d="M3 12h.01" />
+                                <path d="M3 19h.01" />
+                                <path d="M8 5h13" />
+                                <path d="M8 12h13" />
+                                <path d="M8 19h13" />
+                            </svg> Filter by category</label>
                         <select name="category" class="w-full text-sm border border-gray-300 px-2 shadow h-8 rounded-lg"
                             onchange="this.form.submit()">
                             <option value="">All Categories</option>
@@ -29,7 +39,14 @@
                         </select>
                     </div>
                     <div class="grow sm:max-w-[150px] flex flex-col gap-0.5 items-start">
-                        <label for="status" class="text-sm font-semibold">Filter by status</label>
+                        <label for="status" class="text-sm font-semibold inline-flex items-center gap-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                class="lucide lucide-funnel-icon lucide-funnel w-4 h-4">
+                                <path
+                                    d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z" />
+                            </svg>
+                            Filter by status </label>
                         <select name="status" class="w-full text-sm border border-gray-300 px-2 shadow h-8 rounded-lg"
                             onchange="this.form.submit()">
                             <option value="">Any status</option>
@@ -41,7 +58,17 @@
                     </div>
 
                     <div class="grow sm:max-w-[150px] flex flex-col gap-0.5 items-start">
-                        <label for="status" class="text-sm font-semibold">Sort by</label>
+                        <label for="status" class="text-sm font-semibold inline-flex items-center gap-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                class="lucide lucide-arrow-down-up-icon lucide-arrow-down-up w-4 h-4">
+                                <path d="m3 16 4 4 4-4" />
+                                <path d="M7 20V4" />
+                                <path d="m21 8-4-4-4 4" />
+                                <path d="M17 4v16" />
+                            </svg>
+                            Sort by
+                        </label>
                         <select name="sort" class="w-full text-sm border border-gray-300 px-2 shadow h-8 rounded-lg"
                             onchange="this.form.submit()">
                             <option value="newest" @selected(request('sort') == 'newest')>Newest</option>
@@ -71,7 +98,6 @@
 
                     @endif
                 </div>
-                {{-- Preserve search --}}
                 <input type="hidden" name="search" value="{{ request('search') }}" />
             </form>
             @if ($search)
@@ -88,9 +114,9 @@
                             <input type="hidden" name="sort" value="{{ request('sort') }}" />
                         @endif
                         <button type="submit" class="w-3 h-3 items-center hover:cursor-pointer">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" width="24" height="24" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round" class="lucide lucide-x-icon lucide-x">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                class="lucide lucide-x-icon lucide-x w-3 h-3">
                                 <path d="M18 6 6 18" />
                                 <path d="m6 6 12 12" />
                             </svg>

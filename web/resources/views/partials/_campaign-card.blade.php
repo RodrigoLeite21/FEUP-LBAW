@@ -1,5 +1,42 @@
 <div data-id="{{ $campaign->id }}" class="col-span-1 flex flex-col gap-1 relative">
     @auth
+        @php
+            $isFollowed = Auth::user()->followedCampaigns->contains($campaign->id);
+        @endphp
+        @if (!($campaign->managers->contains('user_id', auth()->id())))
+            <form method="POST"
+                action="{{ $isFollowed ? route('campaigns.unfollow', $campaign->id) : route('campaigns.follow', $campaign->id) }}"
+                class="absolute left-2 top-2 z-20">
+
+                @csrf
+                @if ($isFollowed)
+                    @method('DELETE')
+                @endif
+
+                <button type="submit"
+                    class="flex items-center justify-center w-8 h-8 rounded-full bg-white/70 backdrop-blur-sm shadow-md transition hover:scale-110 outline-none focus:ring-2 focus:ring-green-600">
+
+                    @if ($isFollowed)
+                        <!-- FULL HEART -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-heart-icon lucide-heart w-5 h-5 text-red-600">
+                            <path
+                                d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+                        </svg>
+                    @else
+                        <!-- OUTLINE HEART -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-heart-icon lucide-heart w-5 h-5">
+                            <path
+                                d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+                        </svg>
+                    @endif
+
+                </button>
+            </form>
+        @endif
         @if ($campaign->managers->contains('user_id', auth()->id()))
             <a href="{{ route('campaigns.edit', $campaign->id) }}"
                 class="absolute top-2 right-2 z-10 p-2 bg-white/90 hover:bg-white rounded-full shadow-md hover:shadow-lg transition-all group"
@@ -35,9 +72,11 @@
             </svg>
         </div>
     @endif
+
+    {{-- Info --}}
     <div class="w-full flex flex-col items-start mt-1 gap-0.5">
-        <h2 class="font-bold">{{ $campaign->title }}</h2>
-        <p class="text-gray-600 text-sm truncate w-full  mb-2">{{ $campaign->description }}</p>
+        <h2 class="font-bold text-gray-900">{{ $campaign->title }}</h2>
+        <p class="text-gray-600 text-sm truncate w-full mb-2">{{ $campaign->description }}</p>
         @php
             $progress = ($campaign->raised_amount / $campaign->goal_amount) * 100;
             $displayWidth = $progress > 0 && $progress < 3 ? 3 : $progress;
@@ -51,16 +90,15 @@
             }
         @endphp
         <div class="w-full flex items-center justify-start rounded-full h-3 bg-gray-300 overflow-hidden">
-            <div class="h-3 transition-all {{ $barColor }}" style="width: {{ $displayWidth }}%;">
-            </div>
+            <div class="h-3 transition-all {{ $barColor }}" style="width: {{ $displayWidth }}%;"></div>
         </div>
-        <div class="w-full flex items-center justify-between gap-2">
+        <div class="w-full flex items-center justify-between gap-2 mt-1">
             @if ($campaign->raised_amount > 0)
-                <p class="inline-block text-sm font-bold text-green-800">
+                <p class="inline-block text-xs font-bold text-green-800">
                     €{{ number_format($campaign->raised_amount, 0) }} raised
                 </p>
             @else
-                <p class="inline-block text-sm font-bold text-green-800">
+                <p class="inline-block text-xs font-bold text-green-800">
                     No contributions yet
                 </p>
             @endif
@@ -81,7 +119,5 @@
                 </a>
             @endauth
         </div>
-
     </div>
-
 </div>

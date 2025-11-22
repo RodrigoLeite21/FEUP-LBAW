@@ -82,4 +82,15 @@ class User extends Authenticatable
     {
         return $this->hashed_password;
     }
+
+    public function followedCampaigns()
+    {
+        return $this->belongsToMany(
+            Campaign::class,
+            'follows',
+            'user_id',
+            'campaign_id'
+        );
+    }
+
 }

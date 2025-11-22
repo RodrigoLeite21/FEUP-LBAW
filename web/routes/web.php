@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\ProfileController;
+use App\Http\Controllers\Campaigns\FollowController;
 
 // Home
 use App\Http\Controllers\Campaigns\CampaignController;
@@ -54,3 +55,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/profile/edit', 'update')->name('profile.update');
     });
 });
+
+//Follow
+Route::middleware('auth')->group(function () {
+    Route::post('/campaigns/{campaign}/follow', [FollowController::class, 'follow'])->name('campaigns.follow');
+    Route::delete('/campaigns/{campaign}/unfollow', [FollowController::class, 'unfollow'])->name('campaigns.unfollow');
+});
+

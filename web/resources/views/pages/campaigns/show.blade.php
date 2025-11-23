@@ -111,7 +111,7 @@
             </div>
 
             @if (auth()->check() && !auth()->user()->isManager($campaign))
-            <button class="w-full px-4 py-2 bg-green-900 text-white rounded hover:opacity-90 mb-6">Donate Now</button>
+            <a href="{{ route('contributions.create', $campaign) }}" class="w-full block text-center px-4 py-2 bg-green-900 text-white rounded hover:opacity-90 mb-6">Donate Now</a>
             @endif
 
             <div class="mt-8">

@@ -360,7 +360,7 @@ class CampaignController extends Controller
             ->withSuccess('Campaign deleted successfully!');
     }
 
-    public function notifyUpdate(Request $request, Campaign $campaign)
+    public function createUpdate(Request $request, Campaign $campaign)
     {
         $this->authorize('update', $campaign);
 

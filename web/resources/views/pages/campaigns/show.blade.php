@@ -136,7 +136,7 @@
                             <button class="absolute top-3 right-3 text-gray-600 text-2xl leading-none"
                                 onclick="closeModal('campaign-update-modal-{{ $campaign->id }}')">&times;</button>
                             <h3 class="text-xl font-bold mb-4">Notify Update</h3>
-                            <form method="POST" action="{{ route('campaigns.notifyUpdate', $campaign) }}">
+                            <form method="POST" action="{{ route('campaigns.updates.store', $campaign) }}">
                                 @csrf
                                 <div class="mb-4">
                                     <label for="message" class="block text-gray-700 font-bold mb-2"></label>

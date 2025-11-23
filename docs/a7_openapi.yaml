@@ -429,6 +429,35 @@ paths:
         "403":
           description: "Not allowed, probably doesn't follow campaign."
 
+  /campaigns/{id}/updates:
+    post:
+      operationId: R210
+      summary: "R210: Post a campaign update."
+      description: "Post news about a campaign for followers of that campaign. Access: USR (campaign manager)"
+      tags:
+          - "M06: Notifications"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                message:
+                  type: string
+                  description: "Message to send to followers"
+              required:
+                - message
+      responses:
+        "200":
+          description: "Ok. Sent notification to followers."
+
 #M03: Contributions
   /campaigns/{id}/contribute:
     get:
@@ -603,35 +632,6 @@ paths:
                     description: "Number of notifications marked as read"
         "401":
           description: "Unauthorized. User not authenticated."
-
-  /campaigns/{campaign}/notify:
-    post:
-      operationId: R604
-      summary: "R604: Post a campaign update."
-      description: "Post news about a campaign for followers of that campaign. Access: USR (campaign manager)"
-      tags:
-          - "M06: Notifications"
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: integer
-      requestBody:
-        required: true
-        content:
-          application/x-www-form-urlencoded:
-            schema:
-              type: object
-              properties:
-                message:
-                  type: string
-                  description: "Message to send to followers"
-              required:
-                - message
-      responses:
-        "200":
-          description: "Ok. Sent notification to followers."
           
 #M08: Users
   /profile:

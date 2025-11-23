@@ -21,8 +21,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/campaigns/{campaign}/edit', [CampaignController::class, 'edit'])->name('campaigns.edit');
     Route::put('/campaigns/{campaign}', [CampaignController::class, 'update'])->name('campaigns.update');
     Route::delete('/campaigns/{campaign}', [CampaignController::class, 'destroy'])->name('campaigns.destroy');
-    Route::post('/campaigns/{campaign}/notify', [CampaignController::class, 'notifyUpdate'])
-        ->name('campaigns.notifyUpdate');
+    Route::post('/campaigns/{campaign}/updates', [CampaignController::class, 'createUpdate'])
+        ->name('campaigns.updates.store');
     Route::get('/campaigns/{campaign}/contribute', [ContributionController::class, 'create'])
         ->name('contributions.create');
 

@@ -1,54 +1,79 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="max-w-lg mx-auto mt-12 p-8 bg-white rounded-2xl shadow-lg">
-    <h1 class="text-3xl font-extrabold mb-6 text-gray-900 text-center">Edit Profile</h1>
+<div class="max-w-2xl mx-auto">
+    <h1 class="text-3xl font-bold mb-6">Edit Profile</h1>
+    
     @if (session('status'))
-        <div class="mb-4 text-green-700 bg-green-100 border border-green-300 rounded px-4 py-3 text-center shadow">
+        <div class="mb-6 text-green-700 bg-green-50 border border-green-200 rounded-lg px-4 py-3">
             {{ session('status') }}
         </div>
     @endif
 
-    <form method="post" action="{{ route('profile.update') }}" class="flex flex-col gap-5">
+    <form method="post" action="{{ route('profile.update') }}" class="bg-white border border-gray-300 shadow rounded-lg p-8">
         @csrf
 
-        <div>
-            <label for="name" class="block font-medium text-gray-700 mb-1">Name</label>
-            <input id="name" name="name" type="text" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-green-500"
-                   value="{{ old('name', $user->name) }}" required>
-            @error('name') <span class="text-red-600">{{ $message }}</span> @enderror
+        <div class="space-y-6">
+            <!-- Name -->
+            <div>
+                <label for="name" class="block text-sm font-semibold text-gray-700 mb-2">Name</label>
+                <input id="name" name="name" type="text" 
+                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-800 focus:border-transparent transition-shadow"
+                    value="{{ old('name', $user->name) }}" required>
+                @error('name') <span class="text-sm text-red-600 mt-1 block">{{ $message }}</span> @enderror
+            </div>
+
+            <!-- Username -->
+            <div>
+                <label for="username" class="block text-sm font-semibold text-gray-700 mb-2">Username</label>
+                <input id="username" name="username" type="text" 
+                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-800 focus:border-transparent transition-shadow"
+                    value="{{ old('username', $user->username) }}" required>
+                @error('username') <span class="text-sm text-red-600 mt-1 block">{{ $message }}</span> @enderror
+            </div>
+
+            <!-- Email -->
+            <div>
+                <label for="email" class="block text-sm font-semibold text-gray-700 mb-2">Email</label>
+                <input id="email" name="email" type="email" 
+                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-800 focus:border-transparent transition-shadow"
+                    value="{{ old('email', $user->email) }}" required>
+                @error('email') <span class="text-sm text-red-600 mt-1 block">{{ $message }}</span> @enderror
+            </div>
+
+            <!-- New Password -->
+            <div>
+                <label for="password" class="block text-sm font-semibold text-gray-700 mb-2">New Password</label>
+                <input id="password" name="password" type="password" 
+                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-800 focus:border-transparent transition-shadow"
+                    placeholder="Leave blank to keep current password">
+                @error('password') <span class="text-sm text-red-600 mt-1 block">{{ $message }}</span> @enderror
+                <p class="text-sm text-gray-500 mt-1">Leave blank to keep your current password.</p>
+            </div>
+
+            <!-- Confirm Password -->
+            <div>
+                <label for="password_confirmation" class="block text-sm font-semibold text-gray-700 mb-2">Confirm New Password</label>
+                <input id="password_confirmation" name="password_confirmation" type="password" 
+                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-800 focus:border-transparent transition-shadow"
+                    placeholder="Confirm your new password">
+            </div>
         </div>
 
-        <div>
-            <label for="username" class="block font-medium text-gray-700 mb-1">Username</label>
-            <input id="username" name="username" type="text" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-green-500"
-                   value="{{ old('username', $user->username) }}" required>
-            @error('username') <span class="text-red-600">{{ $message }}</span> @enderror
-        </div>
+        <!-- Divider -->
+        <div class="w-full h-px bg-gray-200 my-8"></div>
 
-        <div>
-            <label for="email" class="block font-medium text-gray-700 mb-1">E-mail</label>
-            <input id="email" name="email" type="email" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-green-500"
-                   value="{{ old('email', $user->email) }}" required>
-            @error('email') <span class="text-red-600">{{ $message }}</span> @enderror
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row justify-end gap-3">
+            <a href="{{ route('profile.show') }}" 
+                class="px-6 py-2.5 bg-gray-100 text-gray-700 font-medium text-sm rounded-lg hover:bg-gray-200 transition-colors text-center">
+                Cancel
+            </a>
+            <button type="submit" 
+                class="px-6 py-2.5 bg-green-800 text-white font-medium text-sm rounded-lg hover:bg-green-900 transition-colors shadow-sm">
+                Save Changes
+            </button>
         </div>
-
-        <div>
-            <label for="password" class="block font-medium text-gray-700 mb-1">New Password</label>
-            <input id="password" name="password" type="password" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-green-500">
-            @error('password') <span class="text-red-600">{{ $message }}</span> @enderror
-            <small class="text-gray-500">Leave blank to keep your current password.</small>
-        </div>
-
-        <div>
-            <label for="password_confirmation" class="block font-medium text-gray-700 mb-1">Confirm New Password</label>
-            <input id="password_confirmation" name="password_confirmation" type="password" class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-green-500">
-        </div>
-
-        <button type="submit" class="mt-3 px-8 py-2 bg-green-700 hover:bg-green-800 transition text-white font-bold rounded-lg shadow">
-            Apply Changes
-        </button>
-        <a href="{{ route('profile.show') }}" class="text-center mt-2 text-sm text-gray-500 hover:underline">Back to Profile</a>
     </form>
 </div>
 @endsection

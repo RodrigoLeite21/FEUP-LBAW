@@ -74,7 +74,8 @@
 
     {{-- Info --}}
     <div class="w-full flex flex-col items-start mt-1 gap-0.5">
-        <h2 class="font-bold text-gray-900">{{ $campaign->title }}</h2>
+        <a href="{{ route('campaigns.show', $campaign->id) }}"
+            class="font-bold text-gray-900 hover:underline">{{ $campaign->title }}</a>
         <p class="text-gray-600 text-sm truncate w-full mb-2">{{ $campaign->description }}</p>
         @php
             $progress = ($campaign->raised_amount / $campaign->goal_amount) * 100;

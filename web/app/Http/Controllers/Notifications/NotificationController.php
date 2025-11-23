@@ -13,12 +13,13 @@ class NotificationController extends Controller
     {
         $notifications = Auth::user()
             ->notifications()
+            ->orderBy('created_at', 'desc')
             ->take(10)
             ->get();
 
         return response()->json([
             'notifications' => $notifications,
-            'unread_count' => Auth::user()->unreadNotifications()->count(),
+            'unread_count' => Auth::user()->notifications()->where('is_read', false)->count(),
         ]);
     }
 

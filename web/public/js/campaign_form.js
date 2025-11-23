@@ -99,7 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (preview) preview.draggable = false;
 
             const info = document.createElement('div');
-            info.className = 'text-xs text-center break-words';
+            info.className = 'text-xs text-center break-words truncate';
             info.style.maxWidth = '6.5rem';
             info.textContent = item.type === 'existing' ? String(item.filename).split('/').pop() : item.file.name;
 

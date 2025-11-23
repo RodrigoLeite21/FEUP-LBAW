@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Close dropdown when clicking outside
     document.addEventListener('click', function(e) {
-        if (!notificationDropdown.contains(e.target) && !notificationButton.contains(e.target)) {
+        if (notificationDropdown && !notificationDropdown.contains(e.target) && !notificationButton.contains(e.target)) {
             notificationDropdown.style.display = 'none';
             isOpen = false;
         }
@@ -35,33 +35,40 @@ document.addEventListener('DOMContentLoaded', function() {
                     'Accept': 'application/json'
                 }
             })
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
             .then(data => {
                 updateBadge(data.unread_count);
                 renderNotifications(data.notifications);
             })
             .catch(error => {
                 console.error('Error loading notifications:', error);
-                notificationList.innerHTML =
-                    '<div class="px-4 py-8 text-center text-sm text-red-500">Failed to load notifications</div>';
+                if (notificationList) {
+                    notificationList.innerHTML = '<div class="px-4 py-8 text-center text-sm text-red-500">Failed to load notifications</div>';
+                }
             });
     }
 
     // Update badge
     function updateBadge(count) {
-        if (count > 0) {
-            notificationBadge.textContent = count > 99 ? '99+' : count;
-            notificationBadge.style.display = 'flex';
-        } else {
-            notificationBadge.style.display = 'none';
+        if (notificationBadge) {
+            if (count > 0) {
+                notificationBadge.textContent = count > 99 ? '99+' : count;
+                notificationBadge.style.display = 'flex';
+            } else {
+                notificationBadge.style.display = 'none';
+            }
         }
     }
 
     // Render notifications
     function renderNotifications(notifications) {
         if (notifications.length === 0) {
-            notificationList.innerHTML =
-                '<div class="px-4 py-8 text-center text-sm text-gray-500">No notifications</div>';
+            notificationList.innerHTML = '<div class="px-4 py-8 text-center text-sm text-gray-500">No notifications</div>';
             return;
         }
 
@@ -127,8 +134,18 @@ document.addEventListener('DOMContentLoaded', function() {
         return date.toLocaleDateString();
     }
 
-    // Load badge count on page load
-    loadNotifications();
+    // Load badge count on page load (silently - just for the badge)
+    fetch('/api/notifications', {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            updateBadge(data.unread_count);
+        })
+        .catch(error => console.error('Error loading notification count:', error));
 
     // Poll for new notifications every 30 seconds
     setInterval(() => {

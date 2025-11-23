@@ -150,8 +150,8 @@ paths:
 # M02: Campaigns
   /:
     get:
-      operationId: R200
-      summary: "R200: Home page"
+      operationId: R201
+      summary: "R201: Home page"
       description: "Home page showing a paginated and filterable list of campaigns. Access: PUB"
       tags:
         - "M02: Campaigns"
@@ -195,8 +195,8 @@ paths:
           description: "Ok. Show home page with campaign list."
   /campaigns/create:
     get:
-      operationId: R201
-      summary: "R201: Create campaign form"
+      operationId: R202
+      summary: "R202: Create campaign form"
       description: "Provide a form to create a campaign. Access: USR"
       tags:
         - "M02: Campaigns"
@@ -206,8 +206,8 @@ paths:
 
   /campaigns:
     post:
-      operationId: R204
-      summary: "R204: Create campaign"
+      operationId: R203
+      summary: "R203: Create campaign"
       description: "Create a new campaign. Supports media uploads. Access: USR"
       tags:
         - "M02: Campaigns"
@@ -252,8 +252,8 @@ paths:
 
   /campaigns/{id}:
     get:
-      operationId: R203
-      summary: "R203: Campaign details"
+      operationId: R204
+      summary: "R204: Campaign details"
       description: "Show campaign page. Access: PUB"
       tags:
         - "M02: Campaigns"
@@ -268,8 +268,8 @@ paths:
           description: "Ok. Show campaign details."
 
     put:
-      operationId: R206
-      summary: "R206: Update campaign"
+      operationId: R205
+      summary: "R205: Update campaign"
       description: "Update campaign details and media. Access: USR (campaign manager)"
       tags:
         - "M02: Campaigns"
@@ -310,8 +310,8 @@ paths:
                   value: "/campaigns/{id}"
 
     delete:
-      operationId: R207
-      summary: "R207: Delete campaign"
+      operationId: R206
+      summary: "R206: Delete campaign"
       description: "Delete campaign and all associated media. Access: USR (campaign creator)"
       tags:
         - "M02: Campaigns"
@@ -334,8 +334,8 @@ paths:
 
   /campaigns/{id}/edit:
     get:
-      operationId: R205
-      summary: "R205: Edit campaign form"
+      operationId: R207
+      summary: "R207: Edit campaign form"
       description: "Show form to edit an existing campaign. Access: USR (campaign manager)"
       tags:
         - "M02: Campaigns"
@@ -636,8 +636,8 @@ paths:
 #M08: Users
   /profile:
     get:
-      operationId: R106
-      summary: 'R106: View user profile'
+      operationId: R801
+      summary: 'R801: View user profile'
       description: 'Show the individual user profile. Access: USR'
       tags:
         - 'M08: Users'
@@ -646,8 +646,8 @@ paths:
           description: 'Ok. Show view profile UI'
   /profile/edit:
     get:
-      operationId: R107
-      summary: 'R107: View user profile edit form'
+      operationId: R802
+      summary: 'R802: View user profile edit form'
       description: 'Show the form to edit the profile. Access: USR'
       tags:
         - 'M08: Users'
@@ -664,8 +664,8 @@ paths:
                 redirectToLogin:
                   value: '/login'
     post:
-      operationId: R108
-      summary: 'R108: Edit user profile action'
+      operationId: R803
+      summary: 'R803: Edit user profile action'
       description: 'Process the profile edit form submission. Access: USR'
       tags:
         - 'M08: Users'

@@ -62,3 +62,9 @@ Route::middleware('auth')->group(function () {
     Route::delete('/campaigns/{campaign}/unfollow', [FollowController::class, 'unfollow'])->name('campaigns.unfollow');
 });
 
+//Notifications
+Route::middleware('auth')->group(function () {
+    Route::get('/api/notifications', [App\Http\Controllers\Notifications\NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/api/notifications/{id}/read', [App\Http\Controllers\Notifications\NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/api/notifications/read-all', [App\Http\Controllers\Notifications\NotificationController::class, 'markAllAsRead'])->name('notifications.readAll');
+});

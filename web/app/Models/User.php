@@ -124,6 +124,15 @@ class User extends Authenticatable
         return $this->followedCampaigns()
                     ->where('campaign_id', $campaign->id)
                     ->exists();
+
+    public function notifications()
+    {
+        return $this->hasMany(Notification::class)->orderBy('created_at', 'desc');
+    }
+
+    public function unreadNotifications()
+    {
+        return $this->hasMany(Notification::class)->where('is_read', false)->orderBy('created_at', 'desc');
     }
 
 }

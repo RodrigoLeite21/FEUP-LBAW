@@ -119,4 +119,11 @@ class User extends Authenticatable
         );
     }
 
+    public function follows(Campaign $campaign): bool
+    {
+        return $this->followedCampaigns()
+                    ->where('campaign_id', $campaign->id)
+                    ->exists();
+    }
+
 }

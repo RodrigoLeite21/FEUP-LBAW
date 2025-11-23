@@ -121,7 +121,6 @@
                 <div id="contribution-list" class="max-h-48 overflow-y-auto mb-4 mt-2">
                     @foreach($campaign->contributions()->latest()->get() as $contribution)
                         <div class="border-b border-gray-200 py-2 contribution-item" data-amount="{{ $contribution->amount }}">
-                            <span class>{{ $contribution->user->profile_photo_path ? '' : '' }}</span>
                             <span>{{ $contribution->is_anonymous ? 'Anonymous' : $contribution->user->name }}</span><br>
                             <span class="font-semibold">{{ number_format($contribution->amount, 2) }}€</span>
                             <span class="text-xs text-gray-500">{{ $contribution->created_at }}</span>

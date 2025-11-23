@@ -34,18 +34,10 @@
                     @endif
                 @endif
             @else
-                @if (auth()->user()->follows($campaign))
-                    <form action="{{ route('campaigns.unfollow', $campaign) }}" method="POST" class="inline">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="px-4 py-2 bg-gray-600 text-white rounded hover:opacity-90">Unfollow</button>
-                    </form>
-                @else
-                    <form action="{{ route('campaigns.follow', $campaign) }}" method="POST" class="inline">
-                        @csrf
-                        <button type="submit" class="px-4 py-2 bg-gray-600 text-white rounded hover:opacity-90">Follow</button>
-                    </form>
-                @endif
+                <form action="{{ route('campaigns.follow', $campaign) }}" method="POST" class="inline">
+                    @csrf
+                    <button type="submit" class="px-4 py-2 bg-gray-600 text-white rounded hover:opacity-90">Follow</button>
+                </form>
             @endif
         </div>
 
@@ -77,7 +69,7 @@
 
         <div class="w-1/3 p-4 border border-gray-300 rounded-lg">
 
-            <div class="flex gap-2 mb-12 mt-4">
+            <div class="flex gap-2 mb-5 mt-1">
 
                 <div class="w-1/3 h-20">
                     <svg viewBox="0 0 36 36" class="w-full h-full">
@@ -110,15 +102,15 @@
 
             </div>
 
-            @if (auth()->check() && !auth()->user()->isManager($campaign))
-            <a href="{{ route('contributions.create', $campaign) }}" class="w-full block text-center px-4 py-2 bg-green-900 text-white rounded hover:opacity-90 mb-6">Donate Now</a>
+            @if (!auth()->check() || (auth()->check() && !auth()->user()->isManager($campaign)))
+            <a href="{{ route('contributions.create', $campaign) }}" class="w-full block text-center px-4 py-2 bg-green-900 text-white rounded hover:opacity-90 mb-5">Donate Now</a>
             @endif
 
-            <div class="mt-8">
+            <div class>
                 @if($campaign->contributions()->count() > 0)
                 <span class="text-center text-green-900 font-bold block">{{ $campaign->contributions()->count() === 1 ? '1 Contribution' : $campaign->contributions()->count() . ' Contributions' }}</span>
 
-                <div id="contribution-list" class="max-h-48 overflow-y-auto mb-4 mt-2">
+                <div id="contribution-list" class="max-h-48 overflow-y-auto mb-2">
                     @foreach($campaign->contributions()->latest()->get() as $contribution)
                         <div class="border-b border-gray-200 py-2 contribution-item" data-amount="{{ $contribution->amount }}">
                             <span>{{ $contribution->is_anonymous ? 'Anonymous' : $contribution->user->name }}</span><br>
@@ -127,10 +119,12 @@
                         </div>
                     @endforeach
                 </div>
+                    @if($campaign->contributions()->count() > 3)
                 <div class="flex gap-2">
                     <button id="see-all" class="w-1/2 px-4 py-2 bg-green-900 text-white rounded hover:opacity-90">See All</button>
                     <button id="see-top" class="w-1/2 px-4 py-2 bg-green-900 text-white rounded hover:opacity-90">See Top 3</button>
                 </div>
+                    @endif
             </div>
                 @else
                 <p class="text-center mt-30"><strong>NO CONTRIBUTIONS YET</strong></p>

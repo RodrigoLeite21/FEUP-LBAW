@@ -124,6 +124,7 @@ class User extends Authenticatable
         return $this->followedCampaigns()
                     ->where('campaign_id', $campaign->id)
                     ->exists();
+    }
 
     public function notifications()
     {

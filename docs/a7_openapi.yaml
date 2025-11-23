@@ -606,8 +606,8 @@ paths:
 
   /campaigns/{campaign}/notify:
     post:
-      operationId: R210
-      summary: "R210: Post a campaign update."
+      operationId: R604
+      summary: "R604: Post a campaign update."
       description: "Post news about a campaign for followers of that campaign. Access: USR (campaign manager)"
       tags:
           - "M06: Notifications"

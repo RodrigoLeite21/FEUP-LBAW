@@ -125,17 +125,12 @@
 
             <!-- Manager Actions -->
             @if(auth()->check() && auth()->user()->isManager($campaign))
-                <div class="flex gap-3 mb-4">
+                <div class="grid grid-cols-2 gap-3 mb-4">
                     <a href="{{ route('campaigns.edit', $campaign) }}"
-                    class="flex flex-1 items-center justify-center text-center px-3 py-1.5 bg-green-800 text-white text-sm rounded-lg hover:bg-green-900 transition-colors">
+                    class="flex col-span-1 items-center justify-center text-center px-3 py-1.5 bg-green-800 text-white text-sm rounded-lg hover:bg-green-900 transition-colors">
                         Edit
                     </a>
-
-                    <button
-                        class="flex-1 w-full px-3 py-1.5 bg-blue-900 text-white text-sm rounded-lg hover:bg-blue-600 transition-colors"
-                        onclick="openModal('campaign-update-modal-{{ $campaign->id }}')">Notify Update</button>
-
-                    <div id="campaign-update-modal-{{ $campaign->id }}" class="modal fixed inset-0 flex items-center justify-center bg-black/30 backdrop-blur-sm hidden z-50">
+                    <div id="campaign-update-modal-{{ $campaign->id }}" class="modal fixed inset-0 items-center justify-center bg-black/30 backdrop-blur-sm hidden z-50">
                         <div class="bg-white rounded-lg w-full max-w-2xl p-6 relative shadow-xl ring-1 ring-black/10 mx-4">
                             <button class="absolute top-3 right-3 text-gray-600 text-2xl leading-none" onclick="closeModal('campaign-update-modal-{{ $campaign->id }}')">&times;</button>
                             <h3 class="text-xl font-bold mb-4">Notify Update</h3>
@@ -157,7 +152,7 @@
                     @if(auth()->user()->isCreator($campaign))
                         @if ($campaign->raised_amount == 0.0 || $campaign->raised_amount == $campaign->goal_amount)
                             <button
-                                class="flex-1 w-full px-3 py-1.5 bg-rose-900 text-white text-sm rounded-lg hover:bg-rose-950 transition-colors"
+                                class="col-span-1 w-full px-3 py-1.5 bg-rose-900 text-white text-sm rounded-lg hover:bg-rose-950 transition-colors"
                                 onclick="openModal('delete-campaign-modal-{{ $campaign->id }}')">Delete</button>
 
                             <div id="delete-campaign-modal-{{ $campaign->id }}"
@@ -179,7 +174,7 @@
                                 </div>
                             </div>
                         @else
-                            <div class="inline-block relative group flex-1">
+                            <div class="inline-block relative group col-span-1">
                                 <button
                                     class="w-full px-3 py-1.5 bg-gray-400 text-white text-sm rounded-lg hover:bg-gray-500 transition-colors cursor-not-allowed"
                                     disabled>Delete</button>
@@ -191,6 +186,9 @@
                         @endif
 
                     @endif
+                    <button
+                        class="col-span-full w-full px-3 py-1.5 bg-blue-900 text-white text-sm rounded-lg hover:bg-blue-600 transition-colors"
+                        onclick="openModal('campaign-update-modal-{{ $campaign->id }}')">Notify Update</button>
                 </div>
             @else
                 <!-- Follow/Unfollow Button -->

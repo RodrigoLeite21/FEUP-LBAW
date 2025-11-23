@@ -14,12 +14,8 @@ tags:
   - name: "M01: Auth"
   - name: "M02: Campaigns"
   - name: "M03: Contributions"
-  - name: "M04: Comments"
-  - name: "M05: Reports"
   - name: "M06: Notifications"
-  - name: "M07: Refunds"
   - name: "M08: Users"
-  - name: "M09: Static Pages"
 
 #M01: AUTH
 
@@ -267,34 +263,10 @@ paths:
         "200":
           description: "Ok. Show campaign details."
 
-  /campaigns/{id}/edit:
-    get:
-      operationId: R205
-      summary: "R205: Edit campaign form"
-      description: "Show form to edit an existing campaign. Access: USR (campaign manager)"
-      tags:
-        - "M02: Campaigns"
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: integer
-      responses:
-        "200":
-          description: "Ok. Show edit campaign UI"
-        "403":
-          description: "Forbidden. User is not a campaign manager."
-
     put:
       operationId: R206
       summary: "R206: Update campaign"
-      description: >
-        Update an existing campaign, including:
-          - campaign information
-          - uploading new media[] files
-          - removing existing media via removed_media_ids[]
-        Access: USR (campaign manager)
+      description: "Update campaign details and media. Access: USR (campaign manager)"
       tags:
         - "M02: Campaigns"
       parameters:
@@ -310,25 +282,12 @@ paths:
             schema:
               type: object
               properties:
-                _method:
-                  type: string
-                  enum: [PUT]
-                  description: "Method spoofing for PUT request"
                 title:
                   type: string
-                  maxLength: 255
                 description:
                   type: string
-                goal_amount:
-                  type: number
-                deadline:
-                  type: string
-                  format: date
-                removed_media_ids:
-                  type: array
-                  description: "IDs of media entries to delete"
-                  items:
-                    type: string
+                category_id:
+                  type: integer
                 media:
                   type: array
                   description: "New media files to upload"
@@ -346,11 +305,10 @@ paths:
                 success:
                   value: "/campaigns/{id}"
 
-  /campaigns/{id}/delete:
     delete:
       operationId: R207
       summary: "R207: Delete campaign"
-      description: "Delete campaign and all associated media. Access: USR (campaign manager) or ADM"
+      description: "Delete campaign and all associated media. Access: USR (campaign creator)"
       tags:
         - "M02: Campaigns"
       parameters:
@@ -369,6 +327,25 @@ paths:
               examples:
                 success:
                   value: "/"
+
+  /campaigns/{id}/edit:
+    get:
+      operationId: R205
+      summary: "R205: Edit campaign form"
+      description: "Show form to edit an existing campaign. Access: USR (campaign manager)"
+      tags:
+        - "M02: Campaigns"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "Ok. Show edit campaign UI"
+        "403":
+          description: "Forbidden. User is not a campaign manager."
 
   /campaigns/{id}/follow:
     post:
@@ -422,17 +399,6 @@ paths:
           required: true
           schema:
             type: integer
-      requestBody:
-        required: true
-        content:
-          application/x-www-form-urlencoded:
-            schema:
-              type: object
-              properties:
-                _method:
-                  type: string
-                  enum: [DELETE]
-                  description: "Method spoofing for DELETE request"
       responses:
         "200":
           description: "OK. AJAX response for successful unfollow."
@@ -539,12 +505,6 @@ paths:
         "403":
           description: "Forbidden. Campaign managers cannot contribute to their own campaigns."
 
-#M04: Comments
-
-
-#M05: Reports
-
-
 #M06: Notifications
   /api/notifications:
     get:
@@ -640,10 +600,6 @@ paths:
         "401":
           description: "Unauthorized. User not authenticated."
 
-
-#M07: Refunds
-
-
 #M08: Users
   /profile:
     get:
@@ -714,173 +670,3 @@ paths:
                 failure:
                   description: 'Failed update. Redirect back to edit form.'
                   value: '/profile/edit'
-
-  /users/{id}:
-    get:
-      operationId: R109
-      summary: 'R109: Get user object'
-      description: "Get the user's database object. Access: USR, ADM"
-      tags:
-        - 'M08: Users'
-
-      parameters:
-        - in: path
-          name: id
-          schema:
-            type: integer
-          required: true
-
-      responses:
-        '200':
-          description: "User's object"
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  id:
-                    type: integer
-                  username:
-                    type: string
-                  email:
-                    type: string
-                  name:
-                    type: string
-                  profile_picture:
-                    type: string
-                  created_at:
-                    type: number
-                    description: UNIX Timestamp
-  /users/{id}/is-banned:
-    get:
-      operationId: R110
-      summary: 'R110: Get if user is banned'
-      description: "Get a boolean that informs if the user is banned. Access: PUB"
-      tags:
-        - 'M08: Users'
-
-      parameters:
-        - in: path
-          name: id
-          schema:
-            type: integer
-          required: true
-
-      responses:
-        '200':
-          description: "User's banned status"
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  banned:
-                    type: boolean
-
-  /users/{id}/is-admin:
-    get:
-      operationId: R111
-      summary: 'R111: Get if user is admin'
-      description: "Get a boolean that informs if the user is admin. Access: PUB"
-      tags:
-        - 'M08: Users'
-
-      parameters:
-        - in: path
-          name: id
-          schema:
-            type: integer
-          required: true
-
-      responses:
-        '200':
-          description: "User's admin status"
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  admin:
-                    type: boolean
-
-  /users/{id}/is-deleted:
-    get:
-      operationId: R112
-      summary: 'R112: Get if user is deleted'
-      description: "Get a boolean that informs if the user is deleted. Access: PUB"
-      tags:
-        - 'M08: Users'
-
-      parameters:
-        - in: path
-          name: id
-          schema:
-            type: integer
-          required: true
-
-      responses:
-        '200':
-          description: "User's deleted status"
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  deleted:
-                    type: boolean
-
-  /users/{id}/ban:
-    patch:
-      operationId: R113
-      summary: 'R113: Ban a user'
-      description: "Update the user's is_banned field and perform related actions. Access: ADM"
-      tags:
-        - 'M08: Users'
-
-      parameters:
-        - in: path
-          name: id
-          schema:
-            type: integer
-          required: true
-
-      responses:
-        '200':
-          description: "Object indicating success"
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-
-  /users/{id}/delete:
-    patch:
-      operationId: R114
-      summary: 'R114: Delete a user'
-      description: "Set the is_deleted field of the user and perform related actions. Access: USR"
-      tags:
-        - 'M08: Users'
-
-      parameters:
-        - in: path
-          name: id
-          schema:
-            type: integer
-          required: true
-
-      responses:
-        "302":
-          description: "Redirect after deleting the user."
-          headers:
-            Location:
-              schema:
-                type: string
-              examples:
-                302Success:
-                  description: "Successful deletion. Redirect to homepage."
-                  value: "/"
-
-
-#M09: Static Pages

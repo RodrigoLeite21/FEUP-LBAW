@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
+
     <div class="w-full grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Left Column - Campaign Content -->
         <h1 class="text-3xl font-bold col-span-full">{{ $campaign->title }}</h1>
@@ -108,7 +109,8 @@
                         €{{ number_format($campaign->raised_amount, 2) }} raised
                     </span>
                     <span class="text-xs text-gray-500 block mt-1">
-                        €{{ number_format($campaign->goal_amount, 2) }} goal • {{ $campaign->contributions()->count() }} {{ $campaign->contributions()->count() === 1 ? 'donation' : 'donations' }}
+                        €{{ number_format($campaign->goal_amount, 2) }} goal • {{ $campaign->contributions()->count() }}
+                        {{ $campaign->contributions()->count() === 1 ? 'donation' : 'donations' }}
                     </span>
                 </div>
             </div>
@@ -129,15 +131,41 @@
                         Edit
                     </a>
                     @if(auth()->user()->isCreator($campaign))
-                        <form action="{{ route('campaigns.destroy', $campaign) }}" method="POST" class="flex-1">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit"
-                                class="w-full px-3 py-1.5 bg-rose-900 text-white text-sm rounded-lg hover:bg-rose-950 transition-colors"
-                                onclick="return confirm('Are you sure you want to delete this campaign?')">
-                                Delete
-                            </button>
-                        </form>
+                        @if ($campaign->raised_amount == 0.0 || $campaign->raised_amount == $campaign->goal_amount)
+                            <button
+                                class="flex-1 w-full px-3 py-1.5 bg-rose-900 text-white text-sm rounded-lg hover:bg-rose-950 transition-colors"
+                                onclick="openModal('delete-campaign-modal-{{ $campaign->id }}')">Delete</button>
+
+                            <div id="delete-campaign-modal-{{ $campaign->id }}"
+                                class="modal fixed inset-0 items-center justify-center bg-black/30 backdrop-blur-sm hidden z-50">
+                                <div class="bg-white rounded-lg w-full max-w-md p-6 relative shadow-xl ring-1 ring-black/10 mx-4">
+                                    <button class="absolute top-3 right-3 text-gray-600 text-2xl leading-none"
+                                        onclick="closeModal('delete-campaign-modal-{{ $campaign->id }}')">&times;</button>
+                                    <p class="mb-4">Are you sure you want to delete this campaign?</p>
+                                    <div class="flex justify-end gap-2">
+                                        <button type="button" class="px-4 py-2 bg-gray-500 text-white rounded hover:opacity-90"
+                                            onclick="closeModal('delete-campaign-modal-{{ $campaign->id }}')">Cancel</button>
+                                        <form action="{{ route('campaigns.destroy', $campaign) }}" method="POST" class="inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                class="px-4 py-2 bg-red-600 text-white rounded hover:opacity-90">Delete</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        @else
+                            <div class="inline-block relative group flex-1">
+                                <button
+                                    class="w-full px-3 py-1.5 bg-gray-400 text-white text-sm rounded-lg hover:bg-gray-500 transition-colors cursor-not-allowed"
+                                    disabled>Delete</button>
+                                <div
+                                    class="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity text-[12px] bg-gray-800 text-white px-2 py-1 rounded whitespace-nowrap z-10">
+                                    An ongoing campaign cannot be deleted if it has received contributions.
+                                </div>
+                            </div>
+                        @endif
+
                     @endif
                 </div>
             @else
@@ -164,6 +192,7 @@
                         </form>
                     @endif
                 @else
+
                     <form action="{{ route('campaigns.follow', $campaign) }}" method="POST" class="mb-4">
                         @csrf
                         <button type="submit"
@@ -185,7 +214,7 @@
                             ->latest()
                             ->limit(2)
                             ->get();
-                        
+
                         $displayedDonations = collect([$topDonation]);
                         if ($topDonation->id !== $recentDonation->id) {
                             $displayedDonations->push($recentDonation);
@@ -208,8 +237,7 @@
                                 @else
                                     @if($contribution->user->profilePicture)
                                         <img src="{{ asset('storage/' . $contribution->user->profilePicture->relative_path) }}"
-                                            alt="{{ $contribution->user->name }}" 
-                                            class="w-10 h-10 rounded-full object-cover shrink-0">
+                                            alt="{{ $contribution->user->name }}" class="w-10 h-10 rounded-full object-cover shrink-0">
                                     @else
                                         <div class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center shrink-0">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
@@ -221,13 +249,15 @@
                                         </div>
                                     @endif
                                 @endif
-                                
+
                                 <div class="flex-1 min-w-0">
                                     <p class="text-sm text-gray-700 font-normal truncate">
                                         {{ $contribution->is_anonymous ? 'Anonymous' : $contribution->user->name }}
                                     </p>
                                     <p class="text-xs text-gray-500">
-                                        <span class="font-semibold text-gray-900">€{{ number_format($contribution->amount, 2) }}</span> • 
+                                        <span
+                                            class="font-semibold text-gray-900">€{{ number_format($contribution->amount, 2) }}</span>
+                                        •
                                         @if($contribution->id === $topDonation->id)
                                             <span class="font-semibold text-gray-900">Top Donation</span>
                                         @elseif($contribution->id === $recentDonation->id)

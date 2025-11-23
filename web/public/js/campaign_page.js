@@ -35,29 +35,25 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const seeAllBtn = document.getElementById('see-all');
-    const seeTopBtn = document.getElementById('see-top');
     const cList = document.getElementById('contribution-list');
 
-    if (seeAllBtn && seeTopBtn && cList) {
+    if (seeAllBtn && cList) {
         const items = Array.from(cList.querySelectorAll('.contribution-item'));
 
         function showAll() {
-            items.forEach(i => i.style.display = 'block');
-        }
+            cList.classList.remove('overflow-hidden');
+            cList.classList.add('overflow-y-auto');
 
-        function showTop() {
-            const sorted = [...items].sort((a, b) => parseFloat(b.dataset.amount) - parseFloat(a.dataset.amount));
-            const topSet = new Set(sorted.slice(0, 3));
-            items.forEach(i => { i.style.display = topSet.has(i) ? 'block' : 'none'; });
+            items.forEach(it => {
+                it.classList.remove('hidden');
+            });
+
+            seeAllBtn.style.display = 'none';
         }
 
         seeAllBtn.addEventListener('click', (e) => {
             e.preventDefault();
-            showAll(); 
-        });
-        seeTopBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            showTop();
+            showAll();
         });
     }
 });

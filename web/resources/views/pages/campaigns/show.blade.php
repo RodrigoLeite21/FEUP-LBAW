@@ -242,11 +242,15 @@
                             $displayedDonations->push($recentDonation);
                         }
                         $displayedDonations = $displayedDonations->merge($otherDonations);
+
+                        $allContributions = $campaign->contributions()->latest()->get();
+                        $visibleIds = $displayedDonations->pluck('id')->toArray();
                     @endphp
 
-                    <div id="contribution-list" class="space-y-3 mb-4">
-                        @foreach($displayedDonations as $index => $contribution)
-                            <div class="flex items-center gap-3 contribution-item" data-amount="{{ $contribution->amount }}">
+                    <div id="contribution-list" class="space-y-3 mb-4 max-h-48 overflow-hidden">
+                        @foreach($allContributions as $contribution)
+                            @php $isVisible = in_array($contribution->id, $visibleIds); @endphp
+                            <div class="flex items-center gap-3 contribution-item {{ $isVisible ? '' : 'hidden extra-contribution' }}" data-amount="{{ $contribution->amount }}">
                                 @if($contribution->is_anonymous)
                                     <div class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center shrink-0">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"

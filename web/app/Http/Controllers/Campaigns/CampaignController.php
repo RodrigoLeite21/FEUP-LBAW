@@ -13,6 +13,9 @@ use App\Enums\MediaContext;
 use App\Models\CampaignMedia;
 use App\Models\Media;
 use App\Models\CampaignManager;
+use App\Models\CampaignUpdate;
+use App\Models\Notification;
+use App\Models\NotificationUpdate;
 use App\Http\Requests\StoreCampaignRequest;
 
 class CampaignController extends Controller
@@ -357,4 +360,62 @@ class CampaignController extends Controller
             ->withSuccess('Campaign deleted successfully!');
     }
 
+    public function notifyUpdate(Request $request, Campaign $campaign)
+    {
+        $this->authorize('update', $campaign);
+
+        $request->validate([
+            'message' => ['required', 'string', 'max:2000'],
+        ]);
+
+        DB::beginTransaction();
+
+        try {
+            $userId = auth()->id();
+
+            $managerId = CampaignManager::where('campaign_id', $campaign->id)
+                ->where('user_id', $userId)
+                ->value('id');
+
+            $update = CampaignUpdate::create([
+                'campaign_id' => $campaign->id,
+                'manager_id' => $managerId,
+                'message' => $request->message,
+                'created_at' => now(),
+            ]);
+
+            $message = 'Update on "' . $campaign->title . '": ' . $request->message;
+
+            $followerIds = $campaign->followers()
+                ->pluck('id')
+                ->filter(fn($id) => $id !== $userId)
+                ->all();
+
+            foreach ($followerIds as $followerId) {
+                $notification = Notification::create([
+                    'user_id' => $followerId,
+                    'message' => $message,
+                    'is_read' => false,
+                    'created_at' => now(),
+                ]);
+                
+                NotificationUpdate::create([
+                    'notification_id' => $notification->id,
+                    'update_id' => $update->id,
+                ]);
+            }
+
+            DB::commit();
+
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            return redirect()->back()
+                ->withErrors(['notify_error' => 'Could not notify followers.'])
+                ->withInput();
+        }
+
+        return redirect()->route('campaigns.show', $campaign)
+            ->withSuccess('Followers notified successfully about the update!');
+    }
 }

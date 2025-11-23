@@ -125,11 +125,35 @@
 
             <!-- Manager Actions -->
             @if(auth()->check() && auth()->user()->isManager($campaign))
-                <div class="flex gap-2 mb-4">
+                <div class="flex gap-3 mb-4">
                     <a href="{{ route('campaigns.edit', $campaign) }}"
-                        class="flex-1 text-center px-3 py-1.5 bg-green-800 text-white text-sm rounded-lg hover:bg-green-900 transition-colors">
+                    class="flex flex-1 items-center justify-center text-center px-3 py-1.5 bg-green-800 text-white text-sm rounded-lg hover:bg-green-900 transition-colors">
                         Edit
                     </a>
+
+                    <button
+                        class="flex-1 w-full px-3 py-1.5 bg-blue-900 text-white text-sm rounded-lg hover:bg-blue-600 transition-colors"
+                        onclick="openModal('campaign-update-modal-{{ $campaign->id }}')">Notify Update</button>
+
+                    <div id="campaign-update-modal-{{ $campaign->id }}" class="modal fixed inset-0 flex items-center justify-center bg-black/30 backdrop-blur-sm hidden z-50">
+                        <div class="bg-white rounded-lg w-full max-w-2xl p-6 relative shadow-xl ring-1 ring-black/10 mx-4">
+                            <button class="absolute top-3 right-3 text-gray-600 text-2xl leading-none" onclick="closeModal('campaign-update-modal-{{ $campaign->id }}')">&times;</button>
+                            <h3 class="text-xl font-bold mb-4">Notify Update</h3>
+                            <form method="POST" action="{{ route('campaigns.notifyUpdate', $campaign) }}">
+                                    @csrf
+                                    <div class="mb-4">
+                                        <label for="message" class="block text-gray-700 font-bold mb-2"></label>
+                                        <textarea id="message" name="message" rows="4" placeholder="Write an update to the followers..." class="w-full p-2 border border-gray-300 rounded" required></textarea>
+                                    </div>
+                                    <div class="flex justify-end">
+                                        <button type="button" class="px-4 py-2 bg-gray-500 text-white rounded hover:opacity-90 mr-2" onclick="closeModal('campaign-update-modal-{{ $campaign->id }}')">Cancel</button>
+                                        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:opacity-90">Send Update</button>
+                                    </div>
+                            </form>
+                        </div>
+                    </div>
+
+
                     @if(auth()->user()->isCreator($campaign))
                         @if ($campaign->raised_amount == 0.0 || $campaign->raised_amount == $campaign->goal_amount)
                             <button

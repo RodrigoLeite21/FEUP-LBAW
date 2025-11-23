@@ -59,6 +59,11 @@ class Campaign extends Model
         return $this->hasMany(CampaignUpdate::class)->orderBy('created_at', 'desc');
     }
 
+    public function contributions()
+    {
+        return $this->hasMany(Contribution::class);
+    }
+
     public function followers()
     {
         return $this->belongsToMany(

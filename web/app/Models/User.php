@@ -83,6 +83,32 @@ class User extends Authenticatable
         return $this->hashed_password;
     }
 
+    /**
+     * Get all the campaigns managed by the user.
+     */
+    public function managedCampaigns()
+    {
+        return $this->belongsToMany(Campaign::class, 'campaign_managers', 'user_id', 'campaign_id');
+    }
+
+    /**
+     * Check if the user is a manager of a campaign
+     */
+    public function isManager(Campaign $campaign): bool
+    {
+        return $this->managedCampaigns()
+                    ->where('campaign_id', $campaign->id)
+                    ->exists();
+    }
+
+    /**
+     * Check if the user is the creator of a campaign
+     */
+    public function isCreator(Campaign $campaign): bool
+    {
+        return $campaign->creator_id === $this->id;
+    }
+
     public function followedCampaigns()
     {
         return $this->belongsToMany(

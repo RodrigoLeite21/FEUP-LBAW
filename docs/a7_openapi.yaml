@@ -14,8 +14,12 @@ tags:
   - name: "M01: Auth"
   - name: "M02: Campaigns"
   - name: "M03: Contributions"
+  - name: "M04: Comments"
+  - name: "M05: Reports"
   - name: "M06: Notifications"
+  - name: "M07: Refunds"
   - name: "M08: Users"
+  - name: "M09: Static Pages"
 
 #M01: AUTH
 
@@ -600,6 +604,35 @@ paths:
         "401":
           description: "Unauthorized. User not authenticated."
 
+  /campaigns/{campaign}/notify:
+    post:
+      operationId: R210
+      summary: "R210: Post a campaign update."
+      description: "Post news about a campaign for followers of that campaign. Access: USR (campaign manager)"
+      tags:
+          - "M06: Notifications"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                message:
+                  type: string
+                  description: "Message to send to followers"
+              required:
+                - message
+      responses:
+        "200":
+          description: "Ok. Sent notification to followers."
+          
 #M08: Users
   /profile:
     get:

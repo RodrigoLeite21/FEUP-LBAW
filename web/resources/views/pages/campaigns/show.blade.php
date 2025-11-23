@@ -127,30 +127,36 @@
             @if(auth()->check() && auth()->user()->isManager($campaign))
                 <div class="grid grid-cols-2 gap-3 mb-4">
                     <a href="{{ route('campaigns.edit', $campaign) }}"
-                    class="flex col-span-1 items-center justify-center text-center px-3 py-1.5 bg-green-800 text-white text-sm rounded-lg hover:bg-green-900 transition-colors">
+                        class="flex col-span-1 items-center justify-center text-center px-3 py-1.5 bg-green-800 text-white text-sm rounded-lg hover:bg-green-900 transition-colors">
                         Edit
                     </a>
-                    <div id="campaign-update-modal-{{ $campaign->id }}" class="modal fixed inset-0 items-center justify-center bg-black/30 backdrop-blur-sm hidden z-50">
+                    <div id="campaign-update-modal-{{ $campaign->id }}"
+                        class="modal fixed inset-0 items-center justify-center bg-black/30 backdrop-blur-sm hidden z-50">
                         <div class="bg-white rounded-lg w-full max-w-2xl p-6 relative shadow-xl ring-1 ring-black/10 mx-4">
-                            <button class="absolute top-3 right-3 text-gray-600 text-2xl leading-none" onclick="closeModal('campaign-update-modal-{{ $campaign->id }}')">&times;</button>
+                            <button class="absolute top-3 right-3 text-gray-600 text-2xl leading-none"
+                                onclick="closeModal('campaign-update-modal-{{ $campaign->id }}')">&times;</button>
                             <h3 class="text-xl font-bold mb-4">Notify Update</h3>
                             <form method="POST" action="{{ route('campaigns.notifyUpdate', $campaign) }}">
-                                    @csrf
-                                    <div class="mb-4">
-                                        <label for="message" class="block text-gray-700 font-bold mb-2"></label>
-                                        <textarea id="message" name="message" rows="4" placeholder="Write an update to the followers..." class="w-full p-2 border border-gray-300 rounded" required></textarea>
-                                    </div>
-                                    <div class="flex justify-end">
-                                        <button type="button" class="px-4 py-2 bg-gray-500 text-white rounded hover:opacity-90 mr-2" onclick="closeModal('campaign-update-modal-{{ $campaign->id }}')">Cancel</button>
-                                        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:opacity-90">Send Update</button>
-                                    </div>
+                                @csrf
+                                <div class="mb-4">
+                                    <label for="message" class="block text-gray-700 font-bold mb-2"></label>
+                                    <textarea id="message" name="message" rows="4"
+                                        placeholder="Write an update to the followers..."
+                                        class="w-full p-2 border border-gray-300 rounded" required></textarea>
+                                </div>
+                                <div class="flex justify-end">
+                                    <button type="button" class="px-4 py-2 bg-gray-500 text-white rounded hover:opacity-90 mr-2"
+                                        onclick="closeModal('campaign-update-modal-{{ $campaign->id }}')">Cancel</button>
+                                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:opacity-90">Send
+                                        Update</button>
+                                </div>
                             </form>
                         </div>
                     </div>
 
 
-                    @if(auth()->user()->isCreator($campaign))
-                        @if ($campaign->raised_amount == 0.0 || $campaign->raised_amount == $campaign->goal_amount)
+                    @if(auth()->user()->isManager($campaign))
+                        @if (($campaign->raised_amount == 0.0 || $campaign->raised_amount == $campaign->goal_amount) && auth()->user()->isCreator($campaign))
                             <button
                                 class="col-span-1 w-full px-3 py-1.5 bg-rose-900 text-white text-sm rounded-lg hover:bg-rose-950 transition-colors"
                                 onclick="openModal('delete-campaign-modal-{{ $campaign->id }}')">Delete</button>
@@ -180,7 +186,12 @@
                                     disabled>Delete</button>
                                 <div
                                     class="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity text-[12px] bg-gray-800 text-white px-2 py-1 rounded whitespace-nowrap z-10">
-                                    An ongoing campaign cannot be deleted if it has received contributions.
+                                    @if (auth()->user()->isCreator($campaign))
+                                        An ongoing campaign cannot be deleted if it has received contributions.
+                                    @else
+                                        You must be the owner of the campaign to delete it.
+                                    @endif
+
                                 </div>
                             </div>
                         @endif
@@ -250,7 +261,8 @@
                     <div id="contribution-list" class="space-y-3 mb-4 max-h-48 overflow-hidden">
                         @foreach($allContributions as $contribution)
                             @php $isVisible = in_array($contribution->id, $visibleIds); @endphp
-                            <div class="flex items-center gap-3 contribution-item {{ $isVisible ? '' : 'hidden extra-contribution' }}" data-amount="{{ $contribution->amount }}">
+                            <div class="flex items-center gap-3 contribution-item {{ $isVisible ? '' : 'hidden extra-contribution' }}"
+                                data-amount="{{ $contribution->amount }}">
                                 @if($contribution->is_anonymous)
                                     <div class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center shrink-0">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"

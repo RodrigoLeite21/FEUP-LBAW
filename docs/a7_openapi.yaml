@@ -2,7 +2,7 @@ openapi: 3.0.0
 info:
   version: "1.0"
   title: "Fundly REST API"
-  description: "Web Resources Specification (A7) for Fundly"
+  description: "Web Resources Specification (A7) for Fundly - RESTful API Design"
 
 servers:
   - url: http://lbaw.fe.up.pt
@@ -11,35 +11,41 @@ servers:
     description: Local server
 
 tags:
-  - name: "M01: Auth"
+  - name: "M01: Authentication"
+    description: "User authentication endpoints"
   - name: "M02: Campaigns"
+    description: "Campaign management endpoints"
   - name: "M03: Contributions"
-  - name: "M04: Comments"
-  - name: "M05: Reports"
+    description: "Campaign contribution endpoints"
   - name: "M06: Notifications"
-  - name: "M07: Refunds"
-  - name: "M08: Users"
-  - name: "M09: Static Pages"
+    description: "User notification endpoints"
+  - name: "M08: User Profile"
+    description: "User profile management endpoints"
 
-#M01: AUTH
+#============================================
+# M01: AUTHENTICATION
+#============================================
 
 paths:
   /login:
     get:
       operationId: R101
       summary: "R101: Login Form"
-      description: "Provide login form. Access: PUB"
+      description: "Display login form. Access: GUEST"
       tags:
-        - "M01: Auth"
+        - "M01: Authentication"
       responses:
         "200":
-          description: "Ok. Show log-in UI"
+          description: "Ok. Show login UI"
+        "302":
+          description: "Redirect if already authenticated"
+          
     post:
       operationId: R102
-      summary: "R102: Login Action"
-      description: "Processes the login form submission. Access: PUB"
+      summary: "R102: Authenticate User"
+      description: "Process login form submission. Access: GUEST"
       tags:
-        - "M01: Auth"
+        - "M01: Authentication"
       requestBody:
         required: true
         content:
@@ -49,65 +55,47 @@ paths:
               properties:
                 email:
                   type: string
+                  format: email
                 password:
                   type: string
+                  format: password
               required:
                 - email
                 - password
-
       responses:
         "302":
-          description: >
-            Redirect after processing the login credentials.
-              - On success: redirect to the previous location.
-              - On failure: redirect back to `/login`.
-          headers:
-            Location:
-              description: >
-                The redirect destination.  
-              schema:
-                oneOf:
-                  - type: string
-                    example: "{previous_route}"
-                  - type: string
-                    example: "/login"
-  
-  /logout:
-    get:
-      operationId: R103
-      summary: 'R103: Logout Action'
-      description: 'Logout the current authenticated user. Access: USR, ADM'
-      tags:
-        - 'M01: Auth'
-      responses:
-        '302':
-          description: 'Redirect after processing logout.'
+          description: "Redirect after authentication attempt"
           headers:
             Location:
               schema:
                 type: string
               examples:
-                302Success:
-                  description: 'Successful logout. Redirect to home page.'
-                  value: '/'
+                success:
+                  description: "Successful login. Redirect to previous page or home."
+                  value: "/"
+                failure:
+                  description: "Failed login. Redirect back to login form."
+                  value: "/login"
+  
   /register:
     get:
-      operationId: R104
-      summary: 'R104: Register Form'
-      description: 'Provide new user registration form. Access: PUB'
+      operationId: R103
+      summary: "R103: Registration Form"
+      description: "Display registration form. Access: GUEST"
       tags:
-        - 'M01: Auth'
+        - "M01: Authentication"
       responses:
-        '200':
-          description: 'Ok. Show sign-up UI'
-
+        "200":
+          description: "Ok. Show registration UI"
+        "302":
+          description: "Redirect if already authenticated"
+          
     post:
-      operationId: R105
-      summary: 'R105: Register Action'
-      description: 'Processes the new user registration form submission. Access: PUB'
+      operationId: R104
+      summary: "R104: Register User"
+      description: "Process registration form submission. Access: GUEST"
       tags:
-        - 'M01: Auth'
-
+        - "M01: Authentication"
       requestBody:
         required: true
         content:
@@ -121,38 +109,57 @@ paths:
                   type: string
                 email:
                   type: string
+                  format: email
                 password:
                   type: string
+                  format: password
                 picture:
                   type: string
                   format: binary
               required:
+                - username
                 - email
                 - password
-                - username
-
       responses:
-        '302':
-          description: 'Redirect after processing the new user information.'
+        "302":
+          description: "Redirect after registration attempt"
           headers:
             Location:
               schema:
                 type: string
               examples:
-                302Success:
-                  description: 'Successful registration. Redirect to home page.'
-                  value: '/'
-                302Failure:
-                  description: 'Failed registration. Redirect back to register form.'
-                  value: '/register'
+                success:
+                  description: "Successful registration. Redirect to home."
+                  value: "/"
+                failure:
+                  description: "Failed registration. Redirect back to registration form."
+                  value: "/register"
+  
+  /logout:
+    post:
+      operationId: R105
+      summary: "R105: Logout User"
+      description: "Logout the authenticated user. Access: USR"
+      tags:
+        - "M01: Authentication"
+      responses:
+        "302":
+          description: "Redirect to home after logout"
+          headers:
+            Location:
+              schema:
+                type: string
+                example: "/"
 
+#============================================
+# M02: CAMPAIGNS
+#============================================
 
-# M02: Campaigns
   /:
     get:
       operationId: R201
-      summary: "R201: Home page"
-      description: "Home page showing a paginated and filterable list of campaigns. Access: PUB"
+      summary: "R201: Home Page"
+      description: "Display home page with filterable campaign list. Access: PUB"
       tags:
         - "M02: Campaigns"
       parameters:
@@ -160,61 +167,94 @@ paths:
           name: search
           schema:
             type: string
-          required: false
-          description: "Search term to filter campaigns by title or description."
+          description: "Search campaigns by title or description (full-text search)"
         - in: query
           name: category
           schema:
             type: integer
-          required: false
-          description: "Filter campaigns by category ID."
+          description: "Filter by category ID"
         - in: query
           name: status
           schema:
             type: string
             enum: [active, suspended, canceled, completed]
-          required: false
-          description: "Filter campaigns by status."
+          description: "Filter by campaign status"
         - in: query
           name: sort
           schema:
             type: string
             enum: [newest, oldest, goal, raised, ending]
             default: newest
-          required: false
-          description: "Sorting mode."
+          description: "Sort order"
         - in: query
           name: follows
           schema:
             type: integer
             enum: [1]
-          required: false
-          description: "Filter to show only campaigns followed by the authenticated user. Requires authentication."
+          description: "Show only followed campaigns (requires authentication)"
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          description: "Pagination page number"
       responses:
         "200":
-          description: "Ok. Show home page with campaign list."
-  /campaigns/create:
-    get:
-      operationId: R202
-      summary: "R202: Create campaign form"
-      description: "Provide a form to create a campaign. Access: USR"
-      tags:
-        - "M02: Campaigns"
-      responses:
-        "200":
-          description: "Ok. Show create campaign UI"
+          description: "Ok. Show home page with campaigns"
 
   /campaigns:
+    get:
+      operationId: R202
+      summary: "R202: List Campaigns"
+      description: "Get paginated list of campaigns (same as home page). Access: PUB"
+      tags:
+        - "M02: Campaigns"
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: category
+          schema:
+            type: integer
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [active, suspended, canceled, completed]
+        - in: query
+          name: sort
+          schema:
+            type: string
+            enum: [newest, oldest, goal, raised, ending]
+            default: newest
+        - in: query
+          name: follows
+          schema:
+            type: integer
+            enum: [1]
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+      responses:
+        "200":
+          description: "Ok. Returns campaign list"
+          
     post:
       operationId: R203
-      summary: "R203: Create campaign"
-      description: "Create a new campaign. Supports media uploads. Access: USR"
+      summary: "R203: Create Campaign"
+      description: "Create a new campaign with optional media. Access: USR"
       tags:
         - "M02: Campaigns"
       requestBody:
         required: true
         content:
-          application/x-www-form-urlencoded:
+          multipart/form-data:
             schema:
               type: object
               properties:
@@ -225,12 +265,15 @@ paths:
                   type: string
                 goal_amount:
                   type: number
+                  format: float
+                  minimum: 0.01
                 deadline:
                   type: string
                   format: date
+                category_id:
+                  type: integer
                 media:
                   type: array
-                  description: "Optional uploaded media files"
                   items:
                     type: string
                     format: binary
@@ -239,22 +282,34 @@ paths:
                 - description
                 - goal_amount
                 - deadline
+                - category_id
       responses:
         "302":
-          description: "Redirect to newly created campaign page."
+          description: "Redirect to created campaign"
           headers:
             Location:
               schema:
                 type: string
-              examples:
-                success:
-                  value: "/campaigns/123"
+                example: "/campaigns/123"
+
+  /campaigns/create:
+    get:
+      operationId: R204
+      summary: "R204: Create Campaign Form"
+      description: "Show campaign creation form. Access: USR"
+      tags:
+        - "M02: Campaigns"
+      responses:
+        "200":
+          description: "Ok. Show create campaign form"
+        "302":
+          description: "Redirect to login if not authenticated"
 
   /campaigns/{id}:
     get:
-      operationId: R204
-      summary: "R204: Campaign details"
-      description: "Show campaign page. Access: PUB"
+      operationId: R205
+      summary: "R205: View Campaign"
+      description: "Show detailed campaign page with contributions. Access: PUB"
       tags:
         - "M02: Campaigns"
       parameters:
@@ -265,11 +320,13 @@ paths:
             type: integer
       responses:
         "200":
-          description: "Ok. Show campaign details."
-
+          description: "Ok. Show campaign details"
+        "404":
+          description: "Campaign not found"
+          
     put:
-      operationId: R205
-      summary: "R205: Update campaign"
+      operationId: R206
+      summary: "R206: Update Campaign"
       description: "Update campaign details and media. Access: USR (campaign manager)"
       tags:
         - "M02: Campaigns"
@@ -282,37 +339,39 @@ paths:
       requestBody:
         required: true
         content:
-          application/x-www-form-urlencoded:
+          multipart/form-data:
             schema:
               type: object
               properties:
                 title:
                   type: string
+                  maxLength: 255
                 description:
                   type: string
                 category_id:
                   type: integer
                 media:
                   type: array
-                  description: "New media files to upload"
                   items:
                     type: string
                     format: binary
       responses:
         "302":
-          description: "Redirect to updated campaign page."
+          description: "Redirect to updated campaign"
           headers:
             Location:
               schema:
                 type: string
-              examples:
-                success:
-                  value: "/campaigns/{id}"
-
+                example: "/campaigns/123"
+        "403":
+          description: "Forbidden. Not a campaign manager"
+        "404":
+          description: "Campaign not found"
+          
     delete:
-      operationId: R206
-      summary: "R206: Delete campaign"
-      description: "Delete campaign and all associated media. Access: USR (campaign creator)"
+      operationId: R207
+      summary: "R207: Delete Campaign"
+      description: "Delete campaign and all associated data. Access: USR (campaign creator)"
       tags:
         - "M02: Campaigns"
       parameters:
@@ -323,20 +382,22 @@ paths:
             type: integer
       responses:
         "302":
-          description: "Redirect after deleting campaign."
+          description: "Redirect to home after deletion"
           headers:
             Location:
               schema:
                 type: string
-              examples:
-                success:
-                  value: "/"
+                example: "/"
+        "403":
+          description: "Forbidden. Not the campaign creator"
+        "404":
+          description: "Campaign not found"
 
   /campaigns/{id}/edit:
     get:
-      operationId: R207
-      summary: "R207: Edit campaign form"
-      description: "Show form to edit an existing campaign. Access: USR (campaign manager)"
+      operationId: R208
+      summary: "R208: Edit Campaign Form"
+      description: "Show campaign editing form. Access: USR (campaign manager)"
       tags:
         - "M02: Campaigns"
       parameters:
@@ -347,56 +408,19 @@ paths:
             type: integer
       responses:
         "200":
-          description: "Ok. Show edit campaign UI"
+          description: "Ok. Show edit campaign form"
         "403":
-          description: "Forbidden. User is not a campaign manager."
+          description: "Forbidden. Not a campaign manager"
+        "404":
+          description: "Campaign not found"
 
   /campaigns/{id}/follow:
     post:
-      operationId: R208
-      summary: "R208: Follow a campaign"
-      description: "Start following a campaign to get updates on it. Supports both regular form submission and AJAX requests. Access: USR"
-      tags:
-          - "M02: Campaigns"
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: integer
-      responses:
-        "200":
-          description: "OK. AJAX response for successful follow."
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  message:
-                    type: string
-                  is_followed:
-                    type: boolean
-        "302":
-          description: "Redirect after following (non-AJAX)."
-          headers:
-            Location:
-              schema:
-                type: string
-              examples:
-                success:
-                  value: "{previous_page}"
-        "403":
-          description: "Not allowed, probably a campaign manager trying to follow their own campaign."
-
-  /campaigns/{id}/unfollow:
-    delete:
       operationId: R209
-      summary: "R209: Unfollow a campaign"
-      description: "Unfollow a campaign to stop getting updates on it. Supports both regular form submission and AJAX requests. Access: USR (follows campaign)"
+      summary: "R209: Follow Campaign"
+      description: "Follow a campaign to receive updates. Supports AJAX. Access: USR"
       tags:
-          - "M02: Campaigns"
+        - "M02: Campaigns"
       parameters:
         - in: path
           name: id
@@ -405,7 +429,7 @@ paths:
             type: integer
       responses:
         "200":
-          description: "OK. AJAX response for successful unfollow."
+          description: "Ok. AJAX response"
           content:
             application/json:
               schema:
@@ -418,24 +442,46 @@ paths:
                   is_followed:
                     type: boolean
         "302":
-          description: "Redirect after unfollowing (non-AJAX)."
-          headers:
-            Location:
-              schema:
-                type: string
-              examples:
-                success:
-                  value: "{previous_page}"
+          description: "Redirect after follow (non-AJAX)"
         "403":
-          description: "Not allowed, probably doesn't follow campaign."
+          description: "Forbidden. Cannot follow own campaign"
+          
+    delete:
+      operationId: R210
+      summary: "R210: Unfollow Campaign"
+      description: "Stop following a campaign. Supports AJAX. Access: USR"
+      tags:
+        - "M02: Campaigns"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "Ok. AJAX response"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  is_followed:
+                    type: boolean
+        "302":
+          description: "Redirect after unfollow (non-AJAX)"
 
   /campaigns/{id}/updates:
     post:
-      operationId: R210
-      summary: "R210: Post a campaign update."
-      description: "Post news about a campaign for followers of that campaign. Access: USR (campaign manager)"
+      operationId: R211
+      summary: "R211: Post Campaign Update"
+      description: "Post an update to campaign followers. Access: USR (campaign manager)"
       tags:
-          - "M02: Campaigns"
+        - "M02: Campaigns"
       parameters:
         - in: path
           name: id
@@ -451,19 +497,90 @@ paths:
               properties:
                 message:
                   type: string
-                  description: "Message to send to followers"
               required:
                 - message
       responses:
         "200":
-          description: "Ok. Sent notification to followers."
+          description: "Ok. Update sent to followers"
+        "403":
+          description: "Forbidden. Not a campaign manager"
 
-#M03: Contributions
-  /campaigns/{id}/contribute:
+  /campaigns/{id}/request-manager:
+    post:
+      operationId: R212
+      summary: "R212: Request Manager Role"
+      description: "Send manager request to campaign creator. Access: USR"
+      tags:
+        - "M02: Campaigns"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "302":
+          description: "Redirect to campaign page"
+        "401":
+          description: "Not logged in"
+
+  /campaigns/{id}/manager-requests/{userId}/accept:
+    post:
+      operationId: R213
+      summary: "R213: Accept Manager Request"
+      description: "Add user as campaign manager. Access: USR (creator only)"
+      tags:
+        - "M02: Campaigns"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "302":
+          description: "Redirect back"
+        "403":
+          description: "Not the creator"
+
+  /campaigns/{id}/manager-requests/{userId}/reject:
+    post:
+      operationId: R214
+      summary: "R214: Reject Manager Request"
+      description: "Decline manager request. Access: USR (creator only)"
+      tags:
+        - "M02: Campaigns"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "302":
+          description: "Redirect back"
+        "403":
+          description: "Not the creator"
+
+#============================================
+# M03: CONTRIBUTIONS
+#============================================
+
+  /campaigns/{id}/contributions/create:
     get:
       operationId: R301
-      summary: "R301: Contribution form"
-      description: "Show contribution form for a specific campaign. Access: USR (not campaign manager)"
+      summary: "R301: Contribution Form"
+      description: "Show contribution form for campaign. Access: USR (not campaign manager)"
       tags:
         - "M03: Contributions"
       parameters:
@@ -472,25 +589,19 @@ paths:
           required: true
           schema:
             type: integer
-          description: "Campaign ID"
       responses:
         "200":
-          description: "Ok. Show contribution form."
+          description: "Ok. Show contribution form"
         "403":
-          description: "Forbidden. User is a campaign manager."
-        "302":
-          description: "Redirect to login if not authenticated."
-          headers:
-            Location:
-              schema:
-                type: string
-              examples:
-                redirectToLogin:
-                  value: "/login"
+          description: "Forbidden. Campaign managers cannot contribute"
+        "404":
+          description: "Campaign not found"
+
+  /campaigns/{id}/contributions:
     post:
       operationId: R302
-      summary: "R302: Create contribution"
-      description: "Process contribution submission. Access: USR (not campaign manager)"
+      summary: "R302: Create Contribution"
+      description: "Submit a contribution to a campaign. Access: USR (not campaign manager)"
       tags:
         - "M03: Contributions"
       parameters:
@@ -499,7 +610,6 @@ paths:
           required: true
           schema:
             type: integer
-          description: "Campaign ID"
       requestBody:
         required: true
         content:
@@ -509,46 +619,116 @@ paths:
               properties:
                 campaign_id:
                   type: integer
-                  description: "Campaign ID (hidden field)"
                 amount:
                   type: number
                   format: float
                   minimum: 0.01
-                  description: "Contribution amount in euros"
                 is_anonymous:
                   type: boolean
-                  description: "Whether the contribution should be anonymous"
+                  default: false
               required:
                 - campaign_id
                 - amount
       responses:
         "302":
-          description: "Redirect after processing contribution."
+          description: "Redirect to campaign page after contribution"
           headers:
             Location:
               schema:
                 type: string
-              examples:
-                success:
-                  description: "Successful contribution. Redirect to campaign page."
-                  value: "/campaigns/{id}"
-                failure:
-                  description: "Failed contribution. Redirect back to form with errors."
-                  value: "/campaigns/{id}/contribute"
+                example: "/campaigns/123"
         "403":
-          description: "Forbidden. Campaign managers cannot contribute to their own campaigns."
+          description: "Forbidden. Cannot contribute to own campaign"
 
-#M06: Notifications
+#============================================
+# M06: NOTIFICATIONS API
+#============================================
+
+  /api/campaigns:
+    get:
+      operationId: R401
+      summary: "R401: Get Campaigns (API)"
+      description: "AJAX endpoint for filtered campaigns with pagination. Access: PUB"
+      tags:
+        - "M02: Campaigns"
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: category
+          schema:
+            type: integer
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [active, suspended, canceled, completed]
+        - in: query
+          name: sort
+          schema:
+            type: string
+            enum: [newest, oldest, goal, raised, ending]
+            default: newest
+        - in: query
+          name: follows
+          schema:
+            type: integer
+            enum: [1]
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+      responses:
+        "200":
+          description: "Ok. Returns JSON with campaigns and pagination"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  campaigns:
+                    type: array
+                    items:
+                      type: object
+                  pagination:
+                    type: object
+                    properties:
+                      current_page:
+                        type: integer
+                      last_page:
+                        type: integer
+                      per_page:
+                        type: integer
+                      total:
+                        type: integer
+                  links:
+                    type: object
+                    properties:
+                      first:
+                        type: string
+                      last:
+                        type: string
+                      prev:
+                        type: string
+                        nullable: true
+                      next:
+                        type: string
+                        nullable: true
+
   /api/notifications:
     get:
       operationId: R601
-      summary: "R601: Get user notifications"
-      description: "Retrieve all notifications for the authenticated user, including unread count. Access: USR"
+      summary: "R601: Get Notifications"
+      description: "Retrieve all user notifications with unread count. Access: USR"
       tags:
         - "M06: Notifications"
       responses:
         "200":
-          description: "Ok. Returns notifications and unread count."
+          description: "Ok. Returns notifications"
           content:
             application/json:
               schema:
@@ -573,13 +753,13 @@ paths:
                   unread_count:
                     type: integer
         "401":
-          description: "Unauthorized. User not authenticated."
+          description: "Unauthorized"
 
   /api/notifications/{id}/read:
     post:
       operationId: R602
-      summary: "R602: Mark notification as read"
-      description: "Mark a specific notification as read. Access: USR (notification owner)"
+      summary: "R602: Mark Notification as Read"
+      description: "Mark specific notification as read. Access: USR (notification owner)"
       tags:
         - "M06: Notifications"
       parameters:
@@ -588,10 +768,9 @@ paths:
           required: true
           schema:
             type: integer
-          description: "Notification ID"
       responses:
         "200":
-          description: "Ok. Notification marked as read."
+          description: "Ok. Notification marked as read"
           content:
             application/json:
               schema:
@@ -602,22 +781,22 @@ paths:
                   message:
                     type: string
         "401":
-          description: "Unauthorized. User not authenticated."
+          description: "Unauthorized"
         "403":
-          description: "Forbidden. Notification doesn't belong to user."
+          description: "Forbidden"
         "404":
-          description: "Not found. Notification doesn't exist."
+          description: "Notification not found"
 
   /api/notifications/read-all:
     post:
       operationId: R603
-      summary: "R603: Mark all notifications as read"
-      description: "Mark all unread notifications for the authenticated user as read. Access: USR"
+      summary: "R603: Mark All Notifications as Read"
+      description: "Mark all user notifications as read. Access: USR"
       tags:
         - "M06: Notifications"
       responses:
         "200":
-          description: "Ok. All notifications marked as read."
+          description: "Ok. All notifications marked as read"
           content:
             application/json:
               schema:
@@ -629,50 +808,67 @@ paths:
                     type: string
                   marked_count:
                     type: integer
-                    description: "Number of notifications marked as read"
         "401":
-          description: "Unauthorized. User not authenticated."
-          
-#M08: Users
+          description: "Unauthorized"
+
+  /api/notifications/{id}:
+    delete:
+      operationId: R604
+      summary: "R604: Delete Notification"
+      description: "Delete a specific notification. Access: USR (notification owner)"
+      tags:
+        - "M06: Notifications"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: "Notification ID"
+      responses:
+        "200":
+          description: "Ok. Notification deleted"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+        "401":
+          description: "Unauthorized"
+        "403":
+          description: "Forbidden. Notification doesn't belong to user"
+        "404":
+          description: "Notification not found"
+
+#============================================
+# M08: USER PROFILE
+#============================================
+
   /profile:
     get:
       operationId: R801
-      summary: 'R801: View user profile'
-      description: 'Show the individual user profile. Access: USR'
+      summary: "R801: View Profile"
+      description: "Show user profile page. Access: USR"
       tags:
-        - 'M08: Users'
+        - "M08: User Profile"
       responses:
-        '200':
-          description: 'Ok. Show view profile UI'
-  /profile/edit:
-    get:
+        "200":
+          description: "Ok. Show profile page"
+        "302":
+          description: "Redirect to login if not authenticated"
+          
+    put:
       operationId: R802
-      summary: 'R802: View user profile edit form'
-      description: 'Show the form to edit the profile. Access: USR'
+      summary: "R802: Update Profile"
+      description: "Update user profile information. Access: USR"
       tags:
-        - 'M08: Users'
-      responses:
-        '200':
-          description: 'Ok. Show edit profile UI'
-        '302':
-          description: 'Redirect to login if not authenticated.'
-          headers:
-            Location:
-              schema:
-                type: string
-              examples:
-                redirectToLogin:
-                  value: '/login'
-    post:
-      operationId: R803
-      summary: 'R803: Edit user profile action'
-      description: 'Process the profile edit form submission. Access: USR'
-      tags:
-        - 'M08: Users'
+        - "M08: User Profile"
       requestBody:
         required: true
         content:
-          application/x-www-form-urlencoded:
+          multipart/form-data:
             schema:
               type: object
               properties:
@@ -682,24 +878,39 @@ paths:
                   type: string
                 email:
                   type: string
+                  format: email
                 password:
                   type: string
+                  format: password
                   description: "Optional: new password"
                 profile_picture:
                   type: string
                   format: binary
                   description: "Optional: new profile picture"
       responses:
-        '302':
-          description: 'Redirect after processing profile update.'
+        "302":
+          description: "Redirect after profile update"
           headers:
             Location:
               schema:
                 type: string
               examples:
                 success:
-                  description: 'Successful update. Redirect to profile page.'
-                  value: '/profile'
+                  description: "Successful update"
+                  value: "/profile"
                 failure:
-                  description: 'Failed update. Redirect back to edit form.'
-                  value: '/profile/edit'
+                  description: "Failed update"
+                  value: "/profile/edit"
+
+  /profile/edit:
+    get:
+      operationId: R803
+      summary: "R803: Edit Profile Form"
+      description: "Show profile editing form. Access: USR"
+      tags:
+        - "M08: User Profile"
+      responses:
+        "200":
+          description: "Ok. Show edit profile form"
+        "302":
+          description: "Redirect to login if not authenticated"

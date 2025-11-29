@@ -189,7 +189,7 @@ CREATE TABLE notifications (
     user_id INT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
     message TEXT NOT NULL,
     is_read BOOLEAN NOT NULL DEFAULT FALSE,
-    created_at DATE NOT NULL DEFAULT NOW()
+    created_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE notifications_comments (
@@ -210,6 +210,12 @@ CREATE TABLE notifications_updates (
 CREATE TABLE notifications_reports (
     notification_id INT PRIMARY KEY REFERENCES notifications (id) ON DELETE CASCADE,
     report_id INT NOT NULL REFERENCES reports (id) ON DELETE CASCADE
+);
+
+CREATE TABLE notifications_manager_requests (
+    notification_id INT PRIMARY KEY REFERENCES notifications (id) ON DELETE CASCADE,
+    campaign_id INT NOT NULL REFERENCES campaigns (id) ON DELETE CASCADE,
+    requester_id INT NOT NULL REFERENCES users (id) ON DELETE CASCADE
 );
 
 --

@@ -8,7 +8,7 @@
         </h2>
 
         <!-- Search bar -->
-        <form method="get" class="w-full max-w-lg relative flex items-center">
+        <form method="get" id="searchForm" class="w-full max-w-lg relative flex items-center">
             <input name="search" id="search"
                 class="w-full h-12 rounded-full pl-6 text-sm bg-gray-100 focus:outline focus:outline-green-800 text-black focus:shadow"
                 placeholder="Search for a campaign" value="{{ old('search', request('search')) }}" />
@@ -20,14 +20,14 @@
 
         <div class="flex flex-col gap-6 w-full mt-4">
             <!-- FILTERS FORM -->
-            <form method="get" class="flex flex-col gap-2 items-start w-full">
+            <form method="get" id="filtersForm" class="flex flex-col gap-2 items-start w-full">
                 <div class="w-full flex flex-row gap-2 flex-wrap items-end">
                     <!-- Category filter -->
                     <div class="grow sm:max-w-3xs flex flex-col gap-0.5 items-start">
                         <label for="category" class="text-sm font-semibold inline-flex items-center gap-1">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list-icon lucide-list w-4 h-4"><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></svg> Filter by category
                         </label>
-                        <select name="category" class="w-full text-sm border border-gray-300 px-2 shadow h-8 rounded-lg" onchange="this.form.submit()">
+                        <select name="category" id="categoryFilter" class="w-full text-sm border border-gray-300 px-2 shadow h-8 rounded-lg">
                             <option value="">All Categories</option>
                             @foreach ($categories as $cat)
                                 <option value="{{ $cat->id }}" @selected(request('category') == $cat->id)>
@@ -45,7 +45,7 @@
                             </svg>
                             Filter by status
                         </label>
-                        <select name="status" class="w-full text-sm border border-gray-300 px-2 shadow h-8 rounded-lg" onchange="this.form.submit()">
+                        <select name="status" id="statusFilter" class="w-full text-sm border border-gray-300 px-2 shadow h-8 rounded-lg">
                             <option value="">Any status</option>
                             <option value="active" @selected(request('status') == 'active')>Active</option>
                             <option value="completed" @selected(request('status') == 'completed')>Completed</option>
@@ -65,7 +65,7 @@
                             </svg>
                             Sort by
                         </label>
-                        <select name="sort" class="w-full text-sm border border-gray-300 px-2 shadow h-8 rounded-lg" onchange="this.form.submit()">
+                        <select name="sort" id="sortFilter" class="w-full text-sm border border-gray-300 px-2 shadow h-8 rounded-lg">
                             <option value="newest" @selected(request('sort') == 'newest')>Newest</option>
                             <option value="oldest" @selected(request('sort') == 'oldest')>Oldest</option>
                             <option value="goal" @selected(request('sort') == 'goal')>Highest Goal</option>
@@ -89,7 +89,8 @@
                                         stroke-width="2"
                                         viewBox="0 0 24 24"
                                         stroke-linecap="round" stroke-linejoin="round"
-                                        class="mr-2 transition">
+                                        class="mr-2 transition"
+                                        id="followsIcon">
                                         <path d="M12.1 21.55a1 1 0 0 1-1.42 0C6.05 17.28 2 13.59 2 9.5A5.5 5.5 0 0 1 7.5 4
                                                 5.5 5.5 0 0 1 12 7.11 5.5 5.5 0 0 1 16.5 4 5.5 5.5 0 0 1 22 9.5c0 4.09-4.05
                                                 7.78-8.68 12.05z"/>
@@ -102,7 +103,6 @@
                                         type="checkbox"
                                         name="follows"
                                         value="1"
-                                        onchange="this.form.submit()"
                                         {{ request('follows') ? 'checked' : '' }}
                                         class="hidden"
                                     >
@@ -112,8 +112,8 @@
                         </div>
                     @endauth
 
-                    @if (request()->hasAny(['category', 'status', 'sort', 'search', 'follows']))
-                        <a href="{{ route('home') }}"
+                    @if (request()->filled(['category']) || request()->filled(['status']) || request()->filled(['sort']) || request()->filled(['search']) || request()->filled(['follows']))
+                        <a href="{{ route('home') }}" id="clearFiltersBtn"
                             class="sm:max-w-fit grow sm:ml-auto flex flex-row justify-between items-center gap-2 text-sm font-semibold shrink-0 bg-gray-50 hover:bg-gray-100 hover:border-gray-200 transition-colors transiton border border-gray-100 shadow h-8 px-3 rounded-lg">
                             Clear filters
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
@@ -133,35 +133,21 @@
             <!-- END FILTERS FORM -->
 
             @if ($search)
-                <div class="w-full flex flex-row items-start -mt-4">
-                    <p class="text-gray-600 text-sm">Showing results for: <b>{{ $search }}</b></p>
-                    <form method="get" class="flex items-center justify-center">
-                        @if (request('category'))
-                            <input type="hidden" name="category" value="{{ request('category') }}" />
-                        @endif
-                        @if (request('status'))
-                            <input type="hidden" name="status" value="{{ request('status') }}" />
-                        @endif
-                        @if (request('sort'))
-                            <input type="hidden" name="sort" value="{{ request('sort') }}" />
-                        @endif
-                        @if (request('follows'))
-                            <input type="hidden" name="follows" value="1" />
-                        @endif
-                        <button type="submit" class="w-3 h-3 items-center hover:cursor-pointer">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                 class="lucide lucide-x-icon lucide-x w-3 h-3">
-                                <path d="M18 6 6 18" />
-                                <path d="m6 6 12 12" />
-                            </svg>
-                        </button>
-                    </form>
+                <div class="w-full flex flex-row items-start -mt-4" id="searchResultsInfo">
+                    <p class="text-gray-600 text-sm">Showing results for: <b id="searchTerm">{{ $search }}</b></p>
+                    <button type="button" id="clearSearch" class="w-3 h-3 items-center hover:cursor-pointer ml-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                             class="lucide lucide-x-icon lucide-x w-3 h-3">
+                            <path d="M18 6 6 18" />
+                            <path d="m6 6 12 12" />
+                        </svg>
+                    </button>
                 </div>
             @endif
 
             <!-- Campaigns grid -->
-            <div class="grid lg:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-4">
+            <div id="campaignsGrid" class="grid lg:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 grid-cols-1 gap-4">
                 @forelse ($campaigns as $campaign)
                     @include('partials._campaign-card', ['campaign' => $campaign])
                 @empty
@@ -171,9 +157,13 @@
                 @endforelse
             </div>
 
-            <div class="mt-6">
+            <div class="mt-6" id="paginationContainer">
                 {{ $campaigns->links('vendor.pagination.tailwind') }}
             </div>
         </div>
     </div>
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/home-filters.js') }}"></script>
+@endpush

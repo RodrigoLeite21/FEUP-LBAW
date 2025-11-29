@@ -61,6 +61,22 @@
                     <span class="text-sm text-gray-600">
                         <strong>{{ $campaign->creator->name }}</strong>
                     </span>
+                    
+                    @if(auth()->check() && !auth()->user()->isManager($campaign))
+                        @if ($hasPendingRequest)
+                            <span class="text-xs text-gray-400 italic ml-2">
+                                (Request Pending)
+                            </span>
+                        @else
+                            <form action="{{ route('campaigns.request-manager', $campaign) }}" method="POST" class="inline ml-2">
+                                @csrf
+                                <button type="submit"
+                                    class="text-xs text-blue-600 hover:text-blue-700 hover:underline">
+                                    Request to Manage
+                                </button>
+                            </form>
+                        @endif
+                    @endif
                 </div>
                 @if($campaign->category)
                     <span class="inline-flex items-center gap-1 text-sm text-gray-600">

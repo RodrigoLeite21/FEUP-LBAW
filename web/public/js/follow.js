@@ -34,11 +34,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     // Check if button contains text or SVG icon
                     const hasTextContent = button.textContent.trim().length > 0 && !button.querySelector('svg');
                     
-                    // Update the form action and method
+                    // Update the form method (URL stays the same for RESTful routing)
                     if (data.is_followed) {
-                        // Now followed - change to unfollow
-                        this.action = url.replace('/follow', '/unfollow');
-                        
+                        // Now followed - change to DELETE method for unfollow
                         // Add DELETE method input if not exists
                         let methodInput = this.querySelector('input[name="_method"]');
                         if (!methodInput) {
@@ -64,9 +62,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             `;
                         }
                     } else {
-                        // Now unfollowed - change to follow
-                        this.action = url.replace('/unfollow', '/follow');
-                        
+                        // Now unfollowed - change back to POST method for follow
                         // Remove DELETE method input
                         const methodInput = this.querySelector('input[name="_method"]');
                         if (methodInput) {

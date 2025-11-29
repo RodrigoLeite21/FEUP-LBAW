@@ -16,6 +16,7 @@ use App\Models\CampaignManager;
 use App\Models\CampaignUpdate;
 use App\Models\Notification;
 use App\Models\NotificationUpdate;
+use App\Models\NotificationManagerRequest;
 use App\Http\Requests\StoreCampaignRequest;
 
 class CampaignController extends Controller
@@ -40,8 +41,68 @@ class CampaignController extends Controller
     
         $categories = Category::orderBy('name')->get();
     
-        $campaigns = Campaign::query()
-            ->with(['creator', 'mediaItems.media'])
+        $campaigns = $this->getCampaignsQuery($request)
+            ->paginate(12)
+            ->withQueryString();
+    
+        return view('pages.campaigns.index', compact(
+            'campaigns',
+            'search',
+            'status',
+            'sort',
+            'categories'
+        ));
+    }
+
+    /**
+     * API endpoint for campaigns (AJAX support).
+     */
+    public function api(Request $request)
+    {
+        $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'category' => ['nullable', 'integer', 'exists:categories,id'],
+            'status' => ['nullable', 'string', 'in:active,suspended,canceled,completed'],
+            'sort' => ['nullable', 'string', 'in:newest,oldest,goal,raised,ending'],
+            'follows' => ['nullable'],
+        ]);
+
+        $campaigns = $this->getCampaignsQuery($request)
+            ->paginate(12)
+            ->withQueryString();
+
+        // Render campaigns grid HTML
+        $campaignsHtml = '';
+        if ($campaigns->count() > 0) {
+            foreach ($campaigns as $campaign) {
+                $campaignsHtml .= view('partials._campaign-card', compact('campaign'))->render();
+            }
+        } else {
+            $campaignsHtml = '<div class="col-span-full text-left text-gray-500 text-sm"><p>No results match your filters, try adjusting them.</p></div>';
+        }
+
+        // Render pagination HTML
+        $paginationHtml = $campaigns->links('vendor.pagination.tailwind')->toHtml();
+
+        return response()->json([
+            'campaigns_html' => $campaignsHtml,
+            'pagination_html' => $paginationHtml,
+            'total' => $campaigns->total(),
+        ]);
+    }
+
+    /**
+     * Shared query builder for campaigns filtering.
+     */
+    private function getCampaignsQuery(Request $request)
+    {
+        $search = $request->search;
+        $categoryId = $request->category;
+        $status = $request->status;
+        $sort = $request->sort ?? 'newest';
+
+        return Campaign::query()
+            ->with(['creator', 'mediaItems.media', 'category'])
             ->when($search, function ($query, $search) {
                 $query
                     ->whereRaw("search_vectors @@ plainto_tsquery('english', ?)", [$search])
@@ -69,22 +130,9 @@ class CampaignController extends Controller
                     default:
                         $query->orderByDesc('created_at');
                 }
-            })
-            ->paginate(12)
-            ->withQueryString();
-    
-        return view('pages.campaigns.index', compact(
-            'campaigns',
-            'search',
-            'status',
-            'sort',
-            'categories'
-        ));
+            });
     }
     
-    /**
-     * Show one campaign.
-     */
     public function show(Campaign $campaign)
     {
         $campaign->load([
@@ -93,7 +141,17 @@ class CampaignController extends Controller
             'updates.manager.user',
         ]);
 
-        return view('pages.campaigns.show', compact('campaign'));
+        $hasPendingRequest = false;
+        if (auth()->check()) {
+            $hasPendingRequest = NotificationManagerRequest::where('campaign_id', $campaign->id)
+                ->where('requester_id', auth()->id())
+                ->whereHas('notification', function($query) {
+                    $query->where('is_read', false);
+                })
+                ->exists();
+        }
+
+        return view('pages.campaigns.show', compact('campaign', 'hasPendingRequest'));
     }
 
     /**
@@ -417,5 +475,155 @@ class CampaignController extends Controller
 
         return redirect()->route('campaigns.show', $campaign)
             ->withSuccess('Followers notified successfully about the update!');
+    }
+    
+    public function requestManager(Campaign $campaign)
+    {
+        $user = auth()->user();
+        
+        if ($user->isManager($campaign)) {
+            return redirect()->route('campaigns.show', $campaign)
+                ->withErrors(['error' => 'You are already a manager of this campaign.']);
+        }
+        
+        $existingRequest = NotificationManagerRequest::where('campaign_id', $campaign->id)
+            ->where('requester_id', $user->id)
+            ->whereHas('notification', function($query) {
+                $query->where('is_read', false);
+            })
+            ->first();
+            
+        if ($existingRequest) {
+            return redirect()->route('campaigns.show', $campaign)
+                ->withErrors(['error' => 'You have already sent a manager request for this campaign.']);
+        }
+        
+        DB::beginTransaction();
+        
+        try {
+            $message = $user->name . ' has requested to become a manager of your campaign "' . $campaign->title . '".';
+            
+            $notification = Notification::create([
+                'user_id' => $campaign->creator_id,
+                'message' => $message,
+                'is_read' => false,
+                'created_at' => now(),
+            ]);
+            
+            NotificationManagerRequest::create([
+                'notification_id' => $notification->id,
+                'campaign_id' => $campaign->id,
+                'requester_id' => $user->id,
+            ]);
+            
+            DB::commit();
+            
+            return redirect()->route('campaigns.show', $campaign)
+                ->with('success', 'Your manager request has been sent to the campaign creator.');
+                
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            
+            return redirect()->route('campaigns.show', $campaign)
+                ->withErrors(['error' => 'Could not send manager request. Please try again.']);
+        }
+    }
+    
+    public function acceptManagerRequest(Campaign $campaign, $userId)
+    {
+        if (auth()->id() !== $campaign->creator_id) {
+            return redirect()->back()
+                ->withErrors(['error' => 'Only the campaign creator can accept manager requests.']);
+        }
+        
+        DB::beginTransaction();
+        
+        try {
+            $user = \App\Models\User::findOrFail($userId);
+            
+            if ($user->isManager($campaign)) {
+                return redirect()->back()
+                    ->withErrors(['error' => 'This user is already a manager.']);
+            }
+            
+            $managerRequest = NotificationManagerRequest::where('campaign_id', $campaign->id)
+                ->where('requester_id', $userId)
+                ->first();
+                
+            if (!$managerRequest) {
+                return redirect()->back()
+                    ->withErrors(['error' => 'Manager request not found.']);
+            }
+            
+            CampaignManager::create([
+                'campaign_id' => $campaign->id,
+                'user_id' => $userId,
+                'is_creator' => false,
+            ]);
+            
+            $managerRequest->notification->delete();
+            
+            $message = 'Your request to manage "' . $campaign->title . '" has been accepted!';
+            Notification::create([
+                'user_id' => $userId,
+                'message' => $message,
+                'is_read' => false,
+                'created_at' => now(),
+            ]);
+            
+            DB::commit();
+            
+            return redirect()->back()
+                ->with('success', 'Manager request accepted successfully.');
+                
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            
+            return redirect()->back()
+                ->withErrors(['error' => 'Could not accept manager request. Please try again.']);
+        }
+    }
+    
+    public function rejectManagerRequest(Campaign $campaign, $userId)
+    {
+        if (auth()->id() !== $campaign->creator_id) {
+            return redirect()->back()
+                ->withErrors(['error' => 'Only the campaign creator can reject manager requests.']);
+        }
+        
+        DB::beginTransaction();
+        
+        try {
+            $managerRequest = NotificationManagerRequest::where('campaign_id', $campaign->id)
+                ->where('requester_id', $userId)
+                ->first();
+                
+            if (!$managerRequest) {
+                return redirect()->back()
+                    ->withErrors(['error' => 'Manager request not found.']);
+            }
+            
+            $managerRequest->notification->delete();
+            
+            $user = \App\Models\User::findOrFail($userId);
+            $message = 'Your request to manage "' . $campaign->title . '" has been declined.';
+            Notification::create([
+                'user_id' => $userId,
+                'message' => $message,
+                'is_read' => false,
+                'created_at' => now(),
+            ]);
+            
+            DB::commit();
+            
+            return redirect()->back()
+                ->with('success', 'Manager request rejected.');
+                
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            
+            return redirect()->back()
+                ->withErrors(['error' => 'Could not reject manager request. Please try again.']);
+        }
     }
 }

@@ -133,7 +133,8 @@
                                     </a>
 
 
-                                    <form method="GET" action="{{ url('/logout') }}">
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
                                         <button type="submit"
                                             class="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 hover:cursor-pointer flex flex-row items-center justify-center gap-2">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
@@ -274,7 +275,8 @@
                             </svg>
                             My Contributions
                         </a>
-                        <form method="GET" action="{{ url('/logout') }}" class="w-full">
+                        <form method="POST" action="{{ route('logout') }}" class="w-full">
+                            @csrf
                             <button type="submit"
                                 class="w-full text-left text-sm font-semibold hover:text-lime-200 flex items-center gap-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"

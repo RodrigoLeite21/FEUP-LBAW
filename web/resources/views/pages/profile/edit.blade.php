@@ -12,6 +12,7 @@
 
     <form method="post" action="{{ route('profile.update') }}" class="bg-white border border-gray-300 shadow rounded-lg p-8">
         @csrf
+        @method('PUT')
 
         <div class="space-y-6">
             <!-- Name -->

@@ -72,19 +72,83 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        notificationList.innerHTML = notifications.map(notif => `
-            <div class="px-4 py-3 hover:bg-gray-50 cursor-pointer notification-item ${notif.is_read ? 'opacity-60' : ''}" 
-                 data-id="${notif.id}">
-                <p class="text-sm ${notif.is_read ? 'text-gray-600' : 'text-gray-900 font-semibold'}">${notif.message}</p>
-                <p class="text-xs text-gray-400 mt-1">${formatDate(notif.created_at)}</p>
-            </div>
-        `).join('');
+        notificationList.innerHTML = notifications.map(notif => {
+            const isManagerRequest = notif.manager_request !== undefined;
+            
+            return `
+                <div class="notification-item group relative px-4 py-3 hover:bg-gray-50 transition-colors ${notif.is_read ? 'opacity-60' : ''}" 
+                     data-id="${notif.id}">
+                    <div>
+                        <p class="text-sm ${notif.is_read ? 'text-gray-600' : 'text-gray-900 font-semibold'}">${notif.message}</p>
+                        
+                        ${isManagerRequest ? `
+                            <div class="flex gap-2 mt-2">
+                                <form action="/campaigns/${notif.manager_request.campaign_id}/manager-requests/${notif.manager_request.requester_id}/accept" method="POST" class="inline">
+                                    <input type="hidden" name="_token" value="${document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''}">
+                                    <button type="submit" class="px-3 py-1 text-xs bg-green-600 text-white rounded hover:bg-green-700 transition-colors">
+                                        Accept
+                                    </button>
+                                </form>
+                                <form action="/campaigns/${notif.manager_request.campaign_id}/manager-requests/${notif.manager_request.requester_id}/reject" method="POST" class="inline">
+                                    <input type="hidden" name="_token" value="${document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''}">
+                                    <button type="submit" class="px-3 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700 transition-colors">
+                                        Reject
+                                    </button>
+                                </form>
+                            </div>
+                        ` : ''}
+                        
+                        <div class="flex items-center justify-between mt-1 gap-2">
+                            <p class="text-xs text-gray-400">${formatDate(notif.created_at)}</p>
+                            <div class="flex items-center gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                                ${!notif.is_read && !isManagerRequest ? `
+                                    <button class="mark-read-btn text-xs text-green-600 hover:text-green-700 font-medium" 
+                                            data-id="${notif.id}">
+                                        Mark as read
+                                    </button>
+                                ` : ''}
+                                ${!isManagerRequest ? `
+                                    <button class="delete-notif-btn text-xs text-red-600 hover:text-red-700 font-medium" 
+                                            data-id="${notif.id}">
+                                        Delete
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
 
-        // Add click handlers to mark as read
-        document.querySelectorAll('.notification-item').forEach(item => {
-            item.addEventListener('click', function() {
+        // Add click handlers to mark as read buttons
+        document.querySelectorAll('.mark-read-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation(); // Prevent triggering the parent click
                 const id = this.dataset.id;
                 markAsRead(id);
+            });
+        });
+
+        // Add click handlers to delete buttons
+        document.querySelectorAll('.delete-notif-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation(); // Prevent triggering the parent click
+                const id = this.dataset.id;
+                deleteNotification(id);
+            });
+        });
+
+        // Optional: Keep the whole card clickable for read notifications or as fallback
+        document.querySelectorAll('.notification-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                // Only mark as read if clicking the card itself (not the buttons)
+                if (!e.target.closest('.mark-read-btn') && !e.target.closest('.delete-notif-btn')) {
+                    const id = this.dataset.id;
+                    const notif = notifications.find(n => n.id == id);
+                    if (notif && !notif.is_read) {
+                        markAsRead(id);
+                    }
+                }
             });
         });
     }
@@ -101,6 +165,20 @@ document.addEventListener('DOMContentLoaded', function() {
             })
             .then(() => loadNotifications())
             .catch(error => console.error('Error marking notification as read:', error));
+    }
+
+    // Delete notification
+    function deleteNotification(id) {
+        fetch(`/api/notifications/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(() => loadNotifications())
+            .catch(error => console.error('Error deleting notification:', error));
     }
 
     // Mark all as read

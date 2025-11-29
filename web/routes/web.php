@@ -7,66 +7,75 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Campaigns\FollowController;
-
-// Home
 use App\Http\Controllers\Campaigns\CampaignController;
 use App\Http\Controllers\Contributions\ContributionController;
+use App\Http\Controllers\Notifications\NotificationController;
 
 Route::get('/', [CampaignController::class, 'index'])->name('home');
 
-// Campaign Managing
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [LoginController::class, 'authenticate'])->name('login.authenticate');
+    
+    Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
+    Route::post('/register', [RegisterController::class, 'register'])->name('register.store');
+});
+
+Route::post('/logout', [LogoutController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
+Route::get('/campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
+
 Route::middleware('auth')->group(function () {
     Route::get('/campaigns/create', [CampaignController::class, 'create'])->name('campaigns.create');
     Route::post('/campaigns', [CampaignController::class, 'store'])->name('campaigns.store');
-    Route::get('/campaigns/{campaign}/edit', [CampaignController::class, 'edit'])->name('campaigns.edit');
-    Route::put('/campaigns/{campaign}', [CampaignController::class, 'update'])->name('campaigns.update');
-    Route::delete('/campaigns/{campaign}', [CampaignController::class, 'destroy'])->name('campaigns.destroy');
-    Route::post('/campaigns/{campaign}/updates', [CampaignController::class, 'createUpdate'])
-        ->name('campaigns.updates.store');
-    Route::get('/campaigns/{campaign}/contribute', [ContributionController::class, 'create'])
-        ->name('contributions.create');
-
-    Route::post('/campaigns/{campaign}/contribute', [ContributionController::class, 'store'])
-        ->name('contributions.store');
 });
 
 Route::get('/campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
 
-// Authentication
-Route::middleware('guest')->group(function () {
-    Route::controller(LoginController::class)->group(function () {
-        Route::get('/login', 'showLoginForm')->name('login');
-        Route::post('/login', 'authenticate');
-    });
-
-    Route::controller(RegisterController::class)->group(function () {
-        Route::get('/register', 'showRegistrationForm')->name('register');
-        Route::post('/register', 'register');
-    });
-});
-
-Route::controller(LogoutController::class)->group(function () {
-    Route::get('/logout', 'logout')->name('logout');
-});
-
-//Profile
 Route::middleware('auth')->group(function () {
-    Route::controller(ProfileController::class)->group(function () {
-        Route::get('/profile', 'show')->name('profile.show');
-        Route::get('/profile/edit', 'edit')->name('profile.edit');
-        Route::post('/profile/edit', 'update')->name('profile.update');
+    Route::get('/campaigns/{campaign}/edit', [CampaignController::class, 'edit'])->name('campaigns.edit');
+    Route::put('/campaigns/{campaign}', [CampaignController::class, 'update'])->name('campaigns.update');
+    Route::delete('/campaigns/{campaign}', [CampaignController::class, 'destroy'])->name('campaigns.destroy');
+    
+    Route::post('/campaigns/{campaign}/updates', [CampaignController::class, 'createUpdate'])
+        ->name('campaigns.updates.store');
+    
+    Route::post('/campaigns/{campaign}/follow', [FollowController::class, 'follow'])
+        ->name('campaigns.follow');
+    Route::delete('/campaigns/{campaign}/follow', [FollowController::class, 'unfollow'])
+        ->name('campaigns.unfollow');
+    
+    Route::post('/campaigns/{campaign}/request-manager', [CampaignController::class, 'requestManager'])
+        ->name('campaigns.request-manager');
+    
+    Route::post('/campaigns/{campaign}/manager-requests/{user}/accept', [CampaignController::class, 'acceptManagerRequest'])
+        ->name('campaigns.manager-requests.accept');
+    Route::post('/campaigns/{campaign}/manager-requests/{user}/reject', [CampaignController::class, 'rejectManagerRequest'])
+        ->name('campaigns.manager-requests.reject');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/campaigns/{campaign}/contributions/create', [ContributionController::class, 'create'])
+        ->name('contributions.create');
+    Route::post('/campaigns/{campaign}/contributions', [ContributionController::class, 'store'])
+        ->name('contributions.store');
+});
+
+Route::middleware('auth')->prefix('profile')->group(function () {
+    Route::get('/', [ProfileController::class, 'show'])->name('profile.show');
+    Route::get('/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/', [ProfileController::class, 'update'])->name('profile.update');
+});
+
+Route::prefix('api')->group(function () {
+    Route::get('/campaigns', [CampaignController::class, 'api'])->name('api.campaigns.index');
+    
+    Route::middleware('auth')->prefix('notifications')->group(function () {
+        Route::get('/', [NotificationController::class, 'index'])->name('api.notifications.index');
+        Route::post('/{id}/read', [NotificationController::class, 'markAsRead'])->name('api.notifications.read');
+        Route::post('/read-all', [NotificationController::class, 'markAllAsRead'])->name('api.notifications.readAll');
+        Route::delete('/{id}', [NotificationController::class, 'destroy'])->name('api.notifications.destroy');
     });
-});
-
-//Follow
-Route::middleware('auth')->group(function () {
-    Route::post('/campaigns/{campaign}/follow', [FollowController::class, 'follow'])->name('campaigns.follow');
-    Route::delete('/campaigns/{campaign}/unfollow', [FollowController::class, 'unfollow'])->name('campaigns.unfollow');
-});
-
-//Notifications
-Route::middleware('auth')->group(function () {
-    Route::get('/api/notifications', [App\Http\Controllers\Notifications\NotificationController::class, 'index'])->name('notifications.index');
-    Route::post('/api/notifications/{id}/read', [App\Http\Controllers\Notifications\NotificationController::class, 'markAsRead'])->name('notifications.read');
-    Route::post('/api/notifications/read-all', [App\Http\Controllers\Notifications\NotificationController::class, 'markAllAsRead'])->name('notifications.readAll');
 });

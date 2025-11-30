@@ -3,9 +3,10 @@
 @section('content')
 
     <div class="w-full grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Left Column - Campaign Content -->
         <h1 class="text-3xl font-bold col-span-full">{{ $campaign->title }}</h1>
-        <div class="w-full lg:col-span-2">
+        
+        <!-- Left Column - Campaign Content -->
+        <div class="w-full lg:col-span-2 order-1">
             <!-- Media Carousel -->
             @if($campaign->mediaItems->count() > 0)
                 <div class="relative overflow-hidden mb-6">
@@ -42,22 +43,9 @@
                 </div>
             @endif
 
-            <!-- Creator & Category Info -->
             <div class="flex items-center gap-4 mb-6">
                 <div class="flex items-center gap-2 flex-1">
-                    @if($campaign->creator->profilePicture)
-                        <img src="{{ asset('storage/' . $campaign->creator->profilePicture->relative_path) }}"
-                            alt="{{ $campaign->creator->name }}" class="w-8 h-8 rounded-full object-cover">
-                    @else
-                        <div class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                class="lucide lucide-user-icon lucide-user w-4 h-4 text-gray-600">
-                                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                                <circle cx="12" cy="7" r="4" />
-                            </svg>
-                        </div>
-                    @endif
+                    @include('partials.avatar', ['user' => $campaign->creator, 'size' => 'sm'])
                     <span class="text-sm text-gray-600">
                         <strong>{{ $campaign->creator->name }}</strong>
                     </span>
@@ -98,15 +86,10 @@
             <!-- Description -->
             <h2 class="text-2xl font-bold mb-4">Description</h2>
             <p class="text-gray-700 mb-6 leading-relaxed">{{ $campaign->description }}</p>
-
-            <div class="w-full h-px bg-gray-200 my-6"></div>
-            <!-- Comments Section -->
-            <h2 class="text-xl font-bold mb-4">Comments</h2>
-            <p class="text-gray-500">No comments yet. Be the first to comment!</p>
         </div>
 
         <!-- Right Column - Donation & Contributions Panel -->
-        <div class="w-full lg:col-span-1 rounded-lg shadow border border-gray-300 p-6 h-fit">
+        <div class="w-full lg:col-span-1 rounded-lg shadow border border-gray-300 p-6 h-fit order-2">
             <!-- Circular Progress Bar -->
             <div class="flex gap-4 mb-4">
                 <div class="w-16 h-16 shrink-0">
@@ -279,30 +262,11 @@
                             @php $isVisible = in_array($contribution->id, $visibleIds); @endphp
                             <div class="flex items-center gap-3 contribution-item {{ $isVisible ? '' : 'hidden extra-contribution' }}"
                                 data-amount="{{ $contribution->amount }}">
-                                @if($contribution->is_anonymous)
-                                    <div class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center shrink-0">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                            class="w-5 h-5 text-gray-600">
-                                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                                            <circle cx="12" cy="7" r="4" />
-                                        </svg>
-                                    </div>
-                                @else
-                                    @if($contribution->user->profilePicture)
-                                        <img src="{{ asset('storage/' . $contribution->user->profilePicture->relative_path) }}"
-                                            alt="{{ $contribution->user->name }}" class="w-10 h-10 rounded-full object-cover shrink-0">
-                                    @else
-                                        <div class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center shrink-0">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                                class="w-5 h-5 text-gray-600">
-                                                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                                                <circle cx="12" cy="7" r="4" />
-                                            </svg>
-                                        </div>
-                                    @endif
-                                @endif
+                                @include('partials.avatar', [
+                                    'user' => $contribution->is_anonymous ? null : $contribution->user, 
+                                    'size' => 'md', 
+                                    'class' => 'shrink-0'
+                                ])
 
                                 <div class="flex-1 min-w-0">
                                     <p class="text-sm text-gray-700 font-normal truncate">
@@ -341,7 +305,280 @@
                 </div>
             @endif
         </div>
+
+        <!-- Comments Section -->
+        <div class="w-full lg:col-span-2 order-3">
+            <div class="mb-4">
+                <h2 class="text-xl font-bold">Comments</h2>
+                <p class="text-sm text-gray-600 mt-1" id="comment-count">{{ $campaign->comments->count() }} {{ $campaign->comments->count() === 1 ? 'comment' : 'comments' }}</p>
+            </div>
+            
+            @auth
+            <form id="comment-form" class="mb-6">
+                @csrf
+                <textarea id="comment-content" name="content" rows="3" 
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-800 focus:border-transparent focus:outline-none resize-none"
+                    placeholder="Write a comment..." required></textarea>
+                <div class="mt-2 flex justify-end">
+                    <button type="submit" 
+                        class="px-4 py-2 bg-green-700 text-white rounded-lg hover:bg-green-800 transition-colors">
+                        Post Comment
+                    </button>
+                </div>
+            </form>
+            @endauth
+            
+            <div id="comments-list" class="divide-y divide-gray-100">
+                @if($campaign->comments->isEmpty())
+                    <p class="text-gray-500 py-4" id="no-comments-msg">No comments yet. Be the first to comment!</p>
+                @else
+                    @foreach($campaign->comments as $comment)
+                        <div class="py-4 relative group" data-comment-id="{{ $comment->id }}">
+                            @auth
+                            @if($comment->user_id === auth()->id())
+                                <div class="absolute top-4 right-0 flex gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                                    <button onclick="editComment({{ $comment->id }})" 
+                                        class="p-1.5 text-gray-500 hover:bg-gray-100 rounded-full transition-colors"
+                                        title="Edit">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                            <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+                                        </svg>
+                                    </button>
+                                    <button onclick="openModal('delete-comment-modal-{{ $comment->id }}')" 
+                                        class="p-1.5 text-gray-500 hover:bg-gray-100 rounded-full transition-colors"
+                                        title="Delete">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                            <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                        </svg>
+                                    </button>
+                                </div>
+                                
+                                <div id="delete-comment-modal-{{ $comment->id }}"
+                                    class="modal fixed inset-0 items-center justify-center bg-black/30 backdrop-blur-sm hidden z-50">
+                                    <div class="bg-white rounded-lg w-full max-w-md p-6 relative shadow-xl ring-1 ring-black/10 mx-4">
+                                        <button class="absolute top-3 right-3 text-gray-600 text-2xl leading-none"
+                                            onclick="closeModal('delete-comment-modal-{{ $comment->id }}')">&times;</button>
+                                        <p class="mb-4">Are you sure you want to delete this comment?</p>
+                                        <div class="flex justify-end gap-2">
+                                            <button type="button" class="px-4 py-2 bg-gray-500 text-white rounded hover:opacity-90"
+                                                onclick="closeModal('delete-comment-modal-{{ $comment->id }}')">Cancel</button>
+                                            <button type="button" onclick="deleteComment({{ $comment->id }})"
+                                                class="px-4 py-2 bg-red-600 text-white rounded hover:opacity-90">Delete</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+                            @endauth
+                            
+                            <div class="flex items-start gap-4">
+                                @include('partials.avatar', ['user' => $comment->user, 'size' => 'md', 'class' => 'shrink-0'])
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <span class="font-medium text-sm text-gray-900">
+                                            {{ $comment->user ? $comment->user->name : 'deleted user' }}
+                                        </span>
+                                        <span class="text-xs text-gray-500">
+                                            {{ $comment->created_at->diffForHumans() }}
+                                        </span>
+                                    </div>
+                                    <p class="text-sm text-gray-800 comment-content wrap-break-word">{{ $comment->content }}</p>
+                                    
+                                    @auth
+                                    @if($comment->user_id === auth()->id())
+                                        <form class="edit-form hidden mt-2">
+                                            @csrf
+                                            <textarea name="content" rows="3" 
+                                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-800 focus:border-transparent focus:outline-none resize-none"
+                                                required>{{ $comment->content }}</textarea>
+                                            <div class="mt-2 flex gap-2">
+                                                <button type="submit" 
+                                                    class="px-3 py-1 bg-green-700 text-white text-sm rounded hover:bg-green-800">
+                                                    Save
+                                                </button>
+                                                <button type="button" onclick="cancelEdit({{ $comment->id }})" 
+                                                    class="px-3 py-1 bg-gray-300 text-gray-700 text-sm rounded hover:bg-gray-400">
+                                                    Cancel
+                                                </button>
+                                            </div>
+                                        </form>
+                                    @endif
+                                    @endauth
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                @endif
+            </div>
+        </div>
     </div>
 @endsection
 
 <script src="{{ asset('js/campaign_page.js') }}" defer></script>
+<script>
+const campaignId = {{ $campaign->id }};
+
+window.updateCommentCount = function(delta) {
+    const countElement = document.getElementById('comment-count');
+    if (countElement) {
+        const currentText = countElement.textContent;
+        const match = currentText.match(/^(\d+)/);
+        const currentCount = match ? parseInt(match[1]) : 0;
+        const newCount = Math.max(0, currentCount + delta);
+        const commentText = newCount === 1 ? 'comment' : 'comments';
+        countElement.textContent = `${newCount} ${commentText}`;
+    }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    const commentForm = document.getElementById('comment-form');
+    if (commentForm) {
+        commentForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const content = document.getElementById('comment-content').value;
+            const submitBtn = commentForm.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Posting...';
+            
+            try {
+                const response = await fetch(`/campaigns/${campaignId}/comments`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ content })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('comment-content').value = '';
+                    const noCommentsMsg = document.getElementById('no-comments-msg');
+                    if (noCommentsMsg) noCommentsMsg.remove();
+                    
+                    const commentsList = document.getElementById('comments-list');
+                    commentsList.insertAdjacentHTML('afterbegin', data.html);
+                    
+                    updateCommentCount(1);
+                } else {
+                    alert(data.message || 'Failed to post comment');
+                }
+            } catch (error) {
+                console.error('Post error:', error);
+                alert('An error occurred. Please try again.');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Post Comment';
+            }
+        });
+    }
+    
+    document.addEventListener('submit', async (e) => {
+        if (e.target.classList.contains('edit-form')) {
+            e.preventDefault();
+            
+            const commentDiv = e.target.closest('[data-comment-id]');
+            if (!commentDiv) return;
+            
+            const commentId = commentDiv.dataset.commentId;
+            const content = e.target.querySelector('textarea[name="content"]').value;
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Saving...';
+            
+            try {
+                const response = await fetch(`/comments/${commentId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ content })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const contentP = commentDiv.querySelector('.comment-content');
+                    if (contentP) contentP.textContent = content;
+                    cancelEdit(commentId);
+                } else {
+                    alert(data.message || 'Failed to update comment');
+                }
+            } catch (error) {
+                console.error('Update error:', error);
+                alert('An error occurred. Please try again.');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Save';
+            }
+        }
+    });
+});
+
+window.editComment = function(commentId) {
+    const commentDiv = document.querySelector(`[data-comment-id="${commentId}"]`);
+    if (!commentDiv) return;
+    
+    const contentP = commentDiv.querySelector('.comment-content');
+    const editForm = commentDiv.querySelector('.edit-form');
+    const iconButtons = commentDiv.querySelector('.absolute.top-3.right-3');
+    
+    if (contentP) contentP.classList.add('hidden');
+    if (iconButtons) iconButtons.classList.add('hidden');
+    if (editForm) editForm.classList.remove('hidden');
+}
+
+window.cancelEdit = function(commentId) {
+    const commentDiv = document.querySelector(`[data-comment-id="${commentId}"]`);
+    if (!commentDiv) return;
+    
+    const contentP = commentDiv.querySelector('.comment-content');
+    const editForm = commentDiv.querySelector('.edit-form');
+    const iconButtons = commentDiv.querySelector('.absolute.top-3.right-3');
+    
+    if (contentP) contentP.classList.remove('hidden');
+    if (iconButtons) iconButtons.classList.remove('hidden');
+    if (editForm) editForm.classList.add('hidden');
+}
+
+window.deleteComment = async function(commentId) {
+    const modalId = `delete-comment-modal-${commentId}`;
+    closeModal(modalId);
+    
+    try {
+        const response = await fetch(`/comments/${commentId}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                'Accept': 'application/json'
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            const commentDiv = document.querySelector(`[data-comment-id="${commentId}"]`);
+            if (commentDiv) {
+                commentDiv.remove();
+                
+                const commentsList = document.getElementById('comments-list');
+                if (commentsList && !commentsList.querySelector('[data-comment-id]')) {
+                    commentsList.innerHTML = '<p class="text-gray-500 py-4" id="no-comments-msg">No comments yet. Be the first to comment!</p>';
+                }
+                
+                updateCommentCount(-1);
+            }
+        } else {
+            alert(data.message || 'Failed to delete comment');
+        }
+    } catch (error) {
+        console.error('Delete error:', error);
+        alert('An error occurred. Please try again.');
+    }
+}
+</script>

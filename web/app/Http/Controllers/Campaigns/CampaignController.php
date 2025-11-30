@@ -14,10 +14,12 @@ use App\Models\CampaignMedia;
 use App\Models\Media;
 use App\Models\CampaignManager;
 use App\Models\CampaignUpdate;
+use App\Models\Comment;
 use App\Models\Notification;
 use App\Models\NotificationUpdate;
 use App\Models\NotificationManagerRequest;
 use App\Http\Requests\StoreCampaignRequest;
+use Carbon\Carbon;
 
 class CampaignController extends Controller
 {
@@ -139,6 +141,9 @@ class CampaignController extends Controller
             'creator',
             'mediaItems.media',
             'updates.manager.user',
+            'comments' => function($query) {
+                $query->orderBy('created_at', 'desc')->with('user');
+            },
         ]);
 
         $hasPendingRequest = false;
@@ -625,5 +630,99 @@ class CampaignController extends Controller
             return redirect()->back()
                 ->withErrors(['error' => 'Could not reject manager request. Please try again.']);
         }
+    }
+
+    public function storeComment(Request $request, Campaign $campaign)
+    {
+        $validated = $request->validate([
+            'content' => ['required', 'string', 'max:1000'],
+        ]);
+
+        $now = Carbon::now();
+        $comment = $campaign->comments()->create([
+            'user_id' => auth()->id(),
+            'content' => $validated['content'],
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        $comment->load('user');
+        $comment->refresh();
+
+        if ($request->wantsJson()) {
+            $html = view('partials.comment', [
+                'comment' => $comment,
+                'isOwner' => true
+            ])->render();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Comment added successfully.',
+                'html' => $html
+            ]);
+        }
+
+        return redirect()->back()
+            ->with('success', 'Comment added successfully.');
+    }
+
+    public function updateComment(Request $request, $commentId)
+    {
+        $comment = Comment::findOrFail($commentId);
+        
+        if ($comment->user_id !== auth()->id()) {
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unauthorized action.'
+                ], 403);
+            }
+            abort(403, 'Unauthorized action.');
+        }
+
+        $validated = $request->validate([
+            'content' => ['required', 'string', 'max:1000'],
+        ]);
+
+        $comment->update([
+            'content' => $validated['content'],
+        ]);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Comment updated successfully.'
+            ]);
+        }
+
+        return redirect()->back()
+            ->with('success', 'Comment updated successfully.');
+    }
+
+    public function destroyComment(Request $request, $commentId)
+    {
+        $comment = Comment::findOrFail($commentId);
+        
+        if ($comment->user_id !== auth()->id()) {
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unauthorized action.'
+                ], 403);
+            }
+            abort(403, 'Unauthorized action.');
+        }
+
+        $comment->delete();
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Comment deleted successfully.'
+            ]);
+        }
+
+        return redirect()->back()
+            ->with('success', 'Comment deleted successfully.');
     }
 }

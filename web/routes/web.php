@@ -54,6 +54,13 @@ Route::middleware('auth')->group(function () {
         ->name('campaigns.manager-requests.accept');
     Route::post('/campaigns/{campaign}/manager-requests/{user}/reject', [CampaignController::class, 'rejectManagerRequest'])
         ->name('campaigns.manager-requests.reject');
+    
+    Route::post('/campaigns/{campaign}/comments', [CampaignController::class, 'storeComment'])
+        ->name('campaigns.comments.store');
+    Route::put('/comments/{comment}', [CampaignController::class, 'updateComment'])
+        ->name('comments.update');
+    Route::delete('/comments/{comment}', [CampaignController::class, 'destroyComment'])
+        ->name('comments.destroy');
 });
 
 Route::middleware('auth')->group(function () {

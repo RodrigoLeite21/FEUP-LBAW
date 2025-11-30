@@ -58,17 +58,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-function openModal(id) {
+window.openModal = function(id) {
     const el = document.getElementById(id);
-    if (!el) return;
+    if (!el) {
+        console.error('Modal not found:', id);
+        return;
+    }
     el.classList.remove('hidden');
     el.classList.add('flex');
     document.body.classList.add('overflow-hidden');
 }
 
-function closeModal(id) {
+window.closeModal = function(id) {
     const el = document.getElementById(id);
-    if (!el) return;
+    if (!el) {
+        console.error('Modal not found:', id);
+        return;
+    }
     el.classList.add('hidden');
     el.classList.remove('flex');
     document.body.classList.remove('overflow-hidden');

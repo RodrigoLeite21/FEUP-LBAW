@@ -5,20 +5,8 @@
     <h1 class="text-3xl font-bold mb-6">My Profile</h1>
     
     <div class="bg-white border border-gray-300 shadow rounded-lg p-8">
-        <!-- Profile Picture -->
         <div class="flex justify-center mb-6">
-            <div class="w-32 h-32 bg-gray-200 rounded-full overflow-hidden border-4 border-gray-100 shadow-sm flex items-center justify-center">
-                @if($user->profilePicture)
-                    <img src="{{ asset('storage/' . $user->profilePicture->relative_path) }}" class="w-full h-full object-cover" alt="Profile Photo">
-                @else
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                        class="w-16 h-16 text-gray-400">
-                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                        <circle cx="12" cy="7" r="4" />
-                    </svg>
-                @endif
-            </div>
+            @include('partials.avatar', ['user' => $user, 'size' => 'lg', 'class' => 'border-4 border-gray-100 shadow-sm'])
         </div>
 
         <!-- Profile Information -->

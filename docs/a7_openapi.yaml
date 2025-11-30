@@ -17,6 +17,8 @@ tags:
     description: "Campaign management endpoints"
   - name: "M03: Contributions"
     description: "Campaign contribution endpoints"
+  - name: "M04: Comments"
+    description: "Campaign comment endpoints"
   - name: "M06: Notifications"
     description: "User notification endpoints"
   - name: "M08: User Profile"
@@ -639,6 +641,147 @@ paths:
                 example: "/campaigns/123"
         "403":
           description: "Forbidden. Cannot contribute to own campaign"
+
+#============================================
+# M04: COMMENTS
+#============================================
+
+  /campaigns/{id}/comments:
+    post:
+      operationId: R404
+      summary: "R404: Create Comment"
+      description: "Post a comment on a campaign. Supports AJAX. Access: USR"
+      tags:
+        - "M04: Comments"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: "Campaign ID"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+              required:
+                - content
+          application/json:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+              required:
+                - content
+      responses:
+        "200":
+          description: "Ok. AJAX response with rendered HTML"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  html:
+                    type: string
+                    description: "Rendered comment HTML"
+        "302":
+          description: "Redirect after comment (non-AJAX)"
+        "401":
+          description: "Not authenticated"
+        "404":
+          description: "Campaign not found"
+
+  /comments/{id}:
+    put:
+      operationId: R405
+      summary: "R405: Update Comment"
+      description: "Edit comment content. Supports AJAX. Access: USR (comment owner)"
+      tags:
+        - "M04: Comments"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: "Comment ID"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+              required:
+                - content
+          application/json:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+              required:
+                - content
+      responses:
+        "200":
+          description: "Ok. AJAX response"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        "302":
+          description: "Redirect after update (non-AJAX)"
+        "403":
+          description: "Forbidden. Not comment owner"
+        "404":
+          description: "Comment not found"
+          
+    delete:
+      operationId: R406
+      summary: "R406: Delete Comment"
+      description: "Delete a comment. Supports AJAX. Access: USR (comment owner)"
+      tags:
+        - "M04: Comments"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: "Comment ID"
+      responses:
+        "200":
+          description: "Ok. AJAX response"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        "302":
+          description: "Redirect after deletion (non-AJAX)"
+        "403":
+          description: "Forbidden. Not comment owner"
+        "404":
+          description: "Comment not found"
 
 #============================================
 # M06: NOTIFICATIONS API

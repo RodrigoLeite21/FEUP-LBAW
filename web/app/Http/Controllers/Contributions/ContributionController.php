@@ -10,6 +10,17 @@ use App\Http\Requests\StoreContributionRequest;
 
 class ContributionController extends Controller
 {
+    public function index()
+    {
+        $contributions = Auth::user()
+            ->contributions()
+            ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc');
+
+        return response()->json([
+            'contributions' => $contributions
+        ]);
+    }
     public function create($campaignId)
     {
         $campaign = Campaign::findOrFail($campaignId);
@@ -61,4 +72,6 @@ class ContributionController extends Controller
                 ->withInput();
         }
     }
+
+
 }

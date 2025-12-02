@@ -20,6 +20,7 @@ use App\Models\NotificationUpdate;
 use App\Models\NotificationManagerRequest;
 use App\Http\Requests\StoreCampaignRequest;
 use Carbon\Carbon;
+use App\Models\User;
 
 class CampaignController extends Controller
 {

@@ -1,7 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
     const input = document.getElementById('user_search');
     const resultsBox = document.getElementById('user_search_results');
-    const url = this.action();
 
     input.addEventListener('input', async () => {
         let query = input.value.trim();
@@ -12,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const response = await fetch(`${url}`);
+        const response = await fetch(`/search-users?query=${encodeURIComponent(query)}`);
         const users = await response.json();
 
         console.log(users);

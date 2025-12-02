@@ -121,7 +121,7 @@
                                             @csrf
                                             <div class="mb-4 relative">
                                                 <input type="text" id="user_search" name="user_search" placeholder="Add a manager" class="w-full p-2 border border-gray-300 rounded">
-                                                <div id="user_search_results" class="absolute left-0 right-0 bg-white border border-gray-300 rounded mt-1 max-h-48 overflow-y-auto z-10">
+                                                <div id="user_search_results" class="absolute left-0 right-0 bg-white border border-gray-300 rounded mt-1 max-h-48 overflow-y-auto z-10 w-full">
                                                     <p>Searching...</p>
                                                 </div>
                                             </div>

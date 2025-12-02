@@ -725,4 +725,25 @@ class CampaignController extends Controller
         return redirect()->back()
             ->with('success', 'Comment deleted successfully.');
     }
+
+    public function user_search(Request $request)
+    {
+        $query = $request->input('query');
+
+        $users = User::where('name', 'like', '%' . $query . '%')
+            ->orWhere('username', 'like', '%' . $query . '%')
+            ->limit(10)
+            ->with('profilePicture')
+            ->get()
+            ->map(function($u) {
+                return [
+                    'id' => $u->id,
+                    'name' => $u->name,
+                    'username' => $u->username ?? null,
+                    'profile_url' => $u->profilePicture ? Storage::url($u->profilePicture->relative_path) : null,
+                ];
+            });
+
+        return response()->json($users);
+    }
 }

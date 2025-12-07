@@ -86,6 +86,13 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         try {
+            if ($user->managesActiveCampaigns()) {
+                foreach ($user->managedCampaigns as $campaign) {
+                    $campaign->managers()
+                        ->where('user_id', $user->id)
+                        ->delete();
+                }
+            }
             $user->is_deleted = true;
             $user->save();
         }

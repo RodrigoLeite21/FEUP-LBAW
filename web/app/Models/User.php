@@ -142,4 +142,19 @@ class User extends Authenticatable
         return $this->hasMany(Contribution::class)->orderBy('created_at','desc');
     }
 
+    public function createdActiveCampaigns(): bool
+    {
+        return Campaign::where('creator_id', $this->id)
+                       ->where('status', 'active')
+                       ->exists();
+    }
+
+    public function managesActiveCampaigns(): bool
+    {
+        return $this->managedCampaigns()
+                    ->where('campaigns.status', 'active')
+                    ->where('campaign_managers.is_creator', false)
+                    ->exists();
+    }
+
 }

@@ -3,9 +3,13 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Media;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use App\Enums\MediaContext;
 
 class ProfileController extends Controller
 {
@@ -14,7 +18,7 @@ class ProfileController extends Controller
      */
     public function show()
     {
-        $user = Auth::user();
+        $user = Auth::user()->load('profilePicture');
         return view('pages.profile.show', compact('user'));
     }
 
@@ -23,7 +27,7 @@ class ProfileController extends Controller
      */
     public function edit()
     {
-        $user = Auth::user();
+        $user = Auth::user()->load('profilePicture');
         return view('pages.profile.edit', compact('user'));
     }
 
@@ -38,6 +42,7 @@ class ProfileController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'max:255', 'unique:users,username,' . $user->id],
             'email' => ['required', 'email', 'max:255', 'unique:users,email,' . $user->id],
+            'picture' => ['nullable', 'image', 'max:2048'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
 
@@ -45,14 +50,56 @@ class ProfileController extends Controller
         $user->username = $validated['username'];
         $user->email = $validated['email'];
 
+        if ($request->hasFile('picture')) {
+            $old = null;
+            if ($user->profile_picture) {
+                $old = Media::find($user->profile_picture);
+            }
+
+            $media = Media::upload($request->file('picture'), MediaContext::PROFILE);
+
+            $user->profile_picture = $media->id;
+            $user->save();
+
+            if ($old) {
+                if (!empty($old->relative_path)) {
+                    Storage::disk('public')->delete($old->relative_path);
+                }
+                $old->delete();
+            }
+        }
+
         if (!empty($validated['password'])) {
-            $user->hashed_password = $validated['password'];
+            $user->hashed_password = Hash::make($validated['password']);
         }
 
         $user->save();
 
         return redirect()->route('profile.edit')
                          ->with('status', 'Profile updated successfully!');
+    }
+
+    /**
+     * Delete the user's profile from the database.
+     */
+    public function destroy(Request $request) {
+        $user = Auth::user();
+
+        try {
+            $user->is_deleted = true;
+            $user->save();
+        }
+        catch (\Illuminate\Database\QueryException $e) {
+            return redirect()->route('profile.show')
+                             ->withErrors(['delete' => 'Cannot delete account: you have active campaigns. Please close or transfer them before deleting your account.']);
+        }
+
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/');
     }
 
     public function contributions(Request $request)
@@ -67,4 +114,3 @@ class ProfileController extends Controller
         return view('pages.profile.contributions', compact('contributions'));
     }
 }
-

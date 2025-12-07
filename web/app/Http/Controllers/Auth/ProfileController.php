@@ -9,7 +9,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Carbon\Carbon;
 use App\Enums\MediaContext;
 
 class ProfileController extends Controller
@@ -19,7 +18,7 @@ class ProfileController extends Controller
      */
     public function show()
     {
-        $user = Auth::user();
+        $user = Auth::user()->load('profilePicture');
         return view('pages.profile.show', compact('user'));
     }
 
@@ -28,7 +27,7 @@ class ProfileController extends Controller
      */
     public function edit()
     {
-        $user = Auth::user();
+        $user = Auth::user()->load('profilePicture');
         return view('pages.profile.edit', compact('user'));
     }
 
@@ -101,5 +100,17 @@ class ProfileController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/');
+    }
+
+    public function contributions(Request $request)
+    {
+        $user = Auth::user();
+        
+        $contributions = $user->contributions()
+            ->with(['campaign.mediaItems', 'refund'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return view('pages.profile.contributions', compact('contributions'));
     }
 }

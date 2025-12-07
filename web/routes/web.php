@@ -85,6 +85,7 @@ Route::middleware('auth')->prefix('profile')->group(function () {
     Route::get('/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/contributions',[ProfileController::class,'contributions'])->name('profile.contributions.show');
+    Route::delete('/', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
 Route::prefix('api')->group(function () {

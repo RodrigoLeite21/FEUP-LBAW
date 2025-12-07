@@ -24,4 +24,13 @@ class CampaignPolicy
     {
         return $user->id === $campaign->creator_id;
     }
+
+    /**
+     * Determine whether the user can manage the campaign team.
+     */
+    public function manageTeam(User $user, Campaign $campaign)
+    {
+        return $user->id === $campaign->creator_id;
+
+    }
 }

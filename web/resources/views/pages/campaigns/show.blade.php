@@ -4,6 +4,7 @@
 
     <div class="w-full grid grid-cols-1 lg:grid-cols-3 gap-6">
         <h1 class="text-3xl font-bold col-span-full">{{ $campaign->title }}</h1>
+        <h2 class="text-mg text-gray-600 col-span-full">Created on {{ $campaign->created_at->format('F j, Y') }} • Until {{ $campaign->deadline->format('F j, Y') }}</h2>
         
         <!-- Left Column - Campaign Content -->
         <div class="w-full lg:col-span-2 order-1">
@@ -50,19 +51,123 @@
                         <strong>{{ $campaign->creator->name }}</strong>
                     </span>
                     
-                    @if(auth()->check() && !auth()->user()->isManager($campaign))
-                        @if ($hasPendingRequest)
-                            <span class="text-xs text-gray-400 italic ml-2">
-                                (Request Pending)
-                            </span>
+                    @if(auth()->check())
+                        @if (!auth()->user()->isManager($campaign))
+                            @if ($hasPendingRequest)
+                                <span class="text-xs text-gray-400 italic ml-2">
+                                    (Request Pending)
+                                </span>
+                            @else
+                                <form action="{{ route('campaigns.request-manager', $campaign) }}" method="POST" class="inline ml-2">
+                                    @csrf
+                                    <button type="submit"
+                                        class="text-xs text-blue-600 hover:text-blue-700 hover:underline">
+                                        Request to Manage
+                                    </button>
+                                </form>
+                            @endif
                         @else
-                            <form action="{{ route('campaigns.request-manager', $campaign) }}" method="POST" class="inline ml-2">
-                                @csrf
-                                <button type="submit"
-                                    class="text-xs text-blue-600 hover:text-blue-700 hover:underline">
-                                    Request to Manage
-                                </button>
-                            </form>
+                            @php
+                            $otherManagers = $campaign->managers()
+                                ->where('user_id', '!=', $campaign->creator->id)
+                                ->with(['user.profilePicture'])
+                                ->get()
+                                ->map(fn($cm) => $cm->user)
+                                ->filter();
+                            @endphp
+
+                            @if (auth()->user()->isCreator($campaign))
+                                @if($otherManagers->count() > 0)
+                                    <div class="flex items-center gap-3 mb-4 lg:mb-0 lg:ml-4 col-span-full">
+                                        <span class="text-sm text-gray-600 mr-2">
+                                            <strong>Managers</strong>
+                                        </span>
+                                        <div class="flex items-center -space-x-2 ml-2">
+                                            @foreach($otherManagers as $manager)
+                                                @if($manager->profilePicture)
+                                                    <img src="{{ asset('storage/' . $manager->profilePicture->relative_path) }}"
+                                                        alt="{{ $manager->name }}" title="{{ $manager->name }}"
+                                                        class="w-8 h-8 rounded-full object-cover border-2 border-white shadow-sm">
+                                                @else
+                                                    <div class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center border-2 border-white shadow-sm"
+                                                        title="{{ $manager->name }}">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                            class="w-4 h-4 text-gray-600">
+                                                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                                                            <circle cx="12" cy="7" r="4" />
+                                                        </svg>
+                                                    </div>
+                                                @endif
+                                            @endforeach
+                                            <div class="w-8 h-8 rounded-full flex items-center justify-center ml-1 cursor-pointer"
+                                                 title="Manage Team" onclick="openModal('manage-team-modal-{{ $campaign->id }}')">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M12 20h9"></path>
+                                                    <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @else
+                                    <button
+                                    class="col-span-1 px-3 py-1.5 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-950 transition-colors"
+                                    onclick="openModal('manage-team-modal-{{ $campaign->id }}')">Manage Team</button>
+                                @endif
+                                <div id="manage-team-modal-{{ $campaign->id }}"
+                                    class="modal fixed inset-0 items-center justify-center bg-black/30 backdrop-blur-sm hidden z-50">
+                                    <div class="bg-white rounded-lg w-full max-w-2xl p-6 relative shadow-xl ring-1 ring-black/10 mx-4">
+                                        <button class="absolute top-3 right-3 text-gray-600 text-2xl leading-none"
+                                            onclick="closeModal('manage-team-modal-{{ $campaign->id }}')">&times;</button>
+                                        <h3 class="text-xl font-bold mb-4">Manage Your Team</h3>
+                                        <form method="POST" action="{{ route('campaigns.manage.team', $campaign) }}">
+                                            @csrf
+                                            <div class="mb-4 relative">
+                                                <input type="text" id="user_search" name="user_search" placeholder="Add a manager" class="w-full p-2 border border-gray-300 rounded">
+                                                <div id="user_search_results" class="absolute left-0 right-0 bg-white border border-gray-300 rounded mt-1 max-h-48 overflow-y-auto z-10 w-full"></div>
+                                            </div>
+                                            <div class="mb-4">
+                                                <div id="managers_list" class="flex flex-wrap gap-3">
+                                                    @forelse ($otherManagers as $manager)
+                                                        <div class="manager-item flex flex-col items-center p-2 border border-gray-200 rounded w-26"
+                                                            data-user-id="{{ $manager->id }}" data-user-name="{{ $manager->name }}"
+                                                            data-profile-url="{{ $manager->profilePicture ? asset('storage/' . $manager->profilePicture->relative_path) : '' }}">
+                                                            @if($manager->profilePicture)
+                                                                <img src="{{ asset('storage/' . $manager->profilePicture->relative_path) }}"
+                                                                    alt="{{ $manager->name }}" title="{{ $manager->name }}"
+                                                                    class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm mb-2">
+                                                            @else
+                                                                <div class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center border-2 border-white shadow-sm mb-2"
+                                                                    title="{{ $manager->name }}">
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                                                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                                        class="w-4 h-4 text-gray-600">
+                                                                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                                                                        <circle cx="12" cy="7" r="4" />
+                                                                    </svg>
+                                                                </div>
+                                                            @endif
+                                                            <span class="manager-name text-sm text-center truncate w-full">{{ $manager->name }}</span>
+                                                            <span class="manager-username text-sm text-center truncate w-full">@ {{ $manager->username }}</span>
+                                                            <button type="button" class="manager-remove text-red-500 text-xs mt-2 hover:underline">Remove</button>
+                                                        </div>
+                                                    @empty
+                                                        <p class="text-gray-500" id="no-managers-msg">You're the only manager of this campaign.</p>
+                                                    @endforelse
+                                                </div>
+
+                                                <div id="managersHiddenInputs"></div>
+                                            </div>
+                                            <div class="flex justify-end gap-2">
+                                                <button type="button" class="mr-4 px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors"
+                                                    onclick="closeModal('manage-team-modal-{{ $campaign->id }}')">Cancel</button>
+                                                <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">Save Changes</button>
+                                            </div>
+                                        </form>
+                                        <script src="{{ asset('js/managers_team.js') }}" defer></script>
+                                    </div>
+                                </div>
+                            @endif
                         @endif
                     @endif
                 </div>

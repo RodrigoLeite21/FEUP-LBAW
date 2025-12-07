@@ -3,9 +3,26 @@
 @section('content')
 
     <div class="w-full grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <h1 class="text-3xl font-bold col-span-full">{{ $campaign->title }}</h1>
-        <h2 class="text-mg text-gray-600 col-span-full">Created on {{ $campaign->created_at->format('F j, Y') }} • Until {{ $campaign->deadline->format('F j, Y') }}</h2>
-        
+        <div class="col-span-full flex flex-col md:flex-row md:items-start md:justify-between gap-3">
+            <div>
+                <h1 class="text-3xl font-bold">{{ $campaign->title }}</h1>
+                <h2 class="text-mg text-gray-600">
+                    Created on {{ $campaign->created_at->format('F j, Y') }} •
+                    Until {{ $campaign->deadline->format('F j, Y') }}
+                </h2>
+            </div>
+
+            @auth
+                <div class="mt-2 md:mt-0 flex items-center gap-2">
+                    @include('partials.report-modal', [
+                        'id' => 'report-campaign-' . $campaign->id,
+                        'title' => 'Report campaign',
+                        'action' => route('reports.campaign.store', $campaign),
+                    ])
+                </div>
+            @endauth
+        </div>
+
         <!-- Left Column - Campaign Content -->
         <div class="w-full lg:col-span-2 order-1">
             <!-- Media Carousel -->
@@ -487,27 +504,38 @@
                                         </span>
                                     </div>
                                     <p class="text-sm text-gray-800 comment-content wrap-break-word">{{ $comment->content }}</p>
-                                    
+
+                                <div class="mt-2 flex items-center gap-3">
                                     @auth
-                                    @if($comment->user_id === auth()->id())
-                                        <form class="edit-form hidden mt-2">
-                                            @csrf
-                                            <textarea name="content" rows="3" 
-                                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-800 focus:border-transparent focus:outline-none resize-none"
-                                                required>{{ $comment->content }}</textarea>
-                                            <div class="mt-2 flex gap-2">
-                                                <button type="submit" 
-                                                    class="px-3 py-1 bg-green-700 text-white text-sm rounded hover:bg-green-800">
-                                                    Save
-                                                </button>
-                                                <button type="button" onclick="cancelEdit({{ $comment->id }})" 
-                                                    class="px-3 py-1 bg-gray-300 text-gray-700 text-sm rounded hover:bg-gray-400">
-                                                    Cancel
-                                                </button>
-                                            </div>
-                                        </form>
-                                    @endif
+                                        @if($comment->user_id === auth()->id())
+                                            <form class="edit-form hidden flex-1">
+                                                @csrf
+                                                <textarea name="content" rows="3" 
+                                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-800 focus:border-transparent focus:outline-none resize-none"
+                                                    required>{{ $comment->content }}</textarea>
+                                                <div class="mt-2 flex gap-2">
+                                                    <button type="submit" 
+                                                        class="px-3 py-1 bg-green-700 text-white text-sm rounded hover:bg-green-800">
+                                                        Save
+                                                    </button>
+                                                    <button type="button" onclick="cancelEdit({{ $comment->id }})" 
+                                                        class="px-3 py-1 bg-gray-300 text-gray-700 text-sm rounded hover:bg-gray-400">
+                                                        Cancel
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        @endif
+
+                                        {{-- Report comment --}}
+                                        <div class="ml-auto">
+                                            @include('partials.report-modal', [
+                                                'id' => 'report-comment-' . $comment->id,
+                                                'title' => 'Report comment',
+                                                'action' => route('reports.comment.store', $comment),
+                                            ])
+                                        </div>
                                     @endauth
+                                </div>
                                 </div>
                             </div>
                         </div>

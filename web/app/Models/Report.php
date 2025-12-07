@@ -41,10 +41,10 @@ class Report extends Model
         return $this->hasManyThrough(
             Notification::class,
             NotificationReport::class,
-            'report_id',
-            'id',
-            'id',
-            'notification_id'
+            'report_id',      
+            'id',             
+            'id',             
+            'notification_id' 
         );
     }
 
@@ -53,13 +53,13 @@ class Report extends Model
         return $query->where('status', 'pending');
     }
 
-    public function scopeApproved($query)
+    public function scopeReviewed($query)
     {
-        return $query->where('status', 'approved');
+        return $query->where('status', 'reviewed');
     }
 
-    public function scopeRejected($query)
+    public function scopeDismissed($query)
     {
-        return $query->where('status', 'rejected');
+        return $query->where('status', 'dismissed');
     }
 }

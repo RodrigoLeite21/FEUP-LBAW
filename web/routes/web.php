@@ -10,8 +10,14 @@ use App\Http\Controllers\Campaigns\FollowController;
 use App\Http\Controllers\Campaigns\CampaignController;
 use App\Http\Controllers\Contributions\ContributionController;
 use App\Http\Controllers\Notifications\NotificationController;
+use App\Http\Controllers\StaticPageController;
 
 Route::get('/', [CampaignController::class, 'index'])->name('home');
+Route::get('/about', [StaticPageController::class, 'about'])->name('about');
+Route::get('/faq', [StaticPageController::class, 'faq'])->name('faq');
+Route::get('/terms', [StaticPageController::class, 'terms'])->name('terms');
+Route::get('/privacy', [StaticPageController::class, 'privacy'])->name('privacy');
+Route::get('/contact', [StaticPageController::class, 'contact'])->name('contact');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');

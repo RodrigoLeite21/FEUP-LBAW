@@ -1058,6 +1058,61 @@ paths:
         "302":
           description: "Redirect to login if not authenticated"
 
+  /about:
+    get:
+      operationId: R806
+      summary: "R806: About Page"
+      description: "Display About Us page. Access: PUB"
+      tags:
+        - "M08: User Profile"
+      responses:
+        "200":
+          description: "Ok. Show about page"
+
+  /faq:
+    get:
+      operationId: R807
+      summary: "R807: FAQ Page"
+      description: "Display Frequently Asked Questions page. Access: PUB"
+      tags:
+        - "M08: User Profile"
+      responses:
+        "200":
+          description: "Ok. Show FAQ page"
+
+  /terms:
+    get:
+      operationId: R808
+      summary: "R808: Terms of Service Page"
+      description: "Display Terms of Service page. Access: PUB"
+      tags:
+        - "M08: User Profile"
+      responses:
+        "200":
+          description: "Ok. Show terms of service page"
+
+  /privacy:
+    get:
+      operationId: R809
+      summary: "R809: Privacy Policy Page"
+      description: "Display Privacy Policy page. Access: PUB"
+      tags:
+        - "M08: User Profile"
+      responses:
+        "200":
+          description: "Ok. Show privacy policy page"
+
+  /contact:
+    get:
+      operationId: R810
+      summary: "R810: Contact Page"
+      description: "Display Contact page with form and information. Access: PUB"
+      tags:
+        - "M08: User Profile"
+      responses:
+        "200":
+          description: "Ok. Show contact page"
+
   /profile/contributions:
     get:
       operationId: R804

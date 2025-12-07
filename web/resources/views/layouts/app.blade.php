@@ -112,7 +112,7 @@
                                         My Campaigns
 
                                     </a>
-                                    <a href="#"
+                                    <a href="{{ route('profile.contributions.show') }}"
                                         class="px-4 py-2 text-sm hover:bg-gray-100 flex flex-row items-center justify-center gap-2">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -259,7 +259,7 @@
                             </svg>
                             My Campaigns
                         </a>
-                        <a href="#" class="text-sm font-semibold hover:text-lime-200 flex items-center gap-2">
+                        <a href="{{ route('profile.contributions.show') }}" class="text-sm font-semibold hover:text-lime-200 flex items-center gap-2">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                                 class="w-4 h-4">

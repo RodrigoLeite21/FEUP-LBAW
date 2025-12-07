@@ -24,9 +24,6 @@ use App\Models\User;
 
 class CampaignController extends Controller
 {
-    /**
-     * Home page + search.
-     */
     public function index(Request $request)
     {
         $request->validate([
@@ -57,9 +54,6 @@ class CampaignController extends Controller
         ));
     }
 
-    /**
-     * API endpoint for campaigns (AJAX support).
-     */
     public function api(Request $request)
     {
         $request->validate([
@@ -74,7 +68,6 @@ class CampaignController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        // Render campaigns grid HTML
         $campaignsHtml = '';
         if ($campaigns->count() > 0) {
             foreach ($campaigns as $campaign) {
@@ -84,7 +77,6 @@ class CampaignController extends Controller
             $campaignsHtml = '<div class="col-span-full text-left text-gray-500 text-sm"><p>No results match your filters, try adjusting them.</p></div>';
         }
 
-        // Render pagination HTML
         $paginationHtml = $campaigns->links('vendor.pagination.tailwind')->toHtml();
 
         return response()->json([
@@ -94,9 +86,6 @@ class CampaignController extends Controller
         ]);
     }
 
-    /**
-     * Shared query builder for campaigns filtering.
-     */
     private function getCampaignsQuery(Request $request)
     {
         $search = $request->search;
@@ -160,18 +149,12 @@ class CampaignController extends Controller
         return view('pages.campaigns.show', compact('campaign', 'hasPendingRequest'));
     }
 
-    /**
-     * Show create form.
-     */
     public function create()
     {
         $categories = Category::orderBy('name')->get();
         return view('pages.campaigns.create', compact('categories'));
     }
 
-    /**
-     * Store new campaign.
-     */
     public function store(StoreCampaignRequest $request)
     {
         DB::beginTransaction();
@@ -216,7 +199,6 @@ class CampaignController extends Controller
 
         } catch (\Throwable $e) {
             DB::rollBack();
-            // Log full exception for debugging
             error_log('Campaign creation failed: '.$e->getMessage());
             
             return redirect()->back()
@@ -225,9 +207,6 @@ class CampaignController extends Controller
         }
     }
 
-    /**
-     * Edit form.
-     */
     public function edit(Campaign $campaign)
     {
         $this->authorize('update', $campaign);
@@ -236,9 +215,6 @@ class CampaignController extends Controller
         return view('pages.campaigns.edit', compact('campaign', 'categories'));
     }
 
-    /**
-     * Update campaign.
-     */
     public function update(Request $request, Campaign $campaign)
     {
         $this->authorize('update', $campaign);

@@ -16,7 +16,7 @@ Route::get('/', [CampaignController::class, 'index'])->name('home');
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [LoginController::class, 'authenticate'])->name('login.authenticate');
-    
+
     Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
     Route::post('/register', [RegisterController::class, 'register'])->name('register.store');
 });
@@ -38,7 +38,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/campaigns/{campaign}/edit', [CampaignController::class, 'edit'])->name('campaigns.edit');
     Route::put('/campaigns/{campaign}', [CampaignController::class, 'update'])->name('campaigns.update');
     Route::delete('/campaigns/{campaign}', [CampaignController::class, 'destroy'])->name('campaigns.destroy');
-    
+
     Route::post('/campaigns/{campaign}/updates', [CampaignController::class, 'createUpdate'])
         ->name('campaigns.updates.store');
 
@@ -50,15 +50,15 @@ Route::middleware('auth')->group(function () {
         ->name('campaigns.follow');
     Route::delete('/campaigns/{campaign}/follow', [FollowController::class, 'unfollow'])
         ->name('campaigns.unfollow');
-    
+
     Route::post('/campaigns/{campaign}/request-manager', [CampaignController::class, 'requestManager'])
         ->name('campaigns.request-manager');
-    
+
     Route::post('/campaigns/{campaign}/manager-requests/{user}/accept', [CampaignController::class, 'acceptManagerRequest'])
         ->name('campaigns.manager-requests.accept');
     Route::post('/campaigns/{campaign}/manager-requests/{user}/reject', [CampaignController::class, 'rejectManagerRequest'])
         ->name('campaigns.manager-requests.reject');
-    
+
     Route::post('/campaigns/{campaign}/comments', [CampaignController::class, 'storeComment'])
         ->name('campaigns.comments.store');
     Route::put('/comments/{comment}', [CampaignController::class, 'updateComment'])
@@ -78,15 +78,20 @@ Route::middleware('auth')->prefix('profile')->group(function () {
     Route::get('/', [ProfileController::class, 'show'])->name('profile.show');
     Route::get('/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/contributions',[ProfileController::class,'contributions'])->name('profile.contributions.show');
 });
 
 Route::prefix('api')->group(function () {
     Route::get('/campaigns', [CampaignController::class, 'api'])->name('api.campaigns.index');
-    
+
     Route::middleware('auth')->prefix('notifications')->group(function () {
         Route::get('/', [NotificationController::class, 'index'])->name('api.notifications.index');
         Route::post('/{id}/read', [NotificationController::class, 'markAsRead'])->name('api.notifications.read');
         Route::post('/read-all', [NotificationController::class, 'markAllAsRead'])->name('api.notifications.readAll');
         Route::delete('/{id}', [NotificationController::class, 'destroy'])->name('api.notifications.destroy');
+    });
+
+    Route::middleware('auth')->prefix('contributions')->group(function () {
+        Route::get('/', [ContributionController::class, 'index'])->name('api.contributions.index');
     });
 });

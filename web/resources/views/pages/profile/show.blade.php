@@ -25,8 +25,11 @@
             </div>
         </div>
 
-        <!-- Edit Button -->
-        <div class="flex justify-end mt-6">
+        <div class="flex justify-between items-center mt-6 gap-4">
+            <a href="{{ route('profile.contributions.show') }}"
+               class="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-medium text-sm rounded-lg hover:bg-gray-50 transition-colors shadow-sm">
+                View Contributions
+            </a>
             <a href="{{ route('profile.edit') }}"
                class="px-6 py-2.5 bg-green-800 text-white font-medium text-sm rounded-lg hover:bg-green-900 transition-colors shadow-sm">
                 Edit Profile

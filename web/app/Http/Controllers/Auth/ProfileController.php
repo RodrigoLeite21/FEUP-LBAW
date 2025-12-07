@@ -54,5 +54,17 @@ class ProfileController extends Controller
         return redirect()->route('profile.edit')
                          ->with('status', 'Profile updated successfully!');
     }
+
+    public function contributions(Request $request)
+    {
+        $user = Auth::user();
+        
+        $contributions = $user->contributions()
+            ->with(['campaign.mediaItems', 'refund'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return view('pages.profile.contributions', compact('contributions'));
+    }
 }
 

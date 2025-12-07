@@ -1057,3 +1057,52 @@ paths:
           description: "Ok. Show edit profile form"
         "302":
           description: "Redirect to login if not authenticated"
+
+  /profile/contributions:
+    get:
+      operationId: R804
+      summary: "R804: View Contribution History"
+      description: "Show user's contribution history with refund status. Access: USR"
+      tags:
+        - "M08: User Profile"
+      responses:
+        "200":
+          description: "Ok. Show contribution history"
+        "302":
+          description: "Redirect to login if not authenticated"
+
+  /api/contributions:
+    get:
+      operationId: R805
+      summary: "R805: Get User Contributions (API)"
+      description: "AJAX endpoint for user contributions. Access: USR"
+      tags:
+        - "M08: User Profile"
+      responses:
+        "200":
+          description: "Ok. Returns contributions with refund data"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    campaign_id:
+                      type: integer
+                    amount:
+                      type: number
+                    is_anonymous:
+                      type: boolean
+                    created_at:
+                      type: string
+                      format: date-time
+                    refund:
+                      type: object
+                      nullable: true
+                    campaign:
+                      type: object
+        "401":
+          description: "Unauthorized"

@@ -42,11 +42,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/campaigns/{campaign}/updates', [CampaignController::class, 'createUpdate'])
         ->name('campaigns.updates.store');
 
-    Route::post('/campaigns/team', [CampaignController::class, 'manage.team'])->name('campaigns.manage.team');
-    Route::delete('/campaigns/{campaign}/managers/{user}', [CampaignController::class, 'campaigns.managers.remove'])
-        ->name('campaigns.managers.remove');
+    Route::post('/campaigns/{campaign}/team', [CampaignController::class, 'manageTeam'])->name('campaigns.manage.team');
 
-    Route::get('/search-users', [CampaignController::class, 'user_search'])->name('campaigns.users.search');
+    Route::get('/search-users', [CampaignController::class, 'userSearch'])->name('campaigns.users.search');
     
     Route::post('/campaigns/{campaign}/follow', [FollowController::class, 'follow'])
         ->name('campaigns.follow');

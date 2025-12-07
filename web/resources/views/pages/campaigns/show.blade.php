@@ -79,6 +79,9 @@
                             @if (auth()->user()->isCreator($campaign))
                                 @if($otherManagers->count() > 0)
                                     <div class="flex items-center gap-3 mb-4 lg:mb-0 lg:ml-4 col-span-full">
+                                        <span class="text-sm text-gray-600 mr-2">
+                                            <strong>Managers</strong>
+                                        </span>
                                         <div class="flex items-center -space-x-2 ml-2">
                                             @foreach($otherManagers as $manager)
                                                 @if($manager->profilePicture)
@@ -121,14 +124,12 @@
                                             @csrf
                                             <div class="mb-4 relative">
                                                 <input type="text" id="user_search" name="user_search" placeholder="Add a manager" class="w-full p-2 border border-gray-300 rounded">
-                                                <div id="user_search_results" class="absolute left-0 right-0 bg-white border border-gray-300 rounded mt-1 max-h-48 overflow-y-auto z-10 w-full">
-                                                    <p>Searching...</p>
-                                                </div>
+                                                <div id="user_search_results" class="absolute left-0 right-0 bg-white border border-gray-300 rounded mt-1 max-h-48 overflow-y-auto z-10 w-full"></div>
                                             </div>
                                             <div class="mb-4">
                                                 <div id="managers_list" class="flex flex-wrap gap-3">
                                                     @forelse ($otherManagers as $manager)
-                                                        <div class="manager-item flex flex-col items-center p-2 border border-gray-200 rounded w-24"
+                                                        <div class="manager-item flex flex-col items-center p-2 border border-gray-200 rounded w-26"
                                                             data-user-id="{{ $manager->id }}" data-user-name="{{ $manager->name }}"
                                                             data-profile-url="{{ $manager->profilePicture ? asset('storage/' . $manager->profilePicture->relative_path) : '' }}">
                                                             @if($manager->profilePicture)
@@ -157,9 +158,11 @@
 
                                                 <div id="managersHiddenInputs"></div>
                                             </div>
-                                            <button type="button" class="mr-4 px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors"
-                                                onclick="closeModal('manage-team-modal-{{ $campaign->id }}')">Cancel</button>
-                                            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">Save Changes</button>
+                                            <div class="flex justify-end gap-2">
+                                                <button type="button" class="mr-4 px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors"
+                                                    onclick="closeModal('manage-team-modal-{{ $campaign->id }}')">Cancel</button>
+                                                <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">Save Changes</button>
+                                            </div>
                                         </form>
                                         <script src="{{ asset('js/managers_team.js') }}" defer></script>
                                     </div>

@@ -727,12 +727,21 @@ class CampaignController extends Controller
             ->with('success', 'Comment deleted successfully.');
     }
 
-    public function user_search(Request $request)
+    public function userSearch(Request $request)
     {
         $query = $request->input('query');
+        $exclude = json_decode($request->input('exclude', '[]'), true);
 
-        $users = User::where('name', 'like', '%' . $query . '%')
-            ->orWhere('username', 'like', '%' . $query . '%')
+        $exclude[] = $request->user()->id;
+
+        $lowerq = mb_strtolower($query);
+
+        $users = User::where(function($q) use ($lowerq) {
+                $q->whereRaw('LOWER(name) LIKE ?', "%{$lowerq}%")
+                ->orWhereRaw('LOWER(username) LIKE ?', "%{$lowerq}%");
+            })
+            ->whereNotIn('id', $exclude)
+            ->where('is_admin', false)
             ->limit(10)
             ->with('profilePicture')
             ->get()
@@ -740,11 +749,65 @@ class CampaignController extends Controller
                 return [
                     'id' => $u->id,
                     'name' => $u->name,
-                    'username' => $u->username ?? null,
+                    'username' => $u->username,
                     'profile_url' => $u->profilePicture ? Storage::url($u->profilePicture->relative_path) : null,
                 ];
             });
 
         return response()->json($users);
+    }
+
+    public function manageTeam(Request $request, Campaign $campaign)
+    {
+        $this->authorize('manageTeam', $campaign);
+
+        $request->validate([
+            'listed_managers_ids' => ['nullable', 'array'],
+            'listed_managers_ids.*' => ['integer', 'exists:users,id'],
+        ]);
+
+        DB::beginTransaction();
+
+        try {
+            $newList = $request->input('listed_managers_ids', []);
+
+            if (!in_array($campaign->creator_id, $newList, true)) {
+                $newList[] = $campaign->creator_id;
+            }
+
+            $existing = $campaign->managers()->pluck('user_id')->map(fn($v) => (int)$v)->all();
+
+            $add = array_diff($newList, $existing);
+            foreach ($add as $userId) {
+                if (!$campaign->managers()->where('user_id', $userId)->exists()) {
+                    CampaignManager::create([
+                        'campaign_id' => $campaign->id,
+                        'user_id' => $userId,
+                        'is_creator' => false,
+                    ]);
+                }
+            }
+
+            $remove = array_diff($existing, $newList);
+            if (!empty($remove)) {
+                $campaign->managers()
+                    ->whereIn('user_id', $remove)
+                    ->where('is_creator', false)
+                    ->delete();
+            }
+
+        DB::commit();
+
+        }
+        catch (\Throwable $e) {
+            DB::rollBack();
+
+            return redirect()->back()
+                ->withErrors(['team_error' => 'Could not update campaign team. Please try again.'])
+                ->withInput();
+        }
+
+        return redirect()->route('campaigns.show', $campaign)
+            ->withSuccess('Campaign team updated successfully!');        
     }
 }

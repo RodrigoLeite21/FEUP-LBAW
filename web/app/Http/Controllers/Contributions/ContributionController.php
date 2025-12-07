@@ -14,12 +14,11 @@ class ContributionController extends Controller
     {
         $contributions = Auth::user()
             ->contributions()
+            ->with(['campaign', 'refund'])
             ->orderBy('created_at', 'desc')
-            ->orderBy('id', 'desc');
+            ->get();
 
-        return response()->json([
-            'contributions' => $contributions
-        ]);
+        return response()->json($contributions);
     }
     public function create($campaignId)
     {

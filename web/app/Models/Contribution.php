@@ -18,6 +18,11 @@ class Contribution extends Model
 
     public $timestamps = false;
 
+    protected $casts = [
+        'created_at' => 'datetime',
+        'is_anonymous' => 'boolean',
+    ];
+
     public function campaign()
     {
         return $this->belongsTo(Campaign::class);

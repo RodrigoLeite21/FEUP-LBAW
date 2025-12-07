@@ -55,8 +55,16 @@ class ProfileController extends Controller
                          ->with('status', 'Profile updated successfully!');
     }
 
-    public function contributions(Request $request){
-        return view('pages.profile.contributions.show');
+    public function contributions(Request $request)
+    {
+        $user = Auth::user();
+        
+        $contributions = $user->contributions()
+            ->with(['campaign.mediaItems', 'refund'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return view('pages.profile.contributions', compact('contributions'));
     }
 }
 

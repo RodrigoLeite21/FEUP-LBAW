@@ -10,38 +10,66 @@
         </div>
     @endif
 
-    <form method="post" action="{{ route('profile.update') }}" class="bg-white border border-gray-300 shadow rounded-lg p-8">
+    <form method="post" action="{{ route('profile.update') }}" class="bg-white border border-gray-300 shadow rounded-lg p-8" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
+        <div class="flex gap-3 mb-6 items-center">
+
+            <div class="w-1/3 flex items-center">
+                <label for="picture" class="relative inline-block cursor-pointer group w-full flex items-center justify-center">
+                    <input type="file" id="picture" name="picture" class="sr-only" accept="image/*">
+                    @if(!empty($user->profilePicture) && !empty($user->profilePicture->relative_path))
+                        <div class="w-full max-w-[350px] aspect-square overflow-hidden rounded-full border-4 border-gray-100 shadow-sm">
+                            <img src="{{ asset('storage/' . $user->profilePicture->relative_path) }}"
+                                 alt="{{ $user->name }}"
+                                 class="w-full h-full object-cover">
+                        </div>
+                    @else
+                        <div class="w-full max-w-[350px] aspect-square rounded-full bg-gray-200 flex items-center justify-center border-4 border-gray-100 shadow-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                    @endif
+
+                    <p class="absolute left-0 right-0 bottom-0 m-0 px-3 py-2 bg-green-600 text-white text-sm text-center rounded-b-full opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+                        Click to upload a new profile picture
+                    </p>
+                </label>
+            </div>
+
+            <div class="space-y-6 w-2/3">
+                <!-- Name -->
+                <div>
+                    <label for="name" class="block text-sm font-semibold text-gray-700 mb-2">Name</label>
+                    <input id="name" name="name" type="text" 
+                        class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-800 focus:border-transparent transition-shadow"
+                        value="{{ old('name', $user->name) }}" required>
+                    @error('name') <span class="text-sm text-red-600 mt-1 block">{{ $message }}</span> @enderror
+                </div>
+
+                <!-- Username -->
+                <div>
+                    <label for="username" class="block text-sm font-semibold text-gray-700 mb-2">Username</label>
+                    <input id="username" name="username" type="text" 
+                        class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-800 focus:border-transparent transition-shadow"
+                        value="{{ old('username', $user->username) }}" required>
+                    @error('username') <span class="text-sm text-red-600 mt-1 block">{{ $message }}</span> @enderror
+                </div>
+
+                <!-- Email -->
+                <div>
+                    <label for="email" class="block text-sm font-semibold text-gray-700 mb-2">Email</label>
+                    <input id="email" name="email" type="email" 
+                        class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-800 focus:border-transparent transition-shadow"
+                        value="{{ old('email', $user->email) }}" required>
+                    @error('email') <span class="text-sm text-red-600 mt-1 block">{{ $message }}</span> @enderror
+                </div>
+            </div>
+        </div>
+
         <div class="space-y-6">
-            <!-- Name -->
-            <div>
-                <label for="name" class="block text-sm font-semibold text-gray-700 mb-2">Name</label>
-                <input id="name" name="name" type="text" 
-                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-800 focus:border-transparent transition-shadow"
-                    value="{{ old('name', $user->name) }}" required>
-                @error('name') <span class="text-sm text-red-600 mt-1 block">{{ $message }}</span> @enderror
-            </div>
-
-            <!-- Username -->
-            <div>
-                <label for="username" class="block text-sm font-semibold text-gray-700 mb-2">Username</label>
-                <input id="username" name="username" type="text" 
-                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-800 focus:border-transparent transition-shadow"
-                    value="{{ old('username', $user->username) }}" required>
-                @error('username') <span class="text-sm text-red-600 mt-1 block">{{ $message }}</span> @enderror
-            </div>
-
-            <!-- Email -->
-            <div>
-                <label for="email" class="block text-sm font-semibold text-gray-700 mb-2">Email</label>
-                <input id="email" name="email" type="email" 
-                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-800 focus:border-transparent transition-shadow"
-                    value="{{ old('email', $user->email) }}" required>
-                @error('email') <span class="text-sm text-red-600 mt-1 block">{{ $message }}</span> @enderror
-            </div>
-
             <!-- New Password -->
             <div>
                 <label for="password" class="block text-sm font-semibold text-gray-700 mb-2">New Password</label>

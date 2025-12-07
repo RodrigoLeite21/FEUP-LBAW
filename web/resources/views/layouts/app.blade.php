@@ -47,9 +47,9 @@
                                     <path d="M3 4h8" />
                                 </svg></a>
                         </p>
-                        <p class="text-sm font-bold uppercase hover:animate-pulse"><a href="#">Contact Us</a></p>
-                        <p class="text-sm font-bold uppercase hover:animate-pulse"><a href="#">FAQ</a></p>
-                        <p class="text-sm font-bold uppercase hover:animate-pulse"><a href="#">About Us</a></p>
+                        <p class="text-sm font-bold uppercase hover:animate-pulse"><a href="{{ route('faq') }}">FAQ</a></p>
+                        <p class="text-sm font-bold uppercase hover:animate-pulse"><a href="{{ route('contact') }}">Contact Us</a></p>
+                        <p class="text-sm font-bold uppercase hover:animate-pulse"><a href="{{route("about")}}">About Us</a></p>
                         <div class="w-px bg-white h-6"></div>
                         @unless (Request::is('/'))
                             <form method="get" action="{{ route('home') }}"
@@ -228,9 +228,9 @@
                         </svg>
                         Fundraise
                     </a>
-                    <a href="#" class="text-sm font-bold uppercase hover:text-lime-200">Contact Us</a>
-                    <a href="#" class="text-sm font-bold uppercase hover:text-lime-200">FAQ</a>
-                    <a href="#" class="text-sm font-bold uppercase hover:text-lime-200">About Us</a>
+                    <a href="{{ route("contact") }}" class="text-sm font-bold uppercase hover:text-lime-200">Contact Us</a>
+                    <a href="{{ route("faq") }}" class="text-sm font-bold uppercase hover:text-lime-200">FAQ</a>
+                    <a href="{{ route("about") }}" class="text-sm font-bold uppercase hover:text-lime-200">About Us</a>
 
                     <div class="w-full h-px bg-green-900/50 mb-2"></div>
 
@@ -334,9 +334,8 @@
                     <h3 class="text-sm font-bold uppercase mb-3">Explore</h3>
                     <ul class="flex flex-col gap-2 text-sm text-green-100">
                         <li><a href="{{ route('campaigns.create') }}" class="hover:text-white">Fundraise</a></li>
-                        <li><a href="#" class="hover:text-white">FAQ</a></li>
-                        <li><a href="#" class="hover:text-white">Contact Us</a></li>
-                        <li><a href="#" class="hover:text-white">About Us</a></li>
+                        <li><a href="{{ route("faq") }}" class="hover:text-white">FAQ</a></li>
+                        <li><a href="{{ route("about") }}" class="hover:text-white">About Us</a></li>
                     </ul>
                 </div>
 
@@ -344,9 +343,9 @@
                 <div>
                     <h3 class="text-sm font-bold uppercase mb-3">Legal</h3>
                     <ul class="flex flex-col gap-2 text-sm text-green-100">
-                        <li><a href="#" class="hover:text-white">Terms of Service</a></li>
-                        <li><a href="#" class="hover:text-white">Privacy Policy</a></li>
-                        <li><a href="#" class="hover:text-white">Cookies</a></li>
+                        <li><a href="{{ route('terms') }}" class="hover:text-white">Terms of Service</a></li>
+                        <li><a href="{{ route('privacy') }}" class="hover:text-white">Privacy Policy</a></li>
+                        <li><a href="{{ route('contact') }}" class="hover:text-white">Contact</a></li>
                     </ul>
                 </div>
 

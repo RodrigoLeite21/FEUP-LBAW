@@ -33,6 +33,7 @@
                 </h1>
                 <div class="flex flex-row items-center gap-4 justify-start">
                     <div class="md:flex hidden flex-row items-center gap-4 justify-start">
+                        @if (!auth()->user() || !auth()->user()->is_admin)
                         <p class="text-sm font-bold uppercase hover:animate-pulse">
                             <a class="flex flex-row items-center justify-center gap-2"
                                 href="{{ route('campaigns.create') }}">Fundraise <svg xmlns="http://www.w3.org/2000/svg"
@@ -47,6 +48,7 @@
                                     <path d="M3 4h8" />
                                 </svg></a>
                         </p>
+                        @endif
                         <p class="text-sm font-bold uppercase hover:animate-pulse"><a href="{{ route('faq') }}">FAQ</a></p>
                         <p class="text-sm font-bold uppercase hover:animate-pulse"><a href="{{ route('contact') }}">Contact Us</a></p>
                         <p class="text-sm font-bold uppercase hover:animate-pulse"><a href="{{route("about")}}">About Us</a></p>
@@ -96,6 +98,7 @@
                                         Profile
 
                                     </a>
+                                    @if (auth()->user() && !auth()->user()->is_admin)
                                     <a href="#"
                                         class="px-4 py-2 text-sm hover:bg-gray-100 flex flex-row items-center justify-center gap-2">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
@@ -128,6 +131,18 @@
                                         My Contributions
 
                                     </a>
+                                    @else
+                                    <a href="{{ route('admin.show') }}"
+                                        class="px-4 py-2 text-sm hover:bg-gray-100 flex flex-row items-center justify-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            class="lucide lucide-shield w-4 h-4">
+                                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                        </svg>
+                                        Administration
+                                    </a>
+                                    @endif
 
 
                                     <form method="POST" action="{{ route('logout') }}">
@@ -153,7 +168,7 @@
                             @if (!Request::is('login') && !Request::is('register'))
                                 <a href="{{ route('login') }}"
                                     class="px-4 py-1.5 bg-white text-green-700 font-semibold text-sm rounded-full shadow-sm 
-                                                                                                                                                                                              hover:bg-transparent hover:outline-2 hover:outline-white hover:text-white transition">
+                                    hover:bg-transparent hover:outline-2 hover:outline-white hover:text-white transition">
                                     Log in / Sign up
                                 </a>
                             @endif
@@ -214,6 +229,7 @@
             <!-- Mobile Menu -->
             <div id="mobileMenu" class="hidden md:hidden bg-green-800 w-full border-t border-green-900">
                 <div class="flex flex-col py-4 px-4 space-y-3">
+                    @if (!auth()->user() || !auth()->user()->is_admin)
                     <a href="{{ route('campaigns.create') }}"
                         class="text-sm font-bold uppercase hover:text-lime-200 flex items-center gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
@@ -228,6 +244,7 @@
                         </svg>
                         Fundraise
                     </a>
+                    @endif
                     <a href="{{ route("contact") }}" class="text-sm font-bold uppercase hover:text-lime-200">Contact Us</a>
                     <a href="{{ route("faq") }}" class="text-sm font-bold uppercase hover:text-lime-200">FAQ</a>
                     <a href="{{ route("about") }}" class="text-sm font-bold uppercase hover:text-lime-200">About Us</a>
@@ -333,8 +350,8 @@
                 <div>
                     <h3 class="text-sm font-bold uppercase mb-3">Explore</h3>
                     <ul class="flex flex-col gap-2 text-sm text-green-100">
-                        <li><a href="{{ route('campaigns.create') }}" class="hover:text-white">Fundraise</a></li>
                         <li><a href="{{ route("faq") }}" class="hover:text-white">FAQ</a></li>
+                        <li><a href="{{ route("contact") }}" class="hover:text-white">Contact Us</a></li>
                         <li><a href="{{ route("about") }}" class="hover:text-white">About Us</a></li>
                     </ul>
                 </div>

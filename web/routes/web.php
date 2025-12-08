@@ -11,6 +11,7 @@ use App\Http\Controllers\Campaigns\CampaignController;
 use App\Http\Controllers\Contributions\ContributionController;
 use App\Http\Controllers\Notifications\NotificationController;
 use App\Http\Controllers\StaticPageController;
+use App\Http\Controllers\AdminController;
 
 Route::get('/', [CampaignController::class, 'index'])->name('home');
 Route::get('/about', [StaticPageController::class, 'about'])->name('about');
@@ -71,6 +72,14 @@ Route::middleware('auth')->group(function () {
         ->name('comments.update');
     Route::delete('/comments/{comment}', [CampaignController::class, 'destroyComment'])
         ->name('comments.destroy');
+});
+
+Route::middleware('auth')->prefix('admin')->group(function () {
+    Route::get('/', [AdminController::class, 'showManagement'])->name('admin.show');
+    Route::get('/users', [AdminController::class, 'showUsersManagement'])->name('admin.users');
+    Route::post('/users/{user}/toggle-ban', [AdminController::class, 'toggleBanUser'])->name('admin.users.toggleBan');
+    Route::get('/campaigns', [AdminController::class, 'showCampaignsManagement'])->name('admin.campaigns');
+    Route::get('/reports', [AdminController::class, 'showReportsManagement'])->name('admin.reports');
 });
 
 Route::middleware('auth')->group(function () {

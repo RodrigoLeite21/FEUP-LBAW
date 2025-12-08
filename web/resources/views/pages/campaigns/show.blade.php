@@ -517,7 +517,7 @@
         </div>
     </div>
 @endsection
-
+<script src="{{ asset('js/modal.js') }}" defer></script>
 <script src="{{ asset('js/campaign_page.js') }}" defer></script>
 <script>
 const campaignId = {{ $campaign->id }};

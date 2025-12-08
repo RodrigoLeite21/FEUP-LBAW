@@ -10,6 +10,7 @@ use App\Http\Controllers\Campaigns\FollowController;
 use App\Http\Controllers\Campaigns\CampaignController;
 use App\Http\Controllers\Contributions\ContributionController;
 use App\Http\Controllers\Notifications\NotificationController;
+use App\Http\Controllers\Reports\ReportController;
 use App\Http\Controllers\StaticPageController;
 use App\Http\Controllers\AdminController;
 
@@ -110,4 +111,12 @@ Route::prefix('api')->group(function () {
     Route::middleware('auth')->prefix('contributions')->group(function () {
         Route::get('/', [ContributionController::class, 'index'])->name('api.contributions.index');
     });
+});
+
+Route::middleware(['auth'])->group(function () {
+    Route::post('/reports/campaign/{campaign}', [ReportController::class, 'storeCampaign'])
+        ->name('reports.campaign.store');
+
+    Route::post('/reports/comment/{comment}', [ReportController::class, 'storeComment'])
+        ->name('reports.comment.store');
 });

@@ -80,6 +80,10 @@
         Route::get('/users', [AdminController::class, 'showUsersManagement'])->name('admin.users');
         Route::post('/users/{user}/toggle-ban', [AdminController::class, 'toggleBanUser'])->name('admin.users.toggleBan');
         Route::get('/campaigns', [AdminController::class, 'showCampaignsManagement'])->name('admin.campaigns');
+        Route::post('/campaigns/{campaign}/suspend', [AdminController::class, 'suspendCampaign'])->name('admin.campaigns.suspend');
+        Route::post('/campaigns/{campaign}/activate', [AdminController::class, 'activateCampaign'])->name('admin.campaigns.activate');
+        Route::post('/campaigns/{campaign}/cancel-refund', [AdminController::class, 'cancelAndRefundCampaign'])->name('admin.campaigns.cancelRefund');
+        Route::delete('/campaigns/{campaign}', [AdminController::class, 'deleteCampaign'])->name('admin.campaigns.delete');
         Route::get('/reports', [AdminController::class, 'showReportsManagement'])->name('admin.reports');
     
         Route::post('/reports/{report}/delete-comment', [AdminController::class, 'deleteCommentFromReport'])

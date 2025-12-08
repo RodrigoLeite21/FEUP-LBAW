@@ -99,6 +99,74 @@ class AdminController extends Controller
         $report->save();
     
         return back()->with('status', 'Report dismissed.');
-    }    
+    }
+
+    public function showCampaignsManagement()
+    {
+        $this->authorize('adminAccess', auth()->user());
+
+        $campaigns = Campaign::with(['creator', 'category', 'contributions'])
+            ->withCount('contributions')
+            ->orderBy('created_at', 'desc')
+            ->paginate(15);
+
+        return view('pages.admin.campaigns', compact('campaigns'));
+    }
+
+    public function suspendCampaign(Campaign $campaign)
+    {
+        $this->authorize('adminAccess', auth()->user());
+
+        $campaign->status = 'suspended';
+        $campaign->save();
+
+        return back()->with('status', 'Campaign suspended successfully.');
+    }
+
+    public function activateCampaign(Campaign $campaign)
+    {
+        $this->authorize('adminAccess', auth()->user());
+
+        $campaign->status = 'active';
+        $campaign->save();
+
+        return back()->with('status', 'Campaign activated successfully.');
+    }
+
+    public function cancelAndRefundCampaign(Campaign $campaign)
+    {
+        $this->authorize('adminAccess', auth()->user());
+
+        $contributions = $campaign->contributions()->get();
+
+        foreach ($contributions as $contribution) {
+            if (!$contribution->refund) {
+                \App\Models\Refund::create([
+                    'refund_amount' => $contribution->amount,
+                    'user_id' => $contribution->user_id,
+                    'contribution_id' => $contribution->id,
+                    'created_at' => now(),
+                ]);
+            }
+        }
+
+        $campaign->status = 'canceled';
+        $campaign->save();
+
+        return redirect()->route('admin.campaigns')->with('status', 'Campaign canceled and all contributions refunded successfully.');
+    }
+
+    public function deleteCampaign(Campaign $campaign)
+    {
+        $this->authorize('adminAccess', auth()->user());
+
+        if ($campaign->contributions()->count() > 0) {
+            return back()->withErrors(['delete' => 'Cannot delete campaign with existing contributions. Please refund all contributions first.']);
+        }
+
+        $campaign->delete();
+
+        return redirect()->route('admin.campaigns')->with('status', 'Campaign deleted successfully.');
+    }
 }
 

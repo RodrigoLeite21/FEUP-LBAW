@@ -27,6 +27,8 @@ tags:
     description: "Admin panel endpoints"
   - name: "M08: User Profile"
     description: "User profile management endpoints"
+  - name: "M09: Static Pages"
+    description: "Public informational pages"
 
 #============================================
 # M01: AUTHENTICATION
@@ -1062,61 +1064,6 @@ paths:
         "302":
           description: "Redirect to login if not authenticated"
 
-  /about:
-    get:
-      operationId: R806
-      summary: "R806: About Page"
-      description: "Display About Us page. Access: PUB"
-      tags:
-        - "M08: User Profile"
-      responses:
-        "200":
-          description: "Ok. Show about page"
-
-  /faq:
-    get:
-      operationId: R807
-      summary: "R807: FAQ Page"
-      description: "Display Frequently Asked Questions page. Access: PUB"
-      tags:
-        - "M08: User Profile"
-      responses:
-        "200":
-          description: "Ok. Show FAQ page"
-
-  /terms:
-    get:
-      operationId: R808
-      summary: "R808: Terms of Service Page"
-      description: "Display Terms of Service page. Access: PUB"
-      tags:
-        - "M08: User Profile"
-      responses:
-        "200":
-          description: "Ok. Show terms of service page"
-
-  /privacy:
-    get:
-      operationId: R809
-      summary: "R809: Privacy Policy Page"
-      description: "Display Privacy Policy page. Access: PUB"
-      tags:
-        - "M08: User Profile"
-      responses:
-        "200":
-          description: "Ok. Show privacy policy page"
-
-  /contact:
-    get:
-      operationId: R810
-      summary: "R810: Contact Page"
-      description: "Display Contact page with form and information. Access: PUB"
-      tags:
-        - "M08: User Profile"
-      responses:
-        "200":
-          description: "Ok. Show contact page"
-
   /profile/contributions:
     get:
       operationId: R804
@@ -1304,6 +1251,86 @@ paths:
         "403":
           description: "Forbidden. Not an administrator"
 
+  /admin/campaigns/{id}/suspend:
+    post:
+      operationId: R709
+      summary: "R709: Suspend Campaign"
+      description: "Suspend a campaign. Access: ADMIN"
+      tags:
+        - "M07: Administration"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "302":
+          description: "Redirect to campaigns management page"
+        "403":
+          description: "Forbidden. Not an administrator"
+
+  /admin/campaigns/{id}/activate:
+    post:
+      operationId: R710
+      summary: "R710: Activate Campaign"
+      description: "Activate a suspended campaign. Access: ADMIN"
+      tags:
+        - "M07: Administration"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "302":
+          description: "Redirect to campaigns management page"
+        "403":
+          description: "Forbidden. Not an administrator"
+
+  /admin/campaigns/{id}:
+    delete:
+      operationId: R711
+      summary: "R711: Delete Campaign"
+      description: "Delete campaign without contributions. Access: ADMIN"
+      tags:
+        - "M07: Administration"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "302":
+          description: "Redirect to campaigns management page"
+        "400":
+          description: "Bad request. Campaign has contributions"
+        "403":
+          description: "Forbidden. Not an administrator"
+
+  /admin/campaigns/{id}/cancel-refund:
+    post:
+      operationId: R712
+      summary: "R712: Cancel Campaign & Refund Contributors"
+      description: "Cancel campaign and refund all contributions. Sets campaign status to canceled and creates refund records. Campaign is kept in database for record keeping. Access: ADMIN"
+      tags:
+        - "M07: Administration"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "302":
+          description: "Redirect to campaigns management page"
+        "403":
+          description: "Forbidden. Not an administrator"
+        "404":
+          description: "Campaign not found"
+
   /admin/reports:
     get:
       operationId: R705
@@ -1373,3 +1400,62 @@ paths:
           description: "Redirect to reports page"
         "403":
           description: "Forbidden. Not an administrator"
+
+#============================================
+# M09: STATIC PAGES
+#============================================
+
+  /about:
+    get:
+      operationId: R901
+      summary: "R901: About Page"
+      description: "Display About Us page. Access: PUB"
+      tags:
+        - "M09: Static Pages"
+      responses:
+        "200":
+          description: "Ok. Show about page"
+
+  /faq:
+    get:
+      operationId: R902
+      summary: "R902: FAQ Page"
+      description: "Display Frequently Asked Questions page. Access: PUB"
+      tags:
+        - "M09: Static Pages"
+      responses:
+        "200":
+          description: "Ok. Show FAQ page"
+
+  /terms:
+    get:
+      operationId: R903
+      summary: "R903: Terms of Service Page"
+      description: "Display Terms of Service page. Access: PUB"
+      tags:
+        - "M09: Static Pages"
+      responses:
+        "200":
+          description: "Ok. Show terms of service page"
+
+  /privacy:
+    get:
+      operationId: R904
+      summary: "R904: Privacy Policy Page"
+      description: "Display Privacy Policy page. Access: PUB"
+      tags:
+        - "M09: Static Pages"
+      responses:
+        "200":
+          description: "Ok. Show privacy policy page"
+
+  /contact:
+    get:
+      operationId: R905
+      summary: "R905: Contact Page"
+      description: "Display Contact page with form and information. Access: PUB"
+      tags:
+        - "M09: Static Pages"
+      responses:
+        "200":
+          description: "Ok. Show contact page"

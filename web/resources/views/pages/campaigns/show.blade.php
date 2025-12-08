@@ -10,6 +10,27 @@
                     Created on {{ $campaign->created_at->format('F j, Y') }} •
                     Until {{ $campaign->deadline->format('F j, Y') }}
                 </h2>
+
+                {{-- Estado da campanha --}}
+                <div class="mt-1">
+                    @if ($campaign->status === 'active')
+                        <span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-800">
+                            Active
+                        </span>
+                    @elseif ($campaign->status === 'suspended')
+                        <span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-yellow-100 text-yellow-800">
+                            Suspended
+                        </span>
+                    @elseif ($campaign->status === 'completed')
+                        <span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-blue-100 text-blue-800">
+                            Completed
+                        </span>
+                    @elseif ($campaign->status === 'canceled')
+                        <span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-red-100 text-red-800">
+                            Canceled
+                        </span>
+                    @endif
+                </div>
             </div>
 
             @auth
@@ -237,11 +258,17 @@
             </div>
 
             <!-- Donate Button -->
-            @if (!auth()->check() || (auth()->check() && !auth()->user()->isManager($campaign)))
-                <a href="{{ route('contributions.create', $campaign) }}"
-                    class="w-full block text-center px-4 py-2 bg-green-800 text-lime-100 font-bold text-sm rounded-full hover:bg-transparent hover:outline-2 hover:outline-green-800 hover:text-green-800 transition-colors mb-4">
-                    Donate Now
-                </a>
+            @if ($campaign->status === 'active')
+                @if (!auth()->check() || (auth()->check() && !auth()->user()->isManager($campaign)))
+                    <a href="{{ route('contributions.create', $campaign) }}"
+                        class="w-full block text-center px-4 py-2 bg-green-800 text-lime-100 font-bold text-sm rounded-full hover:bg-transparent hover:outline-2 hover:outline-green-800 hover:text-green-800 transition-colors mb-4">
+                        Donate Now
+                    </a>
+                @endif
+            @else
+                <p class="w-full text-center px-4 py-2 mb-4 text-sm font-semibold text-yellow-700 bg-yellow-50 border border-yellow-200 rounded-full">
+                    This campaign is not active. Contributions are disabled.
+                </p>
             @endif
 
             <!-- Manager Actions -->
@@ -274,7 +301,6 @@
                             </form>
                         </div>
                     </div>
-
 
                     @if(auth()->user()->isManager($campaign))
                         @if (($campaign->raised_amount == 0.0 || $campaign->raised_amount == $campaign->goal_amount) && auth()->user()->isCreator($campaign))
@@ -312,12 +338,11 @@
                                     @else
                                         You must be the owner of the campaign to delete it.
                                     @endif
-
                                 </div>
                             </div>
                         @endif
-
                     @endif
+
                     <button
                         class="col-span-full w-full px-3 py-1.5 bg-blue-900 text-white text-sm rounded-lg hover:bg-blue-600 transition-colors"
                         onclick="openModal('campaign-update-modal-{{ $campaign->id }}')">Notify Update</button>
@@ -346,7 +371,6 @@
                         </form>
                     @endif
                 @else
-
                     <form action="{{ route('campaigns.follow', $campaign) }}" method="POST" class="mb-4">
                         @csrf
                         <button type="submit"
@@ -432,22 +456,30 @@
         <div class="w-full lg:col-span-2 order-3">
             <div class="mb-4">
                 <h2 class="text-xl font-bold">Comments</h2>
-                <p class="text-sm text-gray-600 mt-1" id="comment-count">{{ $campaign->comments->count() }} {{ $campaign->comments->count() === 1 ? 'comment' : 'comments' }}</p>
+                <p class="text-sm text-gray-600 mt-1" id="comment-count">
+                    {{ $campaign->comments->count() }} {{ $campaign->comments->count() === 1 ? 'comment' : 'comments' }}
+                </p>
             </div>
             
             @auth
-            <form id="comment-form" class="mb-6">
-                @csrf
-                <textarea id="comment-content" name="content" rows="3" 
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-800 focus:border-transparent focus:outline-none resize-none"
-                    placeholder="Write a comment..." required></textarea>
-                <div class="mt-2 flex justify-end">
-                    <button type="submit" 
-                        class="px-4 py-2 bg-green-700 text-white rounded-lg hover:bg-green-800 transition-colors">
-                        Post Comment
-                    </button>
-                </div>
-            </form>
+                @if ($campaign->status === 'active')
+                    <form id="comment-form" class="mb-6">
+                        @csrf
+                        <textarea id="comment-content" name="content" rows="3" 
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-800 focus:border-transparent focus:outline-none resize-none"
+                            placeholder="Write a comment..." required></textarea>
+                        <div class="mt-2 flex justify-end">
+                            <button type="submit" 
+                                class="px-4 py-2 bg-green-700 text-white rounded-lg hover:bg-green-800 transition-colors">
+                                Post Comment
+                            </button>
+                        </div>
+                    </form>
+                @else
+                    <p class="mb-6 text-sm text-gray-500">
+                        Comments are disabled for inactive campaigns.
+                    </p>
+                @endif
             @endauth
             
             <div id="comments-list" class="divide-y divide-gray-100">
@@ -505,37 +537,37 @@
                                     </div>
                                     <p class="text-sm text-gray-800 comment-content wrap-break-word">{{ $comment->content }}</p>
 
-                                <div class="mt-2 flex items-center gap-3">
-                                    @auth
-                                        @if($comment->user_id === auth()->id())
-                                            <form class="edit-form hidden flex-1">
-                                                @csrf
-                                                <textarea name="content" rows="3" 
-                                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-800 focus:border-transparent focus:outline-none resize-none"
-                                                    required>{{ $comment->content }}</textarea>
-                                                <div class="mt-2 flex gap-2">
-                                                    <button type="submit" 
-                                                        class="px-3 py-1 bg-green-700 text-white text-sm rounded hover:bg-green-800">
-                                                        Save
-                                                    </button>
-                                                    <button type="button" onclick="cancelEdit({{ $comment->id }})" 
-                                                        class="px-3 py-1 bg-gray-300 text-gray-700 text-sm rounded hover:bg-gray-400">
-                                                        Cancel
-                                                    </button>
-                                                </div>
-                                            </form>
-                                        @endif
+                                    <div class="mt-2 flex items-center gap-3">
+                                        @auth
+                                            @if($comment->user_id === auth()->id())
+                                                <form class="edit-form hidden flex-1">
+                                                    @csrf
+                                                    <textarea name="content" rows="3" 
+                                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-800 focus:border-transparent focus:outline-none resize-none"
+                                                        required>{{ $comment->content }}</textarea>
+                                                    <div class="mt-2 flex gap-2">
+                                                        <button type="submit" 
+                                                            class="px-3 py-1 bg-green-700 text-white text-sm rounded hover:bg-green-800">
+                                                            Save
+                                                        </button>
+                                                        <button type="button" onclick="cancelEdit({{ $comment->id }})" 
+                                                            class="px-3 py-1 bg-gray-300 text-gray-700 text-sm rounded hover:bg-gray-400">
+                                                            Cancel
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            @endif
 
-                                        {{-- Report comment --}}
-                                        <div class="ml-auto">
-                                            @include('partials.report-modal', [
-                                                'id' => 'report-comment-' . $comment->id,
-                                                'title' => 'Report comment',
-                                                'action' => route('reports.comment.store', $comment),
-                                            ])
-                                        </div>
-                                    @endauth
-                                </div>
+                                            {{-- Report comment --}}
+                                            <div class="ml-auto">
+                                                @include('partials.report-modal', [
+                                                    'id' => 'report-comment-' . $comment->id,
+                                                    'title' => 'Report comment',
+                                                    'action' => route('reports.comment.store', $comment),
+                                                ])
+                                            </div>
+                                        @endauth
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -546,6 +578,7 @@
     </div>
 @endsection
 
+<script src="{{ asset('js/modal.js') }}" defer></script>
 <script src="{{ asset('js/campaign_page.js') }}" defer></script>
 <script>
 const campaignId = {{ $campaign->id }};

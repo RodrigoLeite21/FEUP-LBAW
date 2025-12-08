@@ -19,8 +19,12 @@ tags:
     description: "Campaign contribution endpoints"
   - name: "M04: Comments"
     description: "Campaign comment endpoints"
+  - name: "M05: Reports"
+    description: "Report system endpoints"
   - name: "M06: Notifications"
     description: "User notification endpoints"
+  - name: "M07: Administration"
+    description: "Admin panel endpoints"
   - name: "M08: User Profile"
     description: "User profile management endpoints"
 
@@ -1161,3 +1165,211 @@ paths:
                       type: object
         "401":
           description: "Unauthorized"
+
+    delete:
+      operationId: R811
+      summary: "R811: Delete Profile"
+      description: "Delete user account. Access: USR"
+      tags:
+        - "M08: User Profile"
+      responses:
+        "302":
+          description: "Redirect to home after account deletion"
+        "403":
+          description: "Forbidden. Cannot delete account with active campaigns"
+
+#============================================
+# M05: REPORTS
+#============================================
+
+  /reports/campaign/{id}:
+    post:
+      operationId: R501
+      summary: "R501: Report Campaign"
+      description: "Submit a report for inappropriate campaign. Access: USR"
+      tags:
+        - "M05: Reports"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+              required:
+                - reason
+      responses:
+        "302":
+          description: "Redirect after report submission"
+        "401":
+          description: "Not authenticated"
+
+  /reports/comment/{id}:
+    post:
+      operationId: R502
+      summary: "R502: Report Comment"
+      description: "Submit a report for inappropriate comment. Access: USR"
+      tags:
+        - "M05: Reports"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+              required:
+                - reason
+      responses:
+        "302":
+          description: "Redirect after report submission"
+        "401":
+          description: "Not authenticated"
+
+#============================================
+# M07: ADMINISTRATION
+#============================================
+
+  /admin:
+    get:
+      operationId: R701
+      summary: "R701: Admin Dashboard"
+      description: "Display admin dashboard. Access: ADMIN"
+      tags:
+        - "M07: Administration"
+      responses:
+        "200":
+          description: "Ok. Show admin dashboard"
+        "403":
+          description: "Forbidden. Not an administrator"
+
+  /admin/users:
+    get:
+      operationId: R702
+      summary: "R702: Manage Users"
+      description: "List and manage all users. Access: ADMIN"
+      tags:
+        - "M07: Administration"
+      responses:
+        "200":
+          description: "Ok. Show users management page"
+        "403":
+          description: "Forbidden. Not an administrator"
+
+  /admin/users/{id}/toggle-ban:
+    post:
+      operationId: R703
+      summary: "R703: Ban/Unban User"
+      description: "Toggle user ban status. Access: ADMIN"
+      tags:
+        - "M07: Administration"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "302":
+          description: "Redirect to users page"
+        "403":
+          description: "Forbidden. Not an administrator"
+
+  /admin/campaigns:
+    get:
+      operationId: R704
+      summary: "R704: Manage Campaigns"
+      description: "List and manage all campaigns. Access: ADMIN"
+      tags:
+        - "M07: Administration"
+      responses:
+        "200":
+          description: "Ok. Show campaigns management page"
+        "403":
+          description: "Forbidden. Not an administrator"
+
+  /admin/reports:
+    get:
+      operationId: R705
+      summary: "R705: View Reports"
+      description: "List all user reports. Access: ADMIN"
+      tags:
+        - "M07: Administration"
+      responses:
+        "200":
+          description: "Ok. Show reports page"
+        "403":
+          description: "Forbidden. Not an administrator"
+
+  /admin/reports/{id}/delete-comment:
+    post:
+      operationId: R706
+      summary: "R706: Delete Reported Comment"
+      description: "Delete comment from report and mark report as reviewed. Access: ADMIN"
+      tags:
+        - "M07: Administration"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "302":
+          description: "Redirect to reports page"
+        "403":
+          description: "Forbidden. Not an administrator"
+
+  /admin/reports/{id}/ban-campaign:
+    post:
+      operationId: R707
+      summary: "R707: Suspend Reported Campaign"
+      description: "Suspend campaign from report and mark report as reviewed. Access: ADMIN"
+      tags:
+        - "M07: Administration"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "302":
+          description: "Redirect to reports page"
+        "403":
+          description: "Forbidden. Not an administrator"
+
+  /admin/reports/{id}/dismiss:
+    post:
+      operationId: R708
+      summary: "R708: Dismiss Report"
+      description: "Mark report as dismissed without taking action. Access: ADMIN"
+      tags:
+        - "M07: Administration"
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "302":
+          description: "Redirect to reports page"
+        "403":
+          description: "Forbidden. Not an administrator"

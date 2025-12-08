@@ -77,7 +77,6 @@
                     <!-- Follows filter -->
                     @auth
                         <div class="grow sm:max-w-[170px] flex flex-col gap-0.5 items-start">
-
                             <label for="follows" class="w-full cursor-pointer">
                                 <div
                                     class="w-full bg-white border border-gray-300 rounded-lg shadow flex items-center px-3 h-8
@@ -108,7 +107,6 @@
                                     >
                                 </div>
                             </label>
-
                         </div>
                     @endauth
 

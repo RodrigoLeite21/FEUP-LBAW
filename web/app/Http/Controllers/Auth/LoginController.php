@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 
+use App\Models\User;
+
 class LoginController extends Controller
 {
 
@@ -42,6 +44,13 @@ class LoginController extends Controller
             'password' => ['required'],
         ]);
 
+        // Check if the user exists and is banned before attempting authentication.
+        $user = User::where('email', $request->input('email'))->first();
+        if ($user && $user->is_banned) {
+            return back()
+                ->withErrors(['email' => 'Your account has been banned. Please contact an administrator.'])
+                ->onlyInput('email');
+        }
 
         // Attempt to authenticate and log in the user.
         if (Auth::attempt($credentials, $request->filled('remember'))) {

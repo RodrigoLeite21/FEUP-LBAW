@@ -48,7 +48,6 @@
 
             </button>
         </form>
-
     @endauth
 
     @if ($campaign->mediaItems->first())
@@ -76,7 +75,30 @@
     <div class="w-full flex flex-col items-start mt-1 gap-0.5">
         <a href="{{ route('campaigns.show', $campaign->id) }}"
             class="font-bold text-gray-900 hover:underline">{{ $campaign->title }}</a>
+
+        {{-- Estado da campanha --}}
+        <div class="mb-1">
+            @if ($campaign->status === 'active')
+                <span class="inline-block px-2 py-0.5 text-[11px] font-semibold rounded bg-green-100 text-green-800">
+                    Active
+                </span>
+            @elseif ($campaign->status === 'suspended')
+                <span class="inline-block px-2 py-0.5 text-[11px] font-semibold rounded bg-yellow-100 text-yellow-800">
+                    Suspended
+                </span>
+            @elseif ($campaign->status === 'completed')
+                <span class="inline-block px-2 py-0.5 text-[11px] font-semibold rounded bg-blue-100 text-blue-800">
+                    Completed
+                </span>
+            @elseif ($campaign->status === 'canceled')
+                <span class="inline-block px-2 py-0.5 text-[11px] font-semibold rounded bg-red-100 text-red-800">
+                    Canceled
+                </span>
+            @endif
+        </div>
+
         <p class="text-gray-600 text-sm truncate w-full mb-2">{{ $campaign->description }}</p>
+
         @php
             $progress = ($campaign->raised_amount / $campaign->goal_amount) * 100;
             $displayWidth = $progress > 0 && $progress < 3 ? 3 : $progress;
@@ -89,9 +111,11 @@
                 $barColor = 'bg-gradient-to-r from-green-500 to-green-700';
             }
         @endphp
+
         <div class="w-full flex items-center justify-start rounded-full h-3 bg-gray-300 overflow-hidden">
             <div class="h-3 transition-all {{ $barColor }}" style="width: {{ $displayWidth }}%;"></div>
         </div>
+
         <div class="w-full flex items-center justify-between gap-2 mt-1">
             @if ($campaign->raised_amount > 0)
                 <p class="inline-block text-xs font-bold text-green-800">
@@ -104,19 +128,25 @@
             @endif
 
             @auth
-                <a href="{{ route('contributions.create', $campaign->id) }}"
-                    class="inline-flex items-center gap-1 text-xs font-semibold text-green-700 hover:text-green-800 hover:underline transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                        class="lucide lucide-hand-heart-icon lucide-hand-heart w-3.5 h-3.5">
-                        <path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16" />
-                        <path
-                            d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95" />
-                        <path d="m2 15 6 6" />
-                        <path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91" />
-                    </svg>
-                    Donate
-                </a>
+                @if ($campaign->status === 'active')
+                    <a href="{{ route('contributions.create', $campaign->id) }}"
+                        class="inline-flex items-center gap-1 text-xs font-semibold text-green-700 hover:text-green-800 hover:underline transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-hand-heart-icon lucide-hand-heart w-3.5 h-3.5">
+                            <path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16" />
+                            <path
+                                d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95" />
+                            <path d="m2 15 6 6" />
+                            <path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91" />
+                        </svg>
+                        Donate
+                    </a>
+                @else
+                    <p class="text-[11px] text-gray-500 italic">
+                        Suspended – donations disabled
+                    </p>
+                @endif
             @endauth
         </div>
     </div>

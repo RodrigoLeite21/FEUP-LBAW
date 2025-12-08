@@ -78,4 +78,10 @@ class Campaign extends Model
             'user_id'
         );
     }
+
+    public function owner()
+    {
+        return $this->creator();
+    }
+
 }

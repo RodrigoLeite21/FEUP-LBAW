@@ -2,6 +2,7 @@
     @auth
         @php
             $isFollowed = Auth::user()->followedCampaigns->contains($campaign->id);
+            $isBookmarked = Auth::user()->bookmarkedCampaigns->contains($campaign->id);
         @endphp
         @if ($campaign->managers->contains('user_id', auth()->id()))
             <a href="{{ route('campaigns.edit', $campaign->id) }}"
@@ -73,8 +74,44 @@
 
     {{-- Info --}}
     <div class="w-full flex flex-col items-start mt-1 gap-0.5">
-        <a href="{{ route('campaigns.show', $campaign->id) }}"
-            class="font-bold text-gray-900 hover:underline">{{ $campaign->title }}</a>
+        <div class="w-full flex flex-row items-center justify-between gap-1">
+            <a href="{{ route('campaigns.show', $campaign->id) }}"
+                class="font-bold text-gray-900 hover:underline truncate">{{ $campaign->title }}</a>
+            @auth
+                <form method="POST"
+                    class="bookmark-form w-4 h-4 shrink-0 flex items-center justify-center"
+                    action="{{ $isBookmarked ? route('campaigns.removeBookmark', $campaign->id) : route('campaigns.bookmark', $campaign->id) }}"
+                    data-campaign-id="{{ $campaign->id }}">
+
+                    @csrf
+                    @if ($isBookmarked)
+                        @method('DELETE')
+                        <button type="submit" class="bookmark-button">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round"
+                                class="lucide lucide-bookmark-icon lucide-bookmark w-4 h-4 text-green-800 shrink-0">
+                                <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+                        </button>
+
+                        </svg>
+                    @else
+                        <button type="submit" class="bookmark-button">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                class="lucide lucide-bookmark-icon lucide-bookmark w-4 h-4 shrink-0">
+                                <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+                            </svg>
+                        </button>
+
+                    @endif
+
+
+                </form>
+            @endauth
+
+        </div>
+
 
         {{-- Estado da campanha --}}
         <div class="mb-1">

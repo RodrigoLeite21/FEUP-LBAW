@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Campaigns;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Campaign;
 
 class FollowController extends Controller
 {

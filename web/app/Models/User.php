@@ -120,9 +120,26 @@ class User extends Authenticatable
         );
     }
 
+    public function bookmarkedCampaigns()
+    {
+        return $this->belongsToMany(
+            Campaign::class,
+            'favorites',
+            'user_id',
+            'campaign_id'
+        );
+    }
+
     public function follows(Campaign $campaign): bool
     {
         return $this->followedCampaigns()
+                    ->where('campaign_id', $campaign->id)
+                    ->exists();
+    }
+
+    public function isBookmarked(Campaign $campaign): bool
+    {
+        return $this->bookmarkedCampaigns()
                     ->where('campaign_id', $campaign->id)
                     ->exists();
     }

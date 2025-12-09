@@ -34,7 +34,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     // Check if button contains text or SVG icon
                     const hasTextContent = button.textContent.trim().length > 0 && !button.querySelector('svg');
                     
-                    // Update the form method (URL stays the same for RESTful routing)
                     if (data.is_followed) {
                         // Now followed - change to DELETE method for unfollow
                         // Add DELETE method input if not exists

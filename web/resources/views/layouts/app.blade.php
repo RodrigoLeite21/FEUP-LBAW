@@ -21,6 +21,7 @@
     @auth
         <script src="{{ asset('js/notifications.js') }}" defer></script>
         <script src="{{ asset('js/follow.js') }}" defer></script>
+        <script src="{{ asset('js/bookmark.js') }}" defer></script>
     @endauth
     @stack('scripts')
 </head>
@@ -35,24 +36,27 @@
                 <div class="flex flex-row items-center gap-4 justify-start">
                     <div class="md:flex hidden flex-row items-center gap-4 justify-start">
                         @if (!auth()->user() || !auth()->user()->is_admin)
-                        <p class="text-sm font-bold uppercase hover:animate-pulse">
-                            <a class="flex flex-row items-center justify-center gap-2"
-                                href="{{ route('campaigns.create') }}">Fundraise <svg xmlns="http://www.w3.org/2000/svg"
-                                    width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                    class="lucide lucide-handshake-icon lucide-handshake w-5 h-5">
-                                    <path d="m11 17 2 2a1 1 0 1 0 3-3" />
-                                    <path
-                                        d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" />
-                                    <path d="m21 3 1 11h-2" />
-                                    <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" />
-                                    <path d="M3 4h8" />
-                                </svg></a>
-                        </p>
+                            <p class="text-sm font-bold uppercase hover:animate-pulse">
+                                <a class="flex flex-row items-center justify-center gap-2"
+                                    href="{{ route('campaigns.create') }}">Fundraise <svg xmlns="http://www.w3.org/2000/svg"
+                                        width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                        class="lucide lucide-handshake-icon lucide-handshake w-5 h-5">
+                                        <path d="m11 17 2 2a1 1 0 1 0 3-3" />
+                                        <path
+                                            d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" />
+                                        <path d="m21 3 1 11h-2" />
+                                        <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" />
+                                        <path d="M3 4h8" />
+                                    </svg></a>
+                            </p>
                         @endif
-                        <p class="text-sm font-bold uppercase hover:animate-pulse"><a href="{{ route('faq') }}">FAQ</a></p>
-                        <p class="text-sm font-bold uppercase hover:animate-pulse"><a href="{{ route('contact') }}">Contact Us</a></p>
-                        <p class="text-sm font-bold uppercase hover:animate-pulse"><a href="{{route("about")}}">About Us</a></p>
+                        <p class="text-sm font-bold uppercase hover:animate-pulse"><a href="{{ route('faq') }}">FAQ</a>
+                        </p>
+                        <p class="text-sm font-bold uppercase hover:animate-pulse"><a
+                                href="{{ route('contact') }}">Contact Us</a></p>
+                        <p class="text-sm font-bold uppercase hover:animate-pulse"><a href="{{route("about")}}">About
+                                Us</a></p>
                         <div class="w-px bg-white h-6"></div>
                         @unless (Request::is('/'))
                             <form method="get" action="{{ route('home') }}"
@@ -60,7 +64,7 @@
 
                                 <input name="search" id="search" value="{{ request('search') }}"
                                     class="lg:w-3xs w-[210px] h-8 rounded-full pl-4 text-sm bg-gray-50 
-                                                                                                                                                           focus:outline focus:outline-green-800 text-black focus:shadow"
+                                                                                                                                                                   focus:outline focus:outline-green-800 text-black focus:shadow"
                                     placeholder="Search for a campaign" />
 
                                 <button id="searchSubmitButton" type="submit"
@@ -100,6 +104,7 @@
 
                                     </a>
                                     @if (auth()->user() && !auth()->user()->is_admin)
+
                                     <a href="{{ route('profile.campaigns.show') }}"
                                         class="px-4 py-2 text-sm hover:bg-gray-100 flex flex-row items-center justify-center gap-2">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
@@ -115,34 +120,44 @@
                                         </svg>
                                         My Campaigns
 
-                                    </a>
-                                    <a href="{{ route('profile.contributions.show') }}"
-                                        class="px-4 py-2 text-sm hover:bg-gray-100 flex flex-row items-center justify-center gap-2">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            class="lucide lucide-hand-heart-icon lucide-hand-heart w-4 h-4">
-                                            <path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16" />
-                                            <path
-                                                d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95" />
-                                            <path d="m2 15 6 6" />
-                                            <path
-                                                d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91" />
-                                        </svg>
-                                        My Contributions
+                                        </a>
+                                        <a href="{{ route("profile.bookmarked.show") }}"
+                                            class="px-4 py-2 text-sm hover:bg-gray-100 flex flex-row items-center justify-center gap-2">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                class="lucide lucide-bookmark-icon lucide-bookmark w-4 h-4">
+                                                <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+                                            </svg>
+                                            My Saved Campaigns
 
-                                    </a>
+                                        </a>
+                                        <a href="{{ route('profile.contributions.show') }}"
+                                            class="px-4 py-2 text-sm hover:bg-gray-100 flex flex-row items-center justify-center gap-2">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                class="lucide lucide-hand-heart-icon lucide-hand-heart w-4 h-4">
+                                                <path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16" />
+                                                <path
+                                                    d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95" />
+                                                <path d="m2 15 6 6" />
+                                                <path
+                                                    d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91" />
+                                            </svg>
+                                            My Contributions
+
+                                        </a>
                                     @else
-                                    <a href="{{ route('admin.show') }}"
-                                        class="px-4 py-2 text-sm hover:bg-gray-100 flex flex-row items-center justify-center gap-2">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            class="lucide lucide-shield w-4 h-4">
-                                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                                        </svg>
-                                        Administration
-                                    </a>
+                                        <a href="{{ route('admin.show') }}"
+                                            class="px-4 py-2 text-sm hover:bg-gray-100 flex flex-row items-center justify-center gap-2">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                stroke-linejoin="round" class="lucide lucide-shield w-4 h-4">
+                                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                            </svg>
+                                            Administration
+                                        </a>
                                     @endif
 
 
@@ -169,7 +184,7 @@
                             @if (!Request::is('login') && !Request::is('register'))
                                 <a href="{{ route('login') }}"
                                     class="px-4 py-1.5 bg-white text-green-700 font-semibold text-sm rounded-full shadow-sm 
-                                    hover:bg-transparent hover:outline-2 hover:outline-white hover:text-white transition">
+                                                    hover:bg-transparent hover:outline-2 hover:outline-white hover:text-white transition">
                                     Log in / Sign up
                                 </a>
                             @endif
@@ -231,22 +246,23 @@
             <div id="mobileMenu" class="hidden md:hidden bg-green-800 w-full border-t border-green-900">
                 <div class="flex flex-col py-4 px-4 space-y-3">
                     @if (!auth()->user() || !auth()->user()->is_admin)
-                    <a href="{{ route('campaigns.create') }}"
-                        class="text-sm font-bold uppercase hover:text-lime-200 flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                            class="w-5 h-5">
-                            <path d="m11 17 2 2a1 1 0 1 0 3-3" />
-                            <path
-                                d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" />
-                            <path d="m21 3 1 11h-2" />
-                            <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" />
-                            <path d="M3 4h8" />
-                        </svg>
-                        Fundraise
-                    </a>
+                        <a href="{{ route('campaigns.create') }}"
+                            class="text-sm font-bold uppercase hover:text-lime-200 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                class="w-5 h-5">
+                                <path d="m11 17 2 2a1 1 0 1 0 3-3" />
+                                <path
+                                    d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" />
+                                <path d="m21 3 1 11h-2" />
+                                <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" />
+                                <path d="M3 4h8" />
+                            </svg>
+                            Fundraise
+                        </a>
                     @endif
-                    <a href="{{ route("contact") }}" class="text-sm font-bold uppercase hover:text-lime-200">Contact Us</a>
+                    <a href="{{ route("contact") }}" class="text-sm font-bold uppercase hover:text-lime-200">Contact
+                        Us</a>
                     <a href="{{ route("faq") }}" class="text-sm font-bold uppercase hover:text-lime-200">FAQ</a>
                     <a href="{{ route("about") }}" class="text-sm font-bold uppercase hover:text-lime-200">About Us</a>
 
@@ -277,7 +293,21 @@
                             </svg>
                             My Campaigns
                         </a>
-                        <a href="{{ route('profile.contributions.show') }}" class="text-sm font-semibold hover:text-lime-200 flex items-center gap-2">
+                        <a href="{{ route("profile.bookmarked.show") }}" class="text-sm font-semibold hover:text-lime-200 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                class="w-4 h-4">
+                                <path d="m11 17 2 2a1 1 0 1 0 3-3" />
+                                <path
+                                    d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" />
+                                <path d="m21 3 1 11h-2" />
+                                <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" />
+                                <path d="M3 4h8" />
+                            </svg>
+                            My Saved Campaigns
+                        </a>
+                        <a href="{{ route('profile.contributions.show') }}"
+                            class="text-sm font-semibold hover:text-lime-200 flex items-center gap-2">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                                 class="w-4 h-4">

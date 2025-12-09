@@ -120,4 +120,16 @@ class ProfileController extends Controller
 
         return view('pages.profile.contributions', compact('contributions'));
     }
+
+    public function campaigns(Request $request)
+    {
+        $user = Auth::user();
+        
+        $campaigns = $user->managedCampaigns()
+            ->with('mediaItems')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return view('pages.profile.campaigns', compact('campaigns'));
+    }
 }

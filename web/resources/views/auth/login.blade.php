@@ -9,12 +9,11 @@
         </div>
         @csrf
         <div class="w-full flex flex-col gap-1">
-            <label class="text-sm font-semibold" for="email">E-mail</label>
-            <input class="w-full border-b border-gray-400 py-1.5 outline-none bg-gray-100 rounded-t pl-2" id="email"
-                name="email" type="email" value="{{ old('email') }}" required autofocus inputmode="email"
-                autocomplete="email">
-            @error('email')
-                <span id="email-error" class="text-xs font-medium text-red-600" role="alert" role="alert">
+            <label class="text-sm font-semibold" for="account">E-mail or Username</label>
+            <input class="w-full border-b border-gray-400 py-1.5 outline-none bg-gray-100 rounded-t pl-2" id="account"
+                name="account" type="text" value="{{ old('account') }}" required autofocus autocomplete="username">
+            @error('account')
+                <span id="account-error" class="text-xs font-medium text-red-600" role="alert">
                     {{ $message }}
                 </span>
             @enderror

@@ -40,20 +40,21 @@ class LoginController extends Controller
     {
         // Validate the request data.
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
+            'account' => ['required', 'string'],
             'password' => ['required'],
         ]);
 
         // Check if the user exists and is banned before attempting authentication.
-        $user = User::where('email', $request->input('email'))->first();
+        $user = User::where('email', $request->input('account'))->orWhere('username', $request->input('account'))->first();
         if ($user && $user->is_banned) {
             return back()
-                ->withErrors(['email' => 'Your account has been banned. Please contact an administrator.'])
-                ->onlyInput('email');
+                ->withErrors(['account' => 'Your account has been banned. Please contact an administrator.'])
+                ->onlyInput('account');
         }
 
         // Attempt to authenticate and log in the user.
-        if (Auth::attempt($credentials, $request->filled('remember'))) {
+        if (Auth::attempt(['email' => $request->input('account'), 'password' => $request->input('password')], $request->filled('remember')) ||
+            Auth::attempt(['username' => $request->input('account'), 'password' => $request->input('password')], $request->filled('remember'))) {
             // Regenerate the session ID to prevent session fixation attacks.
             $request->session()->regenerate();
 
@@ -62,7 +63,7 @@ class LoginController extends Controller
 
         // Authentication failed: return back with an error message.
         return back()->withErrors([
-            'email' => 'The provided credentials do not match our records.',
-        ])->onlyInput('email');
+            'account' => 'The provided credentials do not match our records.',
+        ])->onlyInput('account');
     }
 }

@@ -120,4 +120,16 @@ class ProfileController extends Controller
 
         return view('pages.profile.contributions', compact('contributions'));
     }
+
+    public function bookmarkedCampaigns(Request $request)
+    {
+        $user = Auth::user();
+        
+        $bookmarkedCampaigns = $user->bookmarkedCampaigns()
+            ->with('mediaItems')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return view('pages.profile.bookmarked', compact('bookmarkedCampaigns'));
+    }
 }

@@ -1,5 +1,6 @@
     <?php
 
+    use App\Http\Controllers\Campaigns\BookmarkController;
     use Illuminate\Support\Facades\Route;
 
     use App\Http\Controllers\Auth\LoginController;
@@ -59,6 +60,11 @@
         Route::delete('/campaigns/{campaign}/follow', [FollowController::class, 'unfollow'])
             ->name('campaigns.unfollow');
 
+        Route::post('/campaigns/{campaign}/bookmark', [BookmarkController::class, 'bookmark'])
+            ->name('campaigns.bookmark');
+        Route::delete('/campaigns/{campaign}/bookmark', [BookmarkController::class, 'removeBookmark'])
+            ->name('campaigns.removeBookmark');
+
         Route::post('/campaigns/{campaign}/request-manager', [CampaignController::class, 'requestManager'])
             ->name('campaigns.request-manager');
 
@@ -107,6 +113,7 @@
         Route::get('/edit', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::put('/', [ProfileController::class, 'update'])->name('profile.update');
         Route::get('/contributions',[ProfileController::class,'contributions'])->name('profile.contributions.show');
+        Route::get('/bookmarked',[ProfileController::class,'bookmarkedCampaigns'])->name('profile.bookmarked.show');
         Route::delete('/', [ProfileController::class, 'destroy'])->name('profile.destroy');
     });
 

@@ -114,6 +114,7 @@
         Route::put('/', [ProfileController::class, 'update'])->name('profile.update');
         Route::get('/contributions',[ProfileController::class,'contributions'])->name('profile.contributions.show');
         Route::get('/bookmarked',[ProfileController::class,'bookmarkedCampaigns'])->name('profile.bookmarked.show');
+        Route::get('/campaigns',[ProfileController::class,'campaigns'])->name('profile.campaigns.show');
         Route::delete('/', [ProfileController::class, 'destroy'])->name('profile.destroy');
     });
 

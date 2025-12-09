@@ -104,20 +104,21 @@
 
                                     </a>
                                     @if (auth()->user() && !auth()->user()->is_admin)
-                                        <a href="#"
-                                            class="px-4 py-2 text-sm hover:bg-gray-100 flex flex-row items-center justify-center gap-2">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                                class="lucide lucide-handshake-icon lucide-handshake w-4 h-4">
-                                                <path d="m11 17 2 2a1 1 0 1 0 3-3" />
-                                                <path
-                                                    d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" />
-                                                <path d="m21 3 1 11h-2" />
-                                                <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" />
-                                                <path d="M3 4h8" />
-                                            </svg>
-                                            My Campaigns
+
+                                    <a href="{{ route('profile.campaigns.show') }}"
+                                        class="px-4 py-2 text-sm hover:bg-gray-100 flex flex-row items-center justify-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            class="lucide lucide-handshake-icon lucide-handshake w-4 h-4">
+                                            <path d="m11 17 2 2a1 1 0 1 0 3-3" />
+                                            <path
+                                                d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" />
+                                            <path d="m21 3 1 11h-2" />
+                                            <path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" />
+                                            <path d="M3 4h8" />
+                                        </svg>
+                                        My Campaigns
 
                                         </a>
                                         <a href="{{ route("profile.bookmarked.show") }}"
@@ -279,7 +280,7 @@
                             </svg>
                             Profile
                         </a>
-                        <a href="#" class="text-sm font-semibold hover:text-lime-200 flex items-center gap-2">
+                        <a href="{{ route('profile.campaigns.show') }}" class="text-sm font-semibold hover:text-lime-200 flex items-center gap-2">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                                 class="w-4 h-4">

@@ -63,17 +63,23 @@
             <div class="divide-y divide-gray-200" id="campaigns-list">
                 @foreach($campaigns as $campaign)
                     @php
-                        $role = (auth()->id() === optional($campaign->creator)->id) ? 'creator' : 'manager';
-                        $createdTs = $campaign->created_at ? $campaign->created_at->timestamp : 0;
-                        $contribCount = method_exists($campaign, 'contributions') ? $campaign->contributions()->count() : ($campaign->contributions_count ?? 0);
+                        $role           = (auth()->id() === optional($campaign->creator)->id) ? 'creator' : 'manager';
+                        $createdTs      = $campaign->created_at ? $campaign->created_at->timestamp : 0;
+
+                        $contribCount   = $campaign->contributions_count ?? 0;
+                        $commentsCount  = $campaign->comments_count ?? 0;
+                        $followersCount = $campaign->followers_count ?? 0;
+
+                        $topByAmount    = $campaign->top_donor_by_amount ?? null;
                     @endphp
 
                     <div class="campaign-item p-6 hover:bg-gray-50 transition-colors"
                         data-status="{{ $campaign->status }}"
                         data-role="{{ $role }}"
                         data-date="{{ $createdTs }}">
-                        <div class="flex flex-col gap-3">
-                            <div class="flex flex-wrap items-center gap-3 mb-2">
+                        <div class="flex flex-col gap-4">
+                            {{-- Linha de topo com status e meta info --}}
+                            <div class="flex flex-wrap items-center gap-3">
                                 <div class="flex items-center gap-2">
                                     <span class="text-xs font-medium text-gray-600">Status:</span>
                                     @if ($campaign->status === 'active')
@@ -89,11 +95,6 @@
                                     @endif
                                 </div>
 
-                                <div class="flex items-center gap-2">
-                                    <span class="text-xs font-medium text-gray-600">Contributions:</span>
-                                    <span class="px-2 py-1 text-xs font-semibold rounded bg-gray-100 text-gray-800">{{ $contribCount }}</span>
-                                </div>
-
                                 <div class="ml-auto text-xs text-gray-500 flex items-center gap-3">
                                     <span>Created: {{ $campaign->created_at ? $campaign->created_at->format('Y-m-d H:i') : '-' }}</span>
                                     <span class="px-2 py-0.5 text-xs rounded bg-gray-50 text-gray-600">{{ ucfirst($role) }}</span>
@@ -105,15 +106,19 @@
                                     <a href="{{ route('campaigns.show', $campaign->id) }}" class="text-lg font-semibold text-green-700 hover:underline transition-colors">
                                         {{ $campaign->title }}
                                     </a>
-                                    <p class="text-sm text-gray-600 mt-1">{{ \Illuminate\Support\Str::limit($campaign->description, 150) }}</p>
+                                    <p class="text-sm text-gray-600 mt-1">
+                                        {{ \Illuminate\Support\Str::limit($campaign->description, 150) }}
+                                    </p>
 
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
-
-                                        <div>
-                                            <div class="text-xs text-gray-500 mb-1">Financial Info</div>
+                                    <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        {{-- Financial Info à ESQUERDA --}}
+                                        <div class="flex flex-col gap-2 p-3 rounded-lg bg-gray-50 border border-gray-200">
+                                            <div class="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                                Financial Info
+                                            </div>
                                             <div class="text-sm text-gray-700">
-                                                <span class="font-semibold">€{{ number_format($campaign->raised_amount ?? 0, 2) }}</span> 
-                                                / €{{ number_format($campaign->goal_amount ?? 0, 2) }}
+                                                <span class="font-semibold">€{{ number_format($campaign->raised_amount ?? 0, 2) }}</span>
+                                                <span class="text-gray-500">/ €{{ number_format($campaign->goal_amount ?? 0, 2) }}</span>
                                             </div>
                                             <div class="text-xs text-gray-500">
                                                 @if($campaign->deadline)
@@ -123,8 +128,44 @@
                                                 @endif
                                             </div>
                                         </div>
+
+                                        <div class="flex flex-col gap-2 p-3 rounded-lg bg-gray-50 border border-gray-200">
+                                            <div class="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                                Engagement
+                                            </div>
+                                            <ul class="space-y-1 text-sm text-gray-700">
+                                                <li class="flex items-center justify-between">
+                                                    <span class="text-xs text-gray-700">Contributions</span>
+                                                    <span class="font-semibold">{{ $contribCount }}</span>
+                                                </li>
+                                                <li class="flex items-center justify-between">
+                                                    <span class="text-xs text-gray-700">Comments</span>
+                                                    <span class="font-semibold">{{ $commentsCount }}</span>
+                                                </li>
+                                                <li class="flex items-center justify-between">
+                                                    <span class="text-xs text-gray-700">Followers</span>
+                                                    <span class="font-semibold">{{ $followersCount }}</span>
+                                                </li>
+                                            </ul>
+                                        </div>
                                     </div>
                                 </div>
+                            </div>
+
+                            <div class="border-t border-gray-200 pt-3 mt-1">
+                                <div class="text-xs text-gray-500 mb-1 font-semibold">Top Donater</div>
+                                @if($topByAmount && $topByAmount['user'])
+                                    <div class="text-sm text-gray-700">
+                                        {{ $topByAmount['user']->name ?? 'User #'.$topByAmount['user_id'] }}
+                                        –
+                                        <span class="font-semibold">€{{ number_format($topByAmount['amount'], 2) }}</span>
+                                        in {{ $topByAmount['count'] }} contribution{{ $topByAmount['count'] === 1 ? '' : 's' }}
+                                    </div>
+                                @else
+                                    <div class="text-sm text-gray-400 italic">
+                                        No contributions yet
+                                    </div>
+                                @endif
                             </div>
 
                             <div class="flex flex-wrap gap-2 pt-3 border-t border-gray-200 items-center">

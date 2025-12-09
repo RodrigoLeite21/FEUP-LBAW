@@ -127,9 +127,31 @@ class ProfileController extends Controller
         
         $campaigns = $user->managedCampaigns()
             ->with('mediaItems')
+            ->withCount([
+                'contributions',
+                'comments',
+                'followers as followers_count',
+            ])
+            ->with(['contributions.user'])
             ->orderBy('created_at', 'desc')
             ->get();
+    
+        foreach ($campaigns as $campaign) {
+            $grouped = $campaign->contributions->groupBy('user_id');
+    
+            $topByAmount = $grouped->map(function ($items, $userId) {
+                return [
+                    'user_id' => $userId,
+                    'count'   => $items->count(),
+                    'amount'  => $items->sum('amount'),
+                    'user'    => $items->first()->user ?? null,
+                ];
+            })->sortByDesc('amount')->first();
 
+            $campaign->top_donor_by_amount = $topByAmount;
+        }
+    
         return view('pages.profile.campaigns', compact('campaigns'));
     }
+          
 }

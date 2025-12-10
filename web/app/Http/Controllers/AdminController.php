@@ -168,5 +168,14 @@ class AdminController extends Controller
 
         return redirect()->route('admin.campaigns')->with('status', 'Campaign deleted successfully.');
     }
+
+    public function deleteComment(Comment $comment)
+    {
+        $this->authorize('adminAccess', auth()->user());
+
+        $comment->delete();
+
+        return back()->with('status', 'Comment deleted successfully.');
+    }
 }
 

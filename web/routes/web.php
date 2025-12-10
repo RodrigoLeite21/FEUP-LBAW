@@ -90,6 +90,7 @@
         Route::post('/campaigns/{campaign}/activate', [AdminController::class, 'activateCampaign'])->name('admin.campaigns.activate');
         Route::post('/campaigns/{campaign}/cancel-refund', [AdminController::class, 'cancelAndRefundCampaign'])->name('admin.campaigns.cancelRefund');
         Route::delete('/campaigns/{campaign}', [AdminController::class, 'deleteCampaign'])->name('admin.campaigns.delete');
+        Route::delete('/comments/{comment}', [AdminController::class, 'deleteComment'])->name('admin.comments.delete');
         Route::get('/reports', [AdminController::class, 'showReportsManagement'])->name('admin.reports');
     
         Route::post('/reports/{report}/delete-comment', [AdminController::class, 'deleteCommentFromReport'])

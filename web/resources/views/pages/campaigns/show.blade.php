@@ -34,13 +34,23 @@
             </div>
 
             @auth
-                <div class="mt-2 md:mt-0 flex items-center gap-2">
-                    @include('partials.report-modal', [
-                        'id' => 'report-campaign-' . $campaign->id,
-                        'title' => 'Report campaign',
-                        'action' => route('reports.campaign.store', $campaign),
-                    ])
-                </div>
+                @if (auth()->user()->is_admin)
+                    <div class="mt-2 md:mt-0 flex items-center gap-2">
+                        <a href="{{ route('admin.campaigns') }}"
+                            class="px-3 py-1.5 bg-gray-700 text-white rounded text-xs hover:bg-gray-800"
+                            title="Manage campaigns (admin)">
+                            Manage Campaign
+                        </a>
+                    </div>
+                @elseif (!auth()->user()->isManager($campaign))
+                    <div class="mt-2 md:mt-0 flex items-center gap-2">
+                        @include('partials.report-modal', [
+                            'id' => 'report-campaign-' . $campaign->id,
+                            'title' => 'Report campaign',
+                            'action' => route('reports.campaign.store', $campaign),
+                        ])
+                    </div>
+                @endif
             @endauth
         </div>
 
@@ -89,8 +99,8 @@
                         <strong>{{ $campaign->creator->name }}</strong>
                     </span>
                     
-                    @if(auth()->check())
-                        @if (!auth()->user()->isManager($campaign))
+                    @auth
+                        @if (!auth()->user()->isManager($campaign) && !auth()->user()->is_admin)
                             @if ($hasPendingRequest)
                                 <span class="text-xs text-gray-400 italic ml-2">
                                     (Request Pending)
@@ -207,7 +217,7 @@
                                 </div>
                             @endif
                         @endif
-                    @endif
+                    @endauth
                 </div>
                 @if($campaign->category)
                     <span class="inline-flex items-center gap-1 text-sm text-gray-600">
@@ -462,7 +472,7 @@
             </div>
             
             @auth
-                @if ($campaign->status === 'active')
+                @if ($campaign->status === 'active' && !auth()->user()->is_admin)
                     <form id="comment-form" class="mb-6">
                         @csrf
                         <textarea id="comment-content" name="content" rows="3" 
@@ -475,7 +485,7 @@
                             </button>
                         </div>
                     </form>
-                @else
+                @elseif ($campaign->status !== 'active')
                     <p class="mb-6 text-sm text-gray-500">
                         Comments are disabled for inactive campaigns.
                     </p>
@@ -556,16 +566,24 @@
                                                         </button>
                                                     </div>
                                                 </form>
+                                            @elseif (auth()->user()->is_admin)
+                                                <div class="ml-auto">
+                                                    <form action="{{ route('admin.comments.delete', $comment) }}" method="POST" class="inline">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="px-3 py-1.5 bg-red-600 text-white rounded text-xs hover:bg-red-700">
+                                                            Delete Comment</button>
+                                                    </form>
+                                                </div>
+                                            @elseif ($comment->user_id !== auth()->id())
+                                                <div class="ml-auto">
+                                                    @include('partials.report-modal', [
+                                                        'id' => 'report-comment-' . $comment->id,
+                                                        'title' => 'Report comment',
+                                                        'action' => route('reports.comment.store', $comment),
+                                                    ])
+                                                </div>
                                             @endif
-
-                                            {{-- Report comment --}}
-                                            <div class="ml-auto">
-                                                @include('partials.report-modal', [
-                                                    'id' => 'report-comment-' . $comment->id,
-                                                    'title' => 'Report comment',
-                                                    'action' => route('reports.comment.store', $comment),
-                                                ])
-                                            </div>
                                         @endauth
                                     </div>
                                 </div>

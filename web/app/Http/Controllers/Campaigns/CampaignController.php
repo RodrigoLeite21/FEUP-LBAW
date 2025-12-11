@@ -18,6 +18,7 @@ use App\Models\Comment;
 use App\Models\Notification;
 use App\Models\NotificationUpdate;
 use App\Models\NotificationManagerRequest;
+use App\Models\NotificationManagerChange;
 use App\Http\Requests\StoreCampaignRequest;
 use Carbon\Carbon;
 use App\Models\User;
@@ -761,6 +762,18 @@ class CampaignController extends Controller
                         'user_id' => $userId,
                         'is_creator' => false,
                     ]);
+                    
+                    Notification::create([
+                        'user_id' => $userId,
+                        'message' => 'You have been added as a manager to the campaign "' . $campaign->title . '".',
+                        'is_read' => false,
+                        'created_at' => now(),
+                    ]);
+
+                    NotificationManagerChange::create([
+                        'notification_id' => DB::getPdo()->lastInsertId(),
+                        'campaign_id' => $campaign->id,
+                    ]);
                 }
             }
 
@@ -770,6 +783,20 @@ class CampaignController extends Controller
                     ->whereIn('user_id', $remove)
                     ->where('is_creator', false)
                     ->delete();
+            }
+
+            foreach ($remove as $userId) {
+                Notification::create([
+                    'user_id' => $userId,
+                    'message' => 'You are no longer a manager of the campaign "' . $campaign->title . '".',
+                    'is_read' => false,
+                    'created_at' => now(),
+                ]);
+
+                NotificationManagerChange::create([
+                    'notification_id' => DB::getPdo()->lastInsertId(),
+                    'campaign_id' => $campaign->id,
+                ]);
             }
 
         DB::commit();

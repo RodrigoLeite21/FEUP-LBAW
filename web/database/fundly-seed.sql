@@ -28,6 +28,8 @@ $do$ LANGUAGE plpgsql;
 --
 -- Drop tables.
 --
+DROP TABLE IF EXISTS notifications_manager_changes;
+DROP TABLE IF EXISTS notifications_manager_requests;
 DROP TABLE IF EXISTS notifications_reports;
 DROP TABLE IF EXISTS notifications_updates;
 DROP TABLE IF EXISTS notifications_contributions;
@@ -216,6 +218,11 @@ CREATE TABLE notifications_manager_requests (
     notification_id INT PRIMARY KEY REFERENCES notifications (id) ON DELETE CASCADE,
     campaign_id INT NOT NULL REFERENCES campaigns (id) ON DELETE CASCADE,
     requester_id INT NOT NULL REFERENCES users (id) ON DELETE CASCADE
+);
+
+CREATE TABLE notifications_manager_changes (
+    notification_id INT PRIMARY KEY REFERENCES notifications (id) ON DELETE CASCADE,
+    campaign_id INT NOT NULL REFERENCES campaigns (id) ON DELETE CASCADE
 );
 
 --

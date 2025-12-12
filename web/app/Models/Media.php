@@ -14,20 +14,12 @@ use Illuminate\Http\UploadedFile;
 use App\Enums\MediaContext;
 class Media extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\MediaFactory> */
     use HasFactory;
 
-    // Disable default created_at and updated_at timestamps for this model.
+    // This project manages timestamps manually.
     public $timestamps = false;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * Only these fields may be filled using methods like create() or update().
-     * This protects against mass-assignment vulnerabilities.
-     *
-     * @var list<string>
-     */
+    /** @var list<string> */
     protected $fillable = [
         'is_video',
         'relative_path',
@@ -64,7 +56,6 @@ class Media extends Authenticatable
 
     public static function upload(UploadedFile $file, MediaContext $context): self
     {
-        // Validate the file first
         self::validateFile($file, $context);
 
         return DB::transaction(function () use ($file) {

@@ -13,6 +13,11 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
+/* Prevent Alpine components from flashing before initialization. */
+[x-cloak] {
+    display: none !important;
+}
+
 *{
     font-family: var(--font-sans);
 }

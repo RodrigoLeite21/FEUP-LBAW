@@ -16,9 +16,72 @@
         </div>
     @endif
 
-    <div class="space-y-4">
+    <div class="mb-4 flex flex-col gap-3">
+        <div class="flex flex-wrap gap-2 items-center">
+            <button type="button" onclick="filterCampaigns('all')"
+                class="filter-btn px-4 py-2 rounded-full text-sm font-medium transition-colors bg-green-800 text-white"
+                data-filter="all">
+                All
+            </button>
+            <button type="button" onclick="filterCampaigns('active')"
+                class="filter-btn px-4 py-2 rounded-full text-sm font-medium transition-colors bg-gray-200 text-gray-700 hover:bg-gray-300"
+                data-filter="active">
+                Active
+            </button>
+            <button type="button" onclick="filterCampaigns('suspended')"
+                class="filter-btn px-4 py-2 rounded-full text-sm font-medium transition-colors bg-gray-200 text-gray-700 hover:bg-gray-300"
+                data-filter="suspended">
+                Suspended
+            </button>
+            <button type="button" onclick="filterCampaigns('completed')"
+                class="filter-btn px-4 py-2 rounded-full text-sm font-medium transition-colors bg-gray-200 text-gray-700 hover:bg-gray-300"
+                data-filter="completed">
+                Completed
+            </button>
+            <button type="button" onclick="filterCampaigns('canceled')"
+                class="filter-btn px-4 py-2 rounded-full text-sm font-medium transition-colors bg-gray-200 text-gray-700 hover:bg-gray-300"
+                data-filter="canceled">
+                Canceled
+            </button>
+
+            <span class="border-l border-gray-300 mx-2"></span>
+
+            <button type="button" onclick="sortCampaigns('newest')"
+                class="sort-btn px-4 py-2 rounded-full text-sm font-medium transition-colors bg-green-800 text-white"
+                data-sort="newest">
+                Newest
+            </button>
+            <button type="button" onclick="sortCampaigns('oldest')"
+                class="sort-btn px-4 py-2 rounded-full text-sm font-medium transition-colors bg-gray-200 text-gray-700 hover:bg-gray-300"
+                data-sort="oldest">
+                Oldest
+            </button>
+        </div>
+
+        <div class="w-full max-w-xl">
+            <input id="campaignsSearch" type="text"
+                class="w-full h-10 rounded-full pl-4 pr-4 text-sm bg-gray-100 focus:outline focus:outline-green-800 text-black focus:shadow"
+                placeholder="Search by title, creator username/name..." />
+        </div>
+    </div>
+
+    <div class="space-y-4" id="campaigns-list">
         @forelse ($campaigns as $campaign)
-            <div class="bg-white rounded-lg shadow p-4 hover:shadow-md transition-shadow border border-gray-200">
+            @php
+                $creatorName = $campaign->creator ? ($campaign->creator->username ?? $campaign->creator->name) : '';
+                $searchHaystack = trim(strtolower(
+                    ($campaign->title ?? '') . ' ' .
+                    $creatorName . ' ' .
+                    'campaign#' . $campaign->id
+                ));
+                $ts = $campaign->created_at ? $campaign->created_at->timestamp : 0;
+            @endphp
+
+            <div id="campaign-{{ $campaign->id }}" class="campaign-item bg-white rounded-lg shadow p-4 hover:shadow-md transition-shadow border border-gray-200"
+                data-id="{{ $campaign->id }}"
+                data-status="{{ $campaign->status }}"
+                data-date="{{ $ts }}"
+                data-search="{{ e($searchHaystack) }}">
                 <div class="flex flex-col gap-3">
                     <div class="flex flex-wrap items-center gap-3 mb-2">
                         <div class="flex items-center gap-2">
@@ -100,7 +163,7 @@
                                     Delete
                                 </button>
 
-                                <div id="delete-campaign-modal-{{ $campaign->id }}" class="modal fixed inset-0 flex items-center justify-center bg-black/30 backdrop-blur-sm hidden z-50">
+                                <div id="delete-campaign-modal-{{ $campaign->id }}" class="modal fixed inset-0 items-center justify-center bg-black/30 backdrop-blur-sm hidden z-50">
                                     <div class="bg-white rounded-lg w-full max-w-md p-6 relative shadow-xl ring-1 ring-black/10 mx-4">
                                         <button class="absolute top-3 right-3 text-gray-600 text-2xl leading-none"
                                             onclick="closeModal('delete-campaign-modal-{{ $campaign->id }}')">&times;</button>
@@ -125,7 +188,7 @@
                                     Cancel & Refund
                                 </button>
 
-                                <div id="cancel-refund-campaign-modal-{{ $campaign->id }}" class="modal fixed inset-0 flex items-center justify-center bg-black/30 backdrop-blur-sm hidden z-50">
+                                <div id="cancel-refund-campaign-modal-{{ $campaign->id }}" class="modal fixed inset-0 items-center justify-center bg-black/30 backdrop-blur-sm hidden z-50">
                                     <div class="bg-white rounded-lg w-full max-w-md p-6 relative shadow-xl ring-1 ring-black/10 mx-4">
                                         <button class="absolute top-3 right-3 text-gray-600 text-2xl leading-none"
                                             onclick="closeModal('cancel-refund-campaign-modal-{{ $campaign->id }}')">&times;</button>
@@ -170,4 +233,99 @@
     @endif
 </div>
 <script src="{{ asset('js/modal.js') }}" defer></script>
+
+<script>
+let currentFilter = 'all';
+let currentSort = 'newest';
+
+function filterCampaigns(filter) {
+    currentFilter = filter;
+    applyFiltersAndSort();
+    updateButtons();
+}
+
+function sortCampaigns(sort) {
+    currentSort = sort;
+    applyFiltersAndSort();
+    updateButtons();
+}
+
+function applyFiltersAndSort() {
+    const items = Array.from(document.querySelectorAll('.campaign-item'));
+    const search = (document.getElementById('campaignsSearch')?.value || '').trim().toLowerCase();
+
+    items.forEach(item => {
+        const status = item.dataset.status;
+        const haystack = item.dataset.search || '';
+
+        const statusOk = currentFilter === 'all' || status === currentFilter;
+        const searchOk = !search || haystack.includes(search);
+
+        item.style.display = (statusOk && searchOk) ? '' : 'none';
+    });
+
+    const visible = items.filter(item => item.style.display !== 'none');
+    visible.sort((a, b) => {
+        const dateA = parseInt(a.dataset.date || '0');
+        const dateB = parseInt(b.dataset.date || '0');
+        return currentSort === 'newest' ? (dateB - dateA) : (dateA - dateB);
+    });
+
+    const container = document.getElementById('campaigns-list');
+    visible.forEach(item => container.appendChild(item));
+}
+
+function updateButtons() {
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === currentFilter) {
+            btn.className = 'filter-btn px-4 py-2 rounded-full text-sm font-medium transition-colors bg-green-800 text-white';
+        } else {
+            btn.className = 'filter-btn px-4 py-2 rounded-full text-sm font-medium transition-colors bg-gray-200 text-gray-700 hover:bg-gray-300';
+        }
+    });
+
+    document.querySelectorAll('.sort-btn').forEach(btn => {
+        if (btn.dataset.sort === currentSort) {
+            btn.className = 'sort-btn px-4 py-2 rounded-full text-sm font-medium transition-colors bg-green-800 text-white';
+        } else {
+            btn.className = 'sort-btn px-4 py-2 rounded-full text-sm font-medium transition-colors bg-gray-200 text-gray-700 hover:bg-gray-300';
+        }
+    });
+}
+
+function prefillFromQuery() {
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get('status');
+    const search = params.get('search');
+    const campaignId = params.get('campaign_id');
+
+    if (status && ['all', 'active', 'suspended', 'completed', 'canceled'].includes(status)) {
+        currentFilter = status;
+    }
+
+    if (search) {
+        const el = document.getElementById('campaignsSearch');
+        if (el) el.value = search;
+    }
+
+    updateButtons();
+    applyFiltersAndSort();
+
+    if (campaignId) {
+        const target = document.getElementById('campaign-' + campaignId);
+        if (target) {
+            target.classList.add('ring-2', 'ring-green-700', 'ring-offset-2');
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const searchEl = document.getElementById('campaignsSearch');
+    if (searchEl) {
+        searchEl.addEventListener('input', () => applyFiltersAndSort());
+    }
+    prefillFromQuery();
+});
+</script>
 @endsection

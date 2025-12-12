@@ -39,7 +39,7 @@ paths:
     get:
       operationId: R101
       summary: "R101: Login Form"
-      description: "Display login form. Access: GUEST"
+      description: "Display login form. Access: PUB"
       tags:
         - "M01: Authentication"
       responses:
@@ -51,7 +51,7 @@ paths:
     post:
       operationId: R102
       summary: "R102: Authenticate User"
-      description: "Process login form submission. Access: GUEST"
+      description: "Process login form submission. Access: PUB"
       tags:
         - "M01: Authentication"
       requestBody:
@@ -89,7 +89,7 @@ paths:
     get:
       operationId: R103
       summary: "R103: Registration Form"
-      description: "Display registration form. Access: GUEST"
+      description: "Display registration form. Access: PUB"
       tags:
         - "M01: Authentication"
       responses:
@@ -101,7 +101,7 @@ paths:
     post:
       operationId: R104
       summary: "R104: Register User"
-      description: "Process registration form submission. Access: GUEST"
+      description: "Process registration form submission. Access: PUB"
       tags:
         - "M01: Authentication"
       requestBody:
@@ -256,7 +256,7 @@ paths:
     post:
       operationId: R203
       summary: "R203: Create Campaign"
-      description: "Create a new campaign with optional media. Access: USR"
+      description: "Create a new campaign with optional media. Access: CRT"
       tags:
         - "M02: Campaigns"
       requestBody:
@@ -304,7 +304,7 @@ paths:
     get:
       operationId: R204
       summary: "R204: Create Campaign Form"
-      description: "Show campaign creation form. Access: USR"
+      description: "Show campaign creation form. Access: CRT"
       tags:
         - "M02: Campaigns"
       responses:
@@ -313,7 +313,7 @@ paths:
         "302":
           description: "Redirect to login if not authenticated"
 
-  /campaigns/{id}:
+  /campaigns/{campaign}:
     get:
       operationId: R205
       summary: "R205: View Campaign"
@@ -322,7 +322,7 @@ paths:
         - "M02: Campaigns"
       parameters:
         - in: path
-          name: id
+          name: campaign
           required: true
           schema:
             type: integer
@@ -335,12 +335,12 @@ paths:
     put:
       operationId: R206
       summary: "R206: Update Campaign"
-      description: "Update campaign details and media. Access: USR (campaign manager)"
+      description: "Update campaign details and media. Access: MNG"
       tags:
         - "M02: Campaigns"
       parameters:
         - in: path
-          name: id
+          name: campaign
           required: true
           schema:
             type: integer
@@ -379,12 +379,12 @@ paths:
     delete:
       operationId: R207
       summary: "R207: Delete Campaign"
-      description: "Delete campaign and all associated data. Access: USR (campaign creator)"
+      description: "Delete campaign and all associated data. Access: OWN"
       tags:
         - "M02: Campaigns"
       parameters:
         - in: path
-          name: id
+          name: campaign
           required: true
           schema:
             type: integer
@@ -401,16 +401,16 @@ paths:
         "404":
           description: "Campaign not found"
 
-  /campaigns/{id}/edit:
+  /campaigns/{campaign}/edit:
     get:
       operationId: R208
       summary: "R208: Edit Campaign Form"
-      description: "Show campaign editing form. Access: USR (campaign manager)"
+      description: "Show campaign editing form. Access: MNG"
       tags:
         - "M02: Campaigns"
       parameters:
         - in: path
-          name: id
+          name: campaign
           required: true
           schema:
             type: integer
@@ -422,7 +422,7 @@ paths:
         "404":
           description: "Campaign not found"
 
-  /campaigns/{id}/follow:
+  /campaigns/{campaign}/follow:
     post:
       operationId: R209
       summary: "R209: Follow Campaign"
@@ -431,7 +431,7 @@ paths:
         - "M02: Campaigns"
       parameters:
         - in: path
-          name: id
+          name: campaign
           required: true
           schema:
             type: integer
@@ -462,7 +462,7 @@ paths:
         - "M02: Campaigns"
       parameters:
         - in: path
-          name: id
+          name: campaign
           required: true
           schema:
             type: integer
@@ -483,16 +483,16 @@ paths:
         "302":
           description: "Redirect after unfollow (non-AJAX)"
 
-  /campaigns/{id}/updates:
+  /campaigns/{campaign}/updates:
     post:
       operationId: R211
       summary: "R211: Post Campaign Update"
-      description: "Post an update to campaign followers. Access: USR (campaign manager)"
+      description: "Post an update to campaign followers. Access: MNG"
       tags:
         - "M02: Campaigns"
       parameters:
         - in: path
-          name: id
+          name: campaign
           required: true
           schema:
             type: integer
@@ -513,7 +513,7 @@ paths:
         "403":
           description: "Forbidden. Not a campaign manager"
 
-  /campaigns/{id}/request-manager:
+  /campaigns/{campaign}/request-manager:
     post:
       operationId: R212
       summary: "R212: Request Manager Role"
@@ -522,7 +522,7 @@ paths:
         - "M02: Campaigns"
       parameters:
         - in: path
-          name: id
+          name: campaign
           required: true
           schema:
             type: integer
@@ -532,21 +532,21 @@ paths:
         "401":
           description: "Not logged in"
 
-  /campaigns/{id}/manager-requests/{userId}/accept:
+  /campaigns/{campaign}/manager-requests/{user}/accept:
     post:
       operationId: R213
       summary: "R213: Accept Manager Request"
-      description: "Add user as campaign manager. Access: USR (creator only)"
+      description: "Add user as campaign manager. Access: OWN"
       tags:
         - "M02: Campaigns"
       parameters:
         - in: path
-          name: id
+          name: campaign
           required: true
           schema:
             type: integer
         - in: path
-          name: userId
+          name: user
           required: true
           schema:
             type: integer
@@ -556,21 +556,21 @@ paths:
         "403":
           description: "Not the creator"
 
-  /campaigns/{id}/manager-requests/{userId}/reject:
+  /campaigns/{campaign}/manager-requests/{user}/reject:
     post:
       operationId: R214
       summary: "R214: Reject Manager Request"
-      description: "Decline manager request. Access: USR (creator only)"
+      description: "Decline manager request. Access: OWN"
       tags:
         - "M02: Campaigns"
       parameters:
         - in: path
-          name: id
+          name: campaign
           required: true
           schema:
             type: integer
         - in: path
-          name: userId
+          name: user
           required: true
           schema:
             type: integer
@@ -584,16 +584,16 @@ paths:
 # M03: CONTRIBUTIONS
 #============================================
 
-  /campaigns/{id}/contributions/create:
+  /campaigns/{campaign}/contributions/create:
     get:
       operationId: R301
       summary: "R301: Contribution Form"
-      description: "Show contribution form for campaign. Access: USR (not campaign manager)"
+      description: "Show contribution form for campaign. Access: USR"
       tags:
         - "M03: Contributions"
       parameters:
         - in: path
-          name: id
+          name: campaign
           required: true
           schema:
             type: integer
@@ -605,16 +605,16 @@ paths:
         "404":
           description: "Campaign not found"
 
-  /campaigns/{id}/contributions:
+  /campaigns/{campaign}/contributions:
     post:
       operationId: R302
       summary: "R302: Create Contribution"
-      description: "Submit a contribution to a campaign. Access: USR (not campaign manager)"
+      description: "Submit a contribution to a campaign. Access: USR"
       tags:
         - "M03: Contributions"
       parameters:
         - in: path
-          name: id
+          name: campaign
           required: true
           schema:
             type: integer
@@ -705,16 +705,16 @@ paths:
         "404":
           description: "Campaign not found"
 
-  /comments/{id}:
+  /comments/{comment}:
     put:
       operationId: R405
       summary: "R405: Update Comment"
-      description: "Edit comment content. Supports AJAX. Access: USR (comment owner)"
+      description: "Edit comment content. Supports AJAX. Access: OWN"
       tags:
         - "M04: Comments"
       parameters:
         - in: path
-          name: id
+          name: comment
           required: true
           schema:
             type: integer
@@ -760,12 +760,12 @@ paths:
     delete:
       operationId: R406
       summary: "R406: Delete Comment"
-      description: "Delete a comment. Supports AJAX. Access: USR (comment owner)"
+      description: "Delete a comment. Supports AJAX. Access: OWN"
       tags:
         - "M04: Comments"
       parameters:
         - in: path
-          name: id
+          name: comment
           required: true
           schema:
             type: integer
@@ -872,7 +872,7 @@ paths:
     get:
       operationId: R601
       summary: "R601: Get Notifications"
-      description: "Retrieve all user notifications with unread count. Access: USR"
+      description: "Retrieve all user notifications with unread count. Access: USR. Some notifications may include extra metadata to support UI actions (e.g., manager request accept/reject) or deep-links to relevant management pages."
       tags:
         - "M06: Notifications"
       responses:
@@ -899,6 +899,40 @@ paths:
                         created_at:
                           type: string
                           format: date-time
+                        url:
+                          type: string
+                          nullable: true
+                          description: "Optional deep-link URL that the UI can navigate to (e.g. admin management pages for admins)."
+                          example: "/admin/reports?status=pending&search=report%2312&report_id=12"
+                        manager_request:
+                          type: object
+                          nullable: true
+                          description: "Present for campaign manager request notifications to allow Accept/Reject actions."
+                          properties:
+                            campaign_id:
+                              type: integer
+                            requester_id:
+                              type: integer
+                        report:
+                          type: object
+                          nullable: true
+                          description: "Present for report-related notifications."
+                          properties:
+                            report_id:
+                              type: integer
+                            reported_campaign_id:
+                              type: integer
+                              nullable: true
+                            reported_comment_id:
+                              type: integer
+                              nullable: true
+                        campaign:
+                          type: object
+                          nullable: true
+                          description: "Present for campaign-related notifications (e.g., manager role changes)."
+                          properties:
+                            campaign_id:
+                              type: integer
                   unread_count:
                     type: integer
         "401":
@@ -908,7 +942,7 @@ paths:
     post:
       operationId: R602
       summary: "R602: Mark Notification as Read"
-      description: "Mark specific notification as read. Access: USR (notification owner)"
+      description: "Mark specific notification as read. Access: OWN"
       tags:
         - "M06: Notifications"
       parameters:
@@ -964,7 +998,7 @@ paths:
     delete:
       operationId: R604
       summary: "R604: Delete Notification"
-      description: "Delete a specific notification. Access: USR (notification owner)"
+      description: "Delete a specific notification. Access: OWN"
       tags:
         - "M06: Notifications"
       parameters:
@@ -1138,7 +1172,7 @@ paths:
         - "M05: Reports"
       parameters:
         - in: path
-          name: id
+          name: campaign
           required: true
           schema:
             type: integer
@@ -1159,7 +1193,7 @@ paths:
         "401":
           description: "Not authenticated"
 
-  /reports/comment/{id}:
+  /reports/comment/{comment}:
     post:
       operationId: R502
       summary: "R502: Report Comment"
@@ -1168,7 +1202,7 @@ paths:
         - "M05: Reports"
       parameters:
         - in: path
-          name: id
+          name: comment
           required: true
           schema:
             type: integer
@@ -1197,7 +1231,7 @@ paths:
     get:
       operationId: R701
       summary: "R701: Admin Dashboard"
-      description: "Display admin dashboard. Access: ADMIN"
+      description: "Display admin dashboard. Access: ADM"
       tags:
         - "M07: Administration"
       responses:
@@ -1210,7 +1244,7 @@ paths:
     get:
       operationId: R702
       summary: "R702: Manage Users"
-      description: "List and manage all users. Access: ADMIN"
+      description: "List and manage all users. Access: ADM"
       tags:
         - "M07: Administration"
       responses:
@@ -1219,16 +1253,16 @@ paths:
         "403":
           description: "Forbidden. Not an administrator"
 
-  /admin/users/{id}/toggle-ban:
+  /admin/users/{user}/toggle-ban:
     post:
       operationId: R703
       summary: "R703: Ban/Unban User"
-      description: "Toggle user ban status. Access: ADMIN"
+      description: "Toggle user ban status. Access: ADM"
       tags:
         - "M07: Administration"
       parameters:
         - in: path
-          name: id
+          name: user
           required: true
           schema:
             type: integer
@@ -1242,7 +1276,7 @@ paths:
     get:
       operationId: R704
       summary: "R704: Manage Campaigns"
-      description: "List and manage all campaigns. Access: ADMIN"
+      description: "List and manage all campaigns. Access: ADM"
       tags:
         - "M07: Administration"
       responses:
@@ -1251,16 +1285,16 @@ paths:
         "403":
           description: "Forbidden. Not an administrator"
 
-  /admin/campaigns/{id}/suspend:
+  /admin/campaigns/{campaign}/suspend:
     post:
       operationId: R709
       summary: "R709: Suspend Campaign"
-      description: "Suspend a campaign. Access: ADMIN"
+      description: "Suspend a campaign. Access: ADM"
       tags:
         - "M07: Administration"
       parameters:
         - in: path
-          name: id
+          name: campaign
           required: true
           schema:
             type: integer
@@ -1270,16 +1304,16 @@ paths:
         "403":
           description: "Forbidden. Not an administrator"
 
-  /admin/campaigns/{id}/activate:
+  /admin/campaigns/{campaign}/activate:
     post:
       operationId: R710
       summary: "R710: Activate Campaign"
-      description: "Activate a suspended campaign. Access: ADMIN"
+      description: "Activate a suspended campaign. Access: ADM"
       tags:
         - "M07: Administration"
       parameters:
         - in: path
-          name: id
+          name: campaign
           required: true
           schema:
             type: integer
@@ -1289,16 +1323,16 @@ paths:
         "403":
           description: "Forbidden. Not an administrator"
 
-  /admin/campaigns/{id}:
+  /admin/campaigns/{campaign}:
     delete:
       operationId: R711
       summary: "R711: Delete Campaign"
-      description: "Delete campaign without contributions. Access: ADMIN"
+      description: "Delete campaign without contributions. Access: ADM"
       tags:
         - "M07: Administration"
       parameters:
         - in: path
-          name: id
+          name: campaign
           required: true
           schema:
             type: integer
@@ -1310,16 +1344,16 @@ paths:
         "403":
           description: "Forbidden. Not an administrator"
 
-  /admin/campaigns/{id}/cancel-refund:
+  /admin/campaigns/{campaign}/cancel-refund:
     post:
       operationId: R712
       summary: "R712: Cancel Campaign & Refund Contributors"
-      description: "Cancel campaign and refund all contributions. Sets campaign status to canceled and creates refund records. Campaign is kept in database for record keeping. Access: ADMIN"
+      description: "Cancel campaign and refund all contributions. Sets campaign status to canceled and creates refund records. Campaign is kept in database for record keeping. Access: ADM"
       tags:
         - "M07: Administration"
       parameters:
         - in: path
-          name: id
+          name: campaign
           required: true
           schema:
             type: integer
@@ -1335,7 +1369,7 @@ paths:
     get:
       operationId: R705
       summary: "R705: View Reports"
-      description: "List all user reports. Access: ADMIN"
+      description: "List all user reports. Access: ADM"
       tags:
         - "M07: Administration"
       responses:
@@ -1344,16 +1378,16 @@ paths:
         "403":
           description: "Forbidden. Not an administrator"
 
-  /admin/reports/{id}/delete-comment:
+  /admin/reports/{report}/delete-comment:
     post:
       operationId: R706
       summary: "R706: Delete Reported Comment"
-      description: "Delete comment from report and mark report as reviewed. Access: ADMIN"
+      description: "Delete comment from report and mark report as reviewed. Access: ADM"
       tags:
         - "M07: Administration"
       parameters:
         - in: path
-          name: id
+          name: report
           required: true
           schema:
             type: integer
@@ -1363,16 +1397,16 @@ paths:
         "403":
           description: "Forbidden. Not an administrator"
 
-  /admin/reports/{id}/ban-campaign:
+  /admin/reports/{report}/ban-campaign:
     post:
       operationId: R707
       summary: "R707: Suspend Reported Campaign"
-      description: "Suspend campaign from report and mark report as reviewed. Access: ADMIN"
+      description: "Suspend campaign from report and mark report as reviewed. Access: ADM"
       tags:
         - "M07: Administration"
       parameters:
         - in: path
-          name: id
+          name: report
           required: true
           schema:
             type: integer
@@ -1382,16 +1416,16 @@ paths:
         "403":
           description: "Forbidden. Not an administrator"
 
-  /admin/reports/{id}/dismiss:
+  /admin/reports/{report}/dismiss:
     post:
       operationId: R708
       summary: "R708: Dismiss Report"
-      description: "Mark report as dismissed without taking action. Access: ADMIN"
+      description: "Mark report as dismissed without taking action. Access: ADM"
       tags:
         - "M07: Administration"
       parameters:
         - in: path
-          name: id
+          name: report
           required: true
           schema:
             type: integer

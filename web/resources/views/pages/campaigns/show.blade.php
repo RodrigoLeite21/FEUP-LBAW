@@ -32,26 +32,6 @@
                     @endif
                 </div>
             </div>
-
-            @auth
-                @if (auth()->user()->is_admin)
-                    <div class="mt-2 md:mt-0 flex items-center gap-2">
-                        <a href="{{ route('admin.campaigns') }}"
-                            class="px-3 py-1.5 bg-gray-700 text-white rounded text-xs hover:bg-gray-800"
-                            title="Manage campaigns (admin)">
-                            Manage Campaign
-                        </a>
-                    </div>
-                @elseif (!auth()->user()->isManager($campaign))
-                    <div class="mt-2 md:mt-0 flex items-center gap-2">
-                        @include('partials.report-modal', [
-                            'id' => 'report-campaign-' . $campaign->id,
-                            'title' => 'Report campaign',
-                            'action' => route('reports.campaign.store', $campaign),
-                        ])
-                    </div>
-                @endif
-            @endauth
         </div>
 
         <!-- Left Column - Campaign Content -->
@@ -242,7 +222,8 @@
         </div>
 
         <!-- Right Column - Donation & Contributions Panel -->
-        <div class="w-full lg:col-span-1 rounded-lg shadow border border-gray-300 p-6 h-fit order-2">
+         <div class="w-full lg:col-span-1 h-fit flex flex-col gap-2 items-end order-2">
+                <div class="w-full lg:col-span-1 rounded-lg shadow border border-gray-300 p-6 h-fit">
             <!-- Circular Progress Bar -->
             <div class="flex gap-4 mb-4">
                 <div class="w-16 h-16 shrink-0">
@@ -461,6 +442,27 @@
                 </div>
             @endif
         </div>
+            @auth
+                @if (auth()->user()->is_admin)
+                    <div class="mt-2 md:mt-0 flex items-center gap-2">
+                        <a href="{{ route('admin.campaigns') }}"
+                            class="px-3 py-1.5 bg-gray-700 text-white rounded text-xs hover:bg-gray-800"
+                            title="Manage campaigns (admin)">
+                            Manage Campaign
+                        </a>
+                    </div>
+                @elseif (!auth()->user()->isManager($campaign))
+                    <div class="mt-2 md:mt-0 flex items-center gap-2">
+                        @include('partials.report-modal', [
+                            'id' => 'report-campaign-' . $campaign->id,
+                            'title' => 'Report campaign',
+                            'action' => route('reports.campaign.store', $campaign),
+                        ])
+                    </div>
+                @endif
+            @endauth
+         </div>
+    
 
         <!-- Comments Section -->
         <div class="w-full lg:col-span-2 order-3">
@@ -625,33 +627,21 @@ document.addEventListener('DOMContentLoaded', () => {
             submitBtn.textContent = 'Posting...';
             
             try {
-                const response = await fetch(`/campaigns/${campaignId}/comments`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({ content })
+                sendAjaxRequest('POST', `/campaigns/${campaignId}/comments`, { content }, (data) => {
+                    if (data.success) {
+                        document.getElementById('comment-content').value = '';
+                        const noCommentsMsg = document.getElementById('no-comments-msg');
+                        if (noCommentsMsg) noCommentsMsg.remove();
+
+                        const commentsList = document.getElementById('comments-list');
+                        commentsList.insertAdjacentHTML('afterbegin', data.html);
+
+                        updateCommentCount(1);
+                    }
+                    else {
+                        alert(data.message || 'Failed to post comment');
+                    }
                 });
-                
-                const data = await response.json();
-                
-                if (response.ok) {
-                    document.getElementById('comment-content').value = '';
-                    const noCommentsMsg = document.getElementById('no-comments-msg');
-                    if (noCommentsMsg) noCommentsMsg.remove();
-                    
-                    const commentsList = document.getElementById('comments-list');
-                    commentsList.insertAdjacentHTML('afterbegin', data.html);
-                    
-                    updateCommentCount(1);
-                } else {
-                    alert(data.message || 'Failed to post comment');
-                }
-            } catch (error) {
-                console.error('Post error:', error);
-                alert('An error occurred. Please try again.');
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.textContent = 'Post Comment';
@@ -673,28 +663,16 @@ document.addEventListener('DOMContentLoaded', () => {
             submitBtn.textContent = 'Saving...';
             
             try {
-                const response = await fetch(`/comments/${commentId}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({ content })
+                sendAjaxRequest('POST', `/comments/${commentId}`, { _method: 'PUT', content }, (data) => {
+                    if (data.success) {
+                        const contentP = commentDiv.querySelector('.comment-content');
+                        if (contentP) contentP.textContent = content;
+                        cancelEdit(commentId);
+                    }
+                    else {
+                        alert(data.message || 'Failed to update comment');
+                    }
                 });
-                
-                const data = await response.json();
-                
-                if (response.ok) {
-                    const contentP = commentDiv.querySelector('.comment-content');
-                    if (contentP) contentP.textContent = content;
-                    cancelEdit(commentId);
-                } else {
-                    alert(data.message || 'Failed to update comment');
-                }
-            } catch (error) {
-                console.error('Update error:', error);
-                alert('An error occurred. Please try again.');
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.textContent = 'Save';
@@ -733,36 +711,23 @@ window.deleteComment = async function(commentId) {
     const modalId = `delete-comment-modal-${commentId}`;
     closeModal(modalId);
     
-    try {
-        const response = await fetch(`/comments/${commentId}`, {
-            method: 'DELETE',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                'Accept': 'application/json'
-            }
-        });
-        
-        const data = await response.json();
-        
-        if (response.ok) {
+    sendAjaxRequest('DELETE', `/comments/${commentId}`, { _method: 'DELETE' }, (data) => {
+        if (data.success) {
             const commentDiv = document.querySelector(`[data-comment-id="${commentId}"]`);
             if (commentDiv) {
                 commentDiv.remove();
-                
+
                 const commentsList = document.getElementById('comments-list');
                 if (commentsList && !commentsList.querySelector('[data-comment-id]')) {
                     commentsList.innerHTML = '<p class="text-gray-500 py-4" id="no-comments-msg">No comments yet. Be the first to comment!</p>';
                 }
-                
+
                 updateCommentCount(-1);
             }
-        } else {
+        }
+        else {
             alert(data.message || 'Failed to delete comment');
         }
-    } catch (error) {
-        console.error('Delete error:', error);
-        alert('An error occurred. Please try again.');
-    }
+    });
 }
 </script>

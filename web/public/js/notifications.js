@@ -4,6 +4,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const notificationBadge = document.getElementById('notificationBadge');
     const notificationList = document.getElementById('notificationList');
     const markAllReadButton = document.getElementById('markAllReadButton');
+    const notificationsMeta = document.getElementById('notificationsMeta');
+    const isAdmin = notificationsMeta?.dataset?.isAdmin === '1';
 
     let isOpen = false;
 
@@ -29,28 +31,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Load notifications
     function loadNotifications() {
-        fetch('/api/notifications', {
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
-                }
-            })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Network response was not ok');
-                }
-                return response.json();
-            })
-            .then(data => {
-                updateBadge(data.unread_count);
-                renderNotifications(data.notifications);
-            })
-            .catch(error => {
-                console.error('Error loading notifications:', error);
-                if (notificationList) {
-                    notificationList.innerHTML = '<div class="px-4 py-8 text-center text-sm text-red-500">Failed to load notifications</div>';
-                }
-            });
+        sendAjaxRequest('GET', '/api/notifications', null, (data) => {
+            updateBadge(data.unread_count);
+            renderNotifications(data.notifications);
+        });
     }
 
     // Update badge
@@ -74,6 +58,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         notificationList.innerHTML = notifications.map(notif => {
             const isManagerRequest = notif.manager_request !== undefined;
+            const adminUrl = isAdmin && !!notif.url && !isManagerRequest ? notif.url : null;
             
             return `
                 <div class="notification-item group relative px-4 py-3 hover:bg-gray-50 transition-colors ${notif.is_read ? 'opacity-60' : ''}" 
@@ -101,6 +86,12 @@ document.addEventListener('DOMContentLoaded', function() {
                         <div class="flex items-center justify-between mt-1 gap-2">
                             <p class="text-xs text-gray-400">${formatDate(notif.created_at)}</p>
                             <div class="flex items-center gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                                ${adminUrl ? `
+                                    <button class="admin-open-btn text-xs text-blue-600 hover:text-blue-700 font-medium" 
+                                            data-url="${adminUrl}" data-id="${notif.id}">
+                                        Open in admin
+                                    </button>
+                                ` : ''}
                                 ${!notif.is_read && !isManagerRequest ? `
                                     <button class="mark-read-btn text-xs text-green-600 hover:text-green-700 font-medium" 
                                             data-id="${notif.id}">
@@ -129,6 +120,24 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
 
+        // Admin navigation button
+        document.querySelectorAll('.admin-open-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const url = this.dataset.url;
+                const id = this.dataset.id;
+                if (id) {
+                    const notif = notifications.find(n => n.id == id);
+                    if (notif && !notif.is_read) {
+                        markAsRead(id);
+                    }
+                }
+                if (url) {
+                    window.location.href = url;
+                }
+            });
+        });
+
         // Add click handlers to delete buttons
         document.querySelectorAll('.delete-notif-btn').forEach(btn => {
             btn.addEventListener('click', function(e) {
@@ -142,9 +151,18 @@ document.addEventListener('DOMContentLoaded', function() {
         document.querySelectorAll('.notification-item').forEach(item => {
             item.addEventListener('click', function(e) {
                 // Only mark as read if clicking the card itself (not the buttons)
-                if (!e.target.closest('.mark-read-btn') && !e.target.closest('.delete-notif-btn')) {
+                if (!e.target.closest('.mark-read-btn') && !e.target.closest('.delete-notif-btn') && !e.target.closest('.admin-open-btn')) {
                     const id = this.dataset.id;
                     const notif = notifications.find(n => n.id == id);
+
+                    if (notif?.url) {
+                        if (notif && !notif.is_read) {
+                            markAsRead(id);
+                        }
+                        window.location.href = notif.url;
+                        return;
+                    }
+
                     if (notif && !notif.is_read) {
                         markAsRead(id);
                     }
@@ -155,45 +173,24 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Mark notification as read
     function markAsRead(id) {
-        fetch(`/api/notifications/${id}/read`, {
-                method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
-                }
-            })
-            .then(() => loadNotifications())
-            .catch(error => console.error('Error marking notification as read:', error));
+        sendAjaxRequest('POST', `/api/notifications/${id}/read`, null, () => {
+            loadNotifications();
+        });
     }
 
     // Delete notification
     function deleteNotification(id) {
-        fetch(`/api/notifications/${id}`, {
-                method: 'DELETE',
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
-                }
-            })
-            .then(() => loadNotifications())
-            .catch(error => console.error('Error deleting notification:', error));
+        sendAjaxRequest('DELETE', `/api/notifications/${id}`, { _method: 'DELETE' }, () => {
+            loadNotifications();
+        });
     }
 
     // Mark all as read
     markAllReadButton?.addEventListener('click', function(e) {
         e.stopPropagation();
-        fetch('/api/notifications/read-all', {
-                method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
-                }
-            })
-            .then(() => loadNotifications())
-            .catch(error => console.error('Error marking all as read:', error));
+        sendAjaxRequest('POST', '/api/notifications/read-all', null, () => {
+            loadNotifications();
+        });
     });
 
     // Format date
@@ -213,28 +210,14 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Load badge count on page load (silently - just for the badge)
-    fetch('/api/notifications', {
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json'
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            updateBadge(data.unread_count);
-        })
-        .catch(error => console.error('Error loading notification count:', error));
+    sendAjaxRequest('GET', '/api/notifications', null, (data) => {
+        updateBadge(data.unread_count);
+    });
 
     // Poll for new notifications every 30 seconds
     setInterval(() => {
-        fetch('/api/notifications', {
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
-                }
-            })
-            .then(response => response.json())
-            .then(data => updateBadge(data.unread_count))
-            .catch(error => console.error('Error polling notifications:', error));
+        sendAjaxRequest('GET', '/api/notifications', null, (data) => {
+            updateBadge(data.unread_count);
+        });
     }, 30000);
 });

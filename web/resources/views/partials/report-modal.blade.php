@@ -3,7 +3,13 @@
     'title',
     'action',
 ])
-
+@once
+    <style>
+        [x-cloak] {
+            display: none !important;
+        }
+    </style>
+@endonce
 <div x-data="{ open: false }" x-cloak class="inline-block">
     {{-- Trigger único para abrir o modal --}}
     <button type="button"
@@ -16,8 +22,10 @@
     </button>
 
     <div x-show="open"
-         class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+        x-transition.opacity
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
         <div @click.away="open = false"
+           x-transition
              class="w-full max-w-md bg-white rounded-xl shadow-lg p-6 space-y-4">
             <h2 class="text-xl font-semibold">{{ $title }}</h2>
             <p class="text-sm text-gray-600">
@@ -30,7 +38,7 @@
                 <div class="space-y-1">
                     <label for="{{ $id }}-reason" class="text-sm font-medium">Reason</label>
                     <select id="{{ $id }}-reason" name="reason" required
-                            class="w-full rounded-md border-gray-300 text-sm">
+                            class="w-full rounded-md border-gray-300 border py-1 px-2 text-sm">
                         <option value="">Select a reason</option>
                         <option value="Hate speech or discrimination">Hate speech or discrimination</option>
                         <option value="Harassment or bullying">Harassment or bullying</option>

@@ -16,20 +16,7 @@ document.addEventListener('DOMContentLoaded', function() {
             button.style.opacity = '0.5';
             
             // Make AJAX request
-            fetch(url, {
-                method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    _method: method
-                })
-            })
-            .then(response => response.json())
-            .then(data => {
+            sendAjaxRequest('POST', url, { _method: method }, (data) => {
                 if (data.success) {
                     // Check if button contains text or SVG icon
                     const hasTextContent = button.textContent.trim().length > 0 && !button.querySelector('svg');
@@ -84,14 +71,9 @@ document.addEventListener('DOMContentLoaded', function() {
                         }
                     }
                     
-                    // Re-enable button
-                    button.disabled = false;
-                    button.style.opacity = '1';
-                    
                 }
-            })
-            .catch(error => {
-                console.error('Error:', error);
+
+                // Re-enable button
                 button.disabled = false;
                 button.style.opacity = '1';
             });

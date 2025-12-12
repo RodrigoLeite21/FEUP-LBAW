@@ -106,8 +106,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const excludeParam = encodeURIComponent(JSON.stringify(excludeIds));
 
-            const response = await fetch(`/search-users?query=${encodeURIComponent(query)}&exclude=${excludeParam}`);
-            const data = await response.json();
+            let data = [];
+            await sendAjaxRequest(
+                'GET',
+                `/search-users?query=${encodeURIComponent(query)}&exclude=${excludeParam}`,
+                null,
+                (json) => {
+                    data = json;
+                }
+            );
 
             if (!Array.isArray(data) || data.length === 0) {
                 resultsDiv.innerHTML = `<div class="p-2 text-gray-500">No users found</div>`;

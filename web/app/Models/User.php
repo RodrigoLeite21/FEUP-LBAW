@@ -11,20 +11,12 @@ use Illuminate\Support\Facades\Hash;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
-    // Disable default created_at and updated_at timestamps for this model.
+    // This project manages timestamps manually.
     public $timestamps = false;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * Only these fields may be filled using methods like create() or update().
-     * This protects against mass-assignment vulnerabilities.
-     *
-     * @var list<string>
-     */
+    /** @var list<string> */
     protected $fillable = [
         'name',
         'username',
@@ -37,12 +29,7 @@ class User extends Authenticatable
         'created_at',
     ];
 
-    /**
-     * The attributes that should be hidden when serializing the model
-     * (e.g., to arrays or JSON).
-     *
-     * @var list<string>
-     */
+    /** @var list<string> */
      protected $hidden = [
         'hashed_password',
     ];
@@ -67,10 +54,7 @@ class User extends Authenticatable
         return $this->belongsTo(Media::class, 'profile_picture');
     }
 
-     /**
-     * Override the default password setter.
-     * Hashes the password automatically when it’s set.
-     */
+    /** Hash password automatically when setting "hashed_password". */
     public function setHashedPasswordAttribute($value): void
     {
         $this->attributes['hashed_password'] = Hash::make($value);

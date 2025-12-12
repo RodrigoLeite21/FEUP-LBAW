@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Notifications;
 
 use App\Http\Controllers\Controller;
 use App\Models\Notification;
+use App\Models\NotificationManagerChange;
+use App\Models\NotificationReport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -26,6 +28,37 @@ class NotificationController extends Controller
                         'campaign_id' => $managerRequest->campaign_id,
                         'requester_id' => $managerRequest->requester_id,
                     ];
+                }
+
+                $managerChange = NotificationManagerChange::where('notification_id', $notification->id)->first();
+                if ($managerChange) {
+                    $data['campaign'] = [
+                        'campaign_id' => $managerChange->campaign_id,
+                    ];
+
+                    $qs = http_build_query([
+                        'search' => 'campaign#' . $managerChange->campaign_id,
+                        'campaign_id' => $managerChange->campaign_id,
+                    ]);
+                    $data['url'] = '/admin/campaigns?' . $qs;
+                }
+
+                $notificationReport = NotificationReport::where('notification_id', $notification->id)->first();
+                if ($notificationReport) {
+                    $report = $notification->report()->with(['reportedCampaign', 'reportedComment'])->first();
+
+                    $data['report'] = [
+                        'report_id' => $notificationReport->report_id,
+                        'reported_campaign_id' => $report?->reported_campaign_id,
+                        'reported_comment_id' => $report?->reported_comment_id,
+                    ];
+
+                    $qs = http_build_query([
+                        'status' => 'pending',
+                        'search' => 'report#' . $notificationReport->report_id,
+                        'report_id' => $notificationReport->report_id,
+                    ]);
+                    $data['url'] = '/admin/reports?' . $qs;
                 }
                 
                 return $data;

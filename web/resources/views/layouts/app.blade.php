@@ -208,6 +208,7 @@
                             <!-- Notifications Dropdown -->
                             <div id="notificationDropdown" style="display: none;"
                                 class="absolute right-0 mt-2 w-80 bg-white text-black rounded-md shadow-lg z-50 flex flex-col max-h-96">
+                                <div id="notificationsMeta" data-is-admin="{{ auth()->user()?->is_admin ? '1' : '0' }}" class="hidden"></div>
                                 <div
                                     class="sticky top-0 bg-white px-4 py-2 border-b border-gray-200 flex justify-between items-center z-10">
                                     <h3 class="font-semibold text-sm">Notifications</h3>

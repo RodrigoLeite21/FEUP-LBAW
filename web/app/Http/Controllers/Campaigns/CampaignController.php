@@ -239,15 +239,12 @@ class CampaignController extends Controller
         DB::beginTransaction();
 
         try {
-
-            //Update basic campaign fields
             $campaign->update([
                 'title' => $request->title,
                 'description' => $request->description,
                 'category_id' => $request->category_id,
             ]);
 
-            //Remove selected media
             $removedIds = [];
             if ($request->filled('removed_media_ids')) {
                 foreach ($request->removed_media_ids as $mediaId) {
@@ -266,14 +263,13 @@ class CampaignController extends Controller
                 }
             }
 
-            // Process combined order (media_order contains either existing media ids or uids for new files)
+            // media_order mixes existing media IDs with uid_* placeholders for newly uploaded files.
             $uploadedFiles = $request->file('media') ?? [];
             $newIndex = 0;
             $order = 0;
 
             if ($request->filled('media_order')) {
                 foreach ($request->media_order as $entry) {
-                    // uid_* => new file placeholder
                     if (is_string($entry) && str_starts_with($entry, 'uid_')) {
                         if (isset($uploadedFiles[$newIndex])) {
                             $uploaded = Media::upload($uploadedFiles[$newIndex], MediaContext::CAMPAIGN);
@@ -368,21 +364,17 @@ class CampaignController extends Controller
         DB::beginTransaction();
 
         try {
-            //Delete all associated media files + rows
             foreach ($campaign->mediaItems as $item) {
                 $media = $item->media;
 
                 if ($media) {
-                    // Delete file
                     if (Storage::disk('public')->exists($media->relative_path)) {
                         Storage::disk('public')->delete($media->relative_path);
                     }
 
-                    // Delete media row
                     $media->delete();
                 }
 
-                // Delete campaign_media row
                 $item->delete();
             }
 

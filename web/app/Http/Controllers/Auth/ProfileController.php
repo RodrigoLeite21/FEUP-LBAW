@@ -13,27 +13,18 @@ use App\Enums\MediaContext;
 
 class ProfileController extends Controller
 {
-    /**
-     * Display the profile page.
-     */
     public function show()
     {
         $user = Auth::user()->load('profilePicture');
         return view('pages.profile.show', compact('user'));
     }
 
-    /**
-     * Show the profile edit form.
-     */
     public function edit()
     {
         $user = Auth::user()->load('profilePicture');
         return view('pages.profile.edit', compact('user'));
     }
 
-    /**
-     * Update the user's profile in the database.
-     */
     public function update(Request $request)
     {
         $user = Auth::user();
@@ -79,9 +70,6 @@ class ProfileController extends Controller
                          ->with('status', 'Profile updated successfully!');
     }
 
-    /**
-     * Delete the user's profile from the database.
-     */
     public function destroy(Request $request) {
         $user = Auth::user();
 

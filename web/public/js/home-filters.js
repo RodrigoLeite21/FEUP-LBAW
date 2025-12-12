@@ -82,20 +82,7 @@ document.addEventListener('DOMContentLoaded', function() {
         campaignsGrid.style.pointerEvents = 'none';
 
         // Make AJAX request to the RESTful API
-        fetch(`/api/campaigns?${params.toString()}`, {
-            method: 'GET',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json'
-            }
-        })
-        .then(response => {
-            if (!response.ok) {
-                throw new Error('Network response was not ok');
-            }
-            return response.json();
-        })
-        .then(data => {
+        sendAjaxRequest('GET', `/api/campaigns?${params.toString()}`, null, (data) => {
             // Update campaigns grid
             campaignsGrid.innerHTML = data.campaigns_html;
             
@@ -132,13 +119,6 @@ document.addEventListener('DOMContentLoaded', function() {
             
             // Reattach pagination click handlers
             attachPaginationHandlers();
-        })
-        .catch(error => {
-            console.error('Error loading campaigns:', error);
-            campaignsGrid.style.opacity = '1';
-            campaignsGrid.style.pointerEvents = 'auto';
-            // Fall back to regular page reload on error
-            window.location.href = `/?${params.toString()}`;
         });
     }
 

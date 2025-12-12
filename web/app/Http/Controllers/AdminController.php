@@ -8,9 +8,30 @@ use App\Models\User;
 use App\Models\Campaign;
 use App\Models\Report;
 use App\Models\Comment;
+use App\Models\Notification;
+use App\Models\NotificationReport;
+use Illuminate\Support\Facades\DB;
 
 class AdminController extends Controller
 {
+    private function notifyReport(Report $report, array $recipientIds, string $message): void
+    {
+        $recipientIds = array_values(array_unique(array_filter($recipientIds, fn($id) => !is_null($id))));
+        foreach ($recipientIds as $userId) {
+            $notification = Notification::create([
+                'user_id' => $userId,
+                'message' => $message,
+                'is_read' => false,
+                'created_at' => now(),
+            ]);
+
+            NotificationReport::create([
+                'notification_id' => $notification->id,
+                'report_id' => $report->id,
+            ]);
+        }
+    }
+
     public function showManagement() {
         $this->authorize('adminAccess', auth()->user());
 
@@ -64,40 +85,152 @@ class AdminController extends Controller
     public function deleteCommentFromReport(Report $report)
     {
         $this->authorize('adminAccess', auth()->user());
-    
-        if ($report->reportedComment) {
-            $report->reportedComment->content = '[deleted by admin]';
-            $report->reportedComment->save();
+
+        DB::beginTransaction();
+
+        try {
+            $report->loadMissing(['reporter', 'reportedComment.user', 'reportedComment.campaign']);
+
+            if ($report->reportedComment) {
+                $report->reportedComment->content = '[deleted by admin]';
+                $report->reportedComment->save();
+            }
+
+            $report->status = 'reviewed';
+            $report->save();
+
+            $this->notifyReport(
+                $report,
+                [$report->reporter_id],
+                'Your report was reviewed: the reported comment was removed by an administrator.'
+            );
+
+            if ($report->reportedComment) {
+                $this->notifyReport(
+                    $report,
+                    [$report->reportedComment->user_id],
+                    'An administrator reviewed a report on your comment and removed it.'
+                );
+
+                $campaign = $report->reportedComment->campaign;
+                if ($campaign) {
+                    $managerUserIds = $campaign->managers()->pluck('user_id')->map(fn($v) => (int)$v)->all();
+                    $recipientIds = array_values(array_unique(array_merge([$campaign->creator_id], $managerUserIds)));
+                    $this->notifyReport(
+                        $report,
+                        $recipientIds,
+                        'An administrator reviewed a report about a comment on your campaign "' . $campaign->title . '" and removed the comment.'
+                    );
+                }
+            }
+
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return back()->withErrors(['report' => 'Could not process report. Please try again.']);
         }
-    
-        $report->status = 'reviewed';
-        $report->save();
-    
+
         return back()->with('status', 'Comment deleted and report marked as reviewed.');
     }
         
     public function banCampaignFromReport(Report $report)
     {
         $this->authorize('adminAccess', auth()->user());
-    
-        if ($report->reportedCampaign) {
-            $report->reportedCampaign->status = 'suspended';
-            $report->reportedCampaign->save();
+
+        DB::beginTransaction();
+
+        try {
+            $report->loadMissing(['reporter', 'reportedCampaign']);
+
+            if ($report->reportedCampaign) {
+                $report->reportedCampaign->status = 'suspended';
+                $report->reportedCampaign->save();
+            }
+
+            $report->status = 'reviewed';
+            $report->save();
+
+            if ($report->reportedCampaign) {
+                $this->notifyReport(
+                    $report,
+                    [$report->reporter_id],
+                    'Your report was reviewed: the campaign "' . $report->reportedCampaign->title . '" was suspended by an administrator.'
+                );
+
+                $campaign = $report->reportedCampaign;
+                $managerUserIds = $campaign->managers()->pluck('user_id')->map(fn($v) => (int)$v)->all();
+                $recipientIds = array_values(array_unique(array_merge([$campaign->creator_id], $managerUserIds)));
+                $this->notifyReport(
+                    $report,
+                    $recipientIds,
+                    'An administrator reviewed a report and suspended your campaign "' . $campaign->title . '".'
+                );
+            }
+
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return back()->withErrors(['report' => 'Could not process report. Please try again.']);
         }
-    
-        $report->status = 'reviewed';
-        $report->save();
-    
+
         return back()->with('status', 'Campaign suspended and report marked as reviewed.');
     }
     
     public function dismissReport(Report $report)
     {
         $this->authorize('adminAccess', auth()->user());
-    
-        $report->status = 'dismissed';
-        $report->save();
-    
+
+        DB::beginTransaction();
+
+        try {
+            $report->loadMissing(['reporter', 'reportedCampaign', 'reportedComment.user', 'reportedComment.campaign']);
+
+            $report->status = 'dismissed';
+            $report->save();
+
+            $this->notifyReport(
+                $report,
+                [$report->reporter_id],
+                'Your report was reviewed and dismissed by an administrator.'
+            );
+
+            if ($report->reportedCampaign) {
+                $campaign = $report->reportedCampaign;
+                $managerUserIds = $campaign->managers()->pluck('user_id')->map(fn($v) => (int)$v)->all();
+                $recipientIds = array_values(array_unique(array_merge([$campaign->creator_id], $managerUserIds)));
+                $this->notifyReport(
+                    $report,
+                    $recipientIds,
+                    'An administrator reviewed a report about your campaign "' . $campaign->title . '" and dismissed it.'
+                );
+            }
+
+            if ($report->reportedComment) {
+                $commentOwnerId = $report->reportedComment->user_id;
+                $this->notifyReport(
+                    $report,
+                    [$commentOwnerId],
+                    'An administrator reviewed a report about your comment and dismissed it.'
+                );
+
+                $campaign = $report->reportedComment->campaign;
+                if ($campaign) {
+                    $managerUserIds = $campaign->managers()->pluck('user_id')->map(fn($v) => (int)$v)->all();
+                    $recipientIds = array_values(array_unique(array_merge([$campaign->creator_id], $managerUserIds)));
+                    $this->notifyReport(
+                        $report,
+                        $recipientIds,
+                        'An administrator reviewed a report about a comment on your campaign "' . $campaign->title . '" and dismissed it.'
+                    );
+                }
+            }
+
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return back()->withErrors(['report' => 'Could not dismiss report. Please try again.']);
+        }
+
         return back()->with('status', 'Report dismissed.');
     }
 
@@ -117,8 +250,29 @@ class AdminController extends Controller
     {
         $this->authorize('adminAccess', auth()->user());
 
+        DB::beginTransaction();
+
+        try {
         $campaign->status = 'suspended';
         $campaign->save();
+
+            $managerUserIds = $campaign->managers()->pluck('user_id')->map(fn($v) => (int)$v)->all();
+            $recipientIds = array_values(array_unique(array_merge([$campaign->creator_id], $managerUserIds)));
+            // No Report context here, so create plain Notification rows.
+            foreach ($recipientIds as $userId) {
+                Notification::create([
+                    'user_id' => $userId,
+                    'message' => 'An administrator suspended your campaign "' . $campaign->title . '".',
+                    'is_read' => false,
+                    'created_at' => now(),
+                ]);
+            }
+
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return back()->withErrors(['campaign' => 'Could not suspend campaign. Please try again.']);
+        }
 
         return back()->with('status', 'Campaign suspended successfully.');
     }
@@ -127,8 +281,28 @@ class AdminController extends Controller
     {
         $this->authorize('adminAccess', auth()->user());
 
+        DB::beginTransaction();
+
+        try {
         $campaign->status = 'active';
         $campaign->save();
+
+            $managerUserIds = $campaign->managers()->pluck('user_id')->map(fn($v) => (int)$v)->all();
+            $recipientIds = array_values(array_unique(array_merge([$campaign->creator_id], $managerUserIds)));
+            foreach ($recipientIds as $userId) {
+                Notification::create([
+                    'user_id' => $userId,
+                    'message' => 'An administrator activated your campaign "' . $campaign->title . '".',
+                    'is_read' => false,
+                    'created_at' => now(),
+                ]);
+            }
+
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return back()->withErrors(['campaign' => 'Could not activate campaign. Please try again.']);
+        }
 
         return back()->with('status', 'Campaign activated successfully.');
     }
@@ -137,21 +311,41 @@ class AdminController extends Controller
     {
         $this->authorize('adminAccess', auth()->user());
 
-        $contributions = $campaign->contributions()->get();
+        DB::beginTransaction();
 
-        foreach ($contributions as $contribution) {
-            if (!$contribution->refund) {
-                \App\Models\Refund::create([
-                    'refund_amount' => $contribution->amount,
-                    'user_id' => $contribution->user_id,
-                    'contribution_id' => $contribution->id,
+        try {
+            $contributions = $campaign->contributions()->get();
+
+            foreach ($contributions as $contribution) {
+                if (!$contribution->refund) {
+                    \App\Models\Refund::create([
+                        'refund_amount' => $contribution->amount,
+                        'user_id' => $contribution->user_id,
+                        'contribution_id' => $contribution->id,
+                        'created_at' => now(),
+                    ]);
+                }
+            }
+
+            $campaign->status = 'canceled';
+            $campaign->save();
+
+            $managerUserIds = $campaign->managers()->pluck('user_id')->map(fn($v) => (int)$v)->all();
+            $recipientIds = array_values(array_unique(array_merge([$campaign->creator_id], $managerUserIds)));
+            foreach ($recipientIds as $userId) {
+                Notification::create([
+                    'user_id' => $userId,
+                    'message' => 'An administrator canceled your campaign "' . $campaign->title . '" and issued refunds to contributors.',
+                    'is_read' => false,
                     'created_at' => now(),
                 ]);
             }
-        }
 
-        $campaign->status = 'canceled';
-        $campaign->save();
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return back()->withErrors(['campaign' => 'Could not cancel/refund campaign. Please try again.']);
+        }
 
         return redirect()->route('admin.campaigns')->with('status', 'Campaign canceled and all contributions refunded successfully.');
     }

@@ -34,6 +34,40 @@
             </div>
         </div>
 
+        @if ($campaign->status === 'completed')
+            <div class="col-span-full bg-green-50 border-l-4 border-green-500 p-4 rounded-lg shadow">
+                <div class="flex items-start gap-3">
+                    <svg class="w-6 h-6 text-green-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <div>
+                        <h3 class="text-lg font-semibold text-green-900">Campaign Successfully Funded!</h3>
+                        <p class="text-sm text-green-800 mt-1">
+                            This campaign reached its funding goal of <strong>€{{ number_format($campaign->goal_amount, 2) }}</strong>.
+                            Final amount raised: <strong>€{{ number_format($campaign->raised_amount, 2) }}</strong>
+                            ({{ round(($campaign->raised_amount / $campaign->goal_amount) * 100, 1) }}% of goal).
+                        </p>
+                    </div>
+                </div>
+            </div>
+        @elseif ($campaign->status === 'canceled')
+            <div class="col-span-full bg-gray-50 border-l-4 border-gray-500 p-4 rounded-lg shadow">
+                <div class="flex items-start gap-3">
+                    <svg class="w-6 h-6 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900">Campaign Did Not Reach Funding Goal</h3>
+                        <p class="text-sm text-gray-700 mt-1">
+                            This campaign ended on {{ $campaign->deadline->format('F j, Y') }} without reaching its goal of <strong>€{{ number_format($campaign->goal_amount, 2) }}</strong>.
+                            Final amount raised: <strong>€{{ number_format($campaign->raised_amount, 2) }}</strong>
+                            ({{ round(($campaign->raised_amount / $campaign->goal_amount) * 100, 1) }}% of goal).
+                        </p>
+                    </div>
+                </div>
+            </div>
+        @endif
+
         <!-- Left Column - Campaign Content -->
         <div class="w-full lg:col-span-2 order-1">
             <!-- Media Carousel -->
@@ -44,10 +78,10 @@
                             <div class="shrink-0 w-full aspect-video overflow-hidden rounded-lg bg-black shadow">
                                 @if($item->media && $item->media->is_video)
                                     <video controls class="w-full h-full object-contain">
-                                        <source src="{{ Storage::url($item->media->relative_path) }}">
+                                        <source src="{{ $item->media->getUrl() }}">
                                     </video>
                                 @else
-                                    <img src="{{ Storage::url($item->media->relative_path) }}" alt="{{ $campaign->title }}"
+                                    <img src="{{ $item->media->getUrl() }}" alt="{{ $campaign->title }}"
                                         class="w-full h-full object-contain">
                                 @endif
                             </div>
@@ -113,7 +147,7 @@
                                         <div class="flex items-center -space-x-2 ml-2">
                                             @foreach($otherManagers as $manager)
                                                 @if($manager->profilePicture)
-                                                    <img src="{{ asset('storage/' . $manager->profilePicture->relative_path) }}"
+                                                    <img src="{{ $manager->getProfileImage() }}"
                                                         alt="{{ $manager->name }}" title="{{ $manager->name }}"
                                                         class="w-8 h-8 rounded-full object-cover border-2 border-white shadow-sm">
                                                 @else
@@ -159,9 +193,9 @@
                                                     @forelse ($otherManagers as $manager)
                                                         <div class="manager-item flex flex-col items-center p-2 border border-gray-200 rounded w-26"
                                                             data-user-id="{{ $manager->id }}" data-user-name="{{ $manager->name }}"
-                                                            data-profile-url="{{ $manager->profilePicture ? asset('storage/' . $manager->profilePicture->relative_path) : '' }}">
+                                                            data-profile-url="{{ $manager->profilePicture ? $manager->getProfileImage() : '' }}">
                                                             @if($manager->profilePicture)
-                                                                <img src="{{ asset('storage/' . $manager->profilePicture->relative_path) }}"
+                                                                <img src="{{ $manager->getProfileImage() }}"
                                                                     alt="{{ $manager->name }}" title="{{ $manager->name }}"
                                                                     class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm mb-2">
                                                             @else

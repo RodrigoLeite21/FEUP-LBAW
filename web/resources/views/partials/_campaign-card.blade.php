@@ -54,10 +54,10 @@
     @if ($campaign->mediaItems->first())
         @if ($campaign->mediaItems->first()->media->is_video)
             <video class="w-full h-auto aspect-video object-cover rounded shadow" autoplay muted loop
-                src="{{ asset('storage/' . $campaign->mediaItems->first()->media->relative_path) }}"></video>
+                src="{{ $campaign->mediaItems->first()->media->getUrl() }}"></video>
         @else
             <img class="w-full h-auto aspect-video object-cover rounded shadow"
-                src="{{ asset('storage/' . $campaign->mediaItems->first()->media->relative_path) }}"
+                src="{{ $campaign->mediaItems->first()->media->getUrl() }}"
                 alt="{{ $campaign->title }}">
         @endif
     @else

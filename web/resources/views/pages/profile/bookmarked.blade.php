@@ -32,7 +32,7 @@
                     @foreach($bookmarkedCampaigns as $bookmarkedCampaign)
                         <div class="w-full p-2 shadow-xs flex flex-row items-start justify-start gap-2">
                             @if($bookmarkedCampaign->mediaItems && $bookmarkedCampaign->mediaItems->isNotEmpty())
-                                <img src="{{ asset('storage/' . $bookmarkedCampaign->mediaItems->first()->media->relative_path) }}"
+                                <img src="{{ $bookmarkedCampaign->mediaItems->first()->media->getUrl() }}"
                                     alt="{{ $bookmarkedCampaign->title }}"
                                     class="w-auto h-20 aspect-video shrink-0 rounded object-cover">
                             @else

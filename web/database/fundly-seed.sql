@@ -641,11 +641,10 @@ SET search_path TO lbaw2515;
 
 INSERT INTO media (is_video, relative_path)
 VALUES
-(false, 'uploads/profile1.jpg'),
-(false, 'uploads/profile2.jpg'),
-(true, 'uploads/campaign1.mp4'),
-(false, 'uploads/campaign2.jpg'),
-(false, 'uploads/update1.jpg');
+(false, 'profiles/profile1.jpg'),
+(false, 'profiles/profile2.jpg'),
+(true, 'campaigns/campaign1.mp4'),
+(false, 'campaigns/campaign2.jpg');
 
 INSERT INTO users (name, username, email, hashed_password, profile_picture, is_admin)
 VALUES
@@ -667,7 +666,7 @@ VALUES
 (2, 1, 'Support Children Education', 'Campaign to buy school supplies for underprivileged children.', 5000, '2026-01-31'),
 (3, 2, 'Smart Home Sensor', 'Creating an intelligent sensor for home automation.', 10000, '2026-01-12'),
 (4, 3, 'Plant 1000 Trees', 'Reforestation of areas affected by wildfires.', 8000, '2026-01-28'),
-(5, 2, 'Educational Robot', 'Develop a robot that teaches programming to children.', 12000, '2026-01-31'),
+(5, 2, 'Educational Robot', 'Develop a robot that teaches programming to children.', 12000, '2025-12-14'),
 (6, 3, 'Beach Cleanup', 'Volunteer project to collect trash from beaches.', 3000, '2026-02-01');
 
 INSERT INTO campaign_managers (campaign_id, user_id, is_creator)
@@ -684,8 +683,7 @@ VALUES
 INSERT INTO campaign_media (campaign_id, media_id, display_order)
 VALUES
 (1, 3, 1),
-(2, 4, 1),
-(3, 5, 1);
+(2, 4, 1);
 
 INSERT INTO contributions (campaign_id, user_id, amount, is_anonymous)
 VALUES

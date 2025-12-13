@@ -25,6 +25,14 @@ php artisan route:cache
 php artisan view:cache
 php artisan storage:link
 
+# Configure cron job for Laravel scheduler
+echo "* * * * * cd /var/www && php artisan schedule:run >> /dev/null 2>&1" > /tmp/cronfile
+crontab /tmp/cronfile
+rm /tmp/cronfile
+
+# Start cron
+cron
+
 # Start PHP-FPM in background
 php-fpm -D
 

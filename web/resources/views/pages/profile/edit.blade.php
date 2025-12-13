@@ -23,7 +23,7 @@
                         <div id="picturePreview"
                             class="w-full max-w-[350px] aspect-square overflow-hidden rounded-full border-4 border-gray-100 shadow-sm">
                             @if(!empty($user->profilePicture) && !empty($user->profilePicture->relative_path))
-                                <img id="pictureImage" src="{{ asset('storage/' . $user->profilePicture->relative_path) }}"
+                                <img id="pictureImage" src="{{ $user->getProfileImage() }}"
                                     alt="{{ $user->name }}" class="w-full h-full object-cover">
                             @else
                                 <div id="pictureImage"

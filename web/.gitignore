@@ -16,6 +16,14 @@
 /public/build
 /public/hot
 /public/storage
+/public/profiles/*
+!/public/profiles/default.jpg
+!/public/profiles/profile1.jpg
+!/public/profiles/profile2.jpg
+/public/campaigns/*
+!/public/campaigns/default.jpg
+!/public/campaigns/campaign1.jpg
+!/public/campaigns/campaign2.jpg
 /storage/*.key
 /storage/pail
 /vendor

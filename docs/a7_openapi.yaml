@@ -483,6 +483,63 @@ paths:
         "302":
           description: "Redirect after unfollow (non-AJAX)"
 
+  /campaigns/{campaign}/bookmark:
+    post:
+      operationId: R215
+      summary: "R215: Bookmark Campaign"
+      description: "Bookmark a campaign for later viewing. Supports AJAX. Access: USR"
+      tags:
+        - "M02: Campaigns"
+      parameters:
+        - in: path
+          name: campaign
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "Ok. AJAX response"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        "302":
+          description: "Redirect after bookmark (non-AJAX)"
+        "401":
+          description: "Not authenticated"
+          
+    delete:
+      operationId: R216
+      summary: "R216: Remove Bookmark"
+      description: "Remove campaign from bookmarks. Supports AJAX. Access: USR"
+      tags:
+        - "M02: Campaigns"
+      parameters:
+        - in: path
+          name: campaign
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "Ok. AJAX response"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        "302":
+          description: "Redirect after removing bookmark (non-AJAX)"
+
   /campaigns/{campaign}/updates:
     post:
       operationId: R211
@@ -579,6 +636,84 @@ paths:
           description: "Redirect back"
         "403":
           description: "Not the creator"
+
+  /campaigns/{campaign}/team:
+    post:
+      operationId: R217
+      summary: "R217: Manage Campaign Team"
+      description: "Add or remove team members. Access: OWN"
+      tags:
+        - "M02: Campaigns"
+      parameters:
+        - in: path
+          name: campaign
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                user_id:
+                  type: integer
+                action:
+                  type: string
+                  enum: [add, remove]
+              required:
+                - user_id
+                - action
+      responses:
+        "200":
+          description: "Success (AJAX)"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        "403":
+          description: "Not authorized"
+        "404":
+          description: "Campaign or user not found"
+
+  /search-users:
+    get:
+      operationId: R218
+      summary: "R218: Search Users"
+      description: "Search users for team invitation. Access: USR"
+      tags:
+        - "M02: Campaigns"
+      parameters:
+        - in: query
+          name: query
+          required: true
+          schema:
+            type: string
+          description: "Search term"
+      responses:
+        "200":
+          description: "Success (AJAX)"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    username:
+                      type: string
+                    name:
+                      type: string
+        "401":
+          description: "Not authenticated"
 
 #============================================
 # M03: CONTRIBUTIONS
@@ -797,7 +932,7 @@ paths:
     get:
       operationId: R401
       summary: "R401: Get Campaigns (API)"
-      description: "AJAX endpoint for filtered campaigns with pagination. Access: PUB"
+      description: "AJAX endpoint for filtered campaigns with pagination. Access: PUB. Note: Campaigns with status 'completed' or 'canceled' are hidden from public listings but remain accessible via direct links. Campaign status is automatically updated by a scheduled task that runs every minute - campaigns past their deadline are changed to 'completed' (if raised_amount >= goal_amount) or 'canceled' (if funding goal not met)."
       tags:
         - "M02: Campaigns"
       parameters:
@@ -811,6 +946,7 @@ paths:
             type: integer
         - in: query
           name: status
+          description: "Filter by campaign status. Status values: 'active' (accepting contributions), 'suspended' (paused by admin), 'completed' (deadline passed and funding goal reached), 'canceled' (deadline passed but funding goal not reached)."
           schema:
             type: string
             enum: [active, suspended, canceled, completed]
@@ -1147,6 +1283,32 @@ paths:
         "401":
           description: "Unauthorized"
 
+  /profile/bookmarked:
+    get:
+      operationId: R806
+      summary: "R806: View Bookmarked Campaigns"
+      description: "Show user's bookmarked campaigns. Access: USR"
+      tags:
+        - "M08: User Profile"
+      responses:
+        "200":
+          description: "Ok. Show bookmarked campaigns"
+        "302":
+          description: "Redirect to login if not authenticated"
+
+  /profile/campaigns:
+    get:
+      operationId: R807
+      summary: "R807: View Managed Campaigns"
+      description: "Show campaigns the user has created or manages. Access: USR"
+      tags:
+        - "M08: User Profile"
+      responses:
+        "200":
+          description: "Ok. Show user's campaigns"
+        "302":
+          description: "Redirect to login if not authenticated"
+
     delete:
       operationId: R811
       summary: "R811: Delete Profile"
@@ -1434,6 +1596,36 @@ paths:
           description: "Redirect to reports page"
         "403":
           description: "Forbidden. Not an administrator"
+
+  /admin/comments/{comment}:
+    delete:
+      operationId: R709
+      summary: "R709: Delete Comment"
+      description: "Admin delete a comment. Access: ADM"
+      tags:
+        - "M07: Administration"
+      parameters:
+        - in: path
+          name: comment
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: "Success (AJAX)"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        "403":
+          description: "Forbidden. Not an administrator"
+        "404":
+          description: "Comment not found"
 
 #============================================
 # M09: STATIC PAGES

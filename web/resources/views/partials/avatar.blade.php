@@ -15,7 +15,7 @@
 @endphp
 
 @if($user && $user->profilePicture)
-    <img src="{{ asset('storage/' . $user->profilePicture->relative_path) }}" 
+    <img src="{{ $user->getProfileImage() }}" 
         alt="{{ $user->name }}" 
         class="{{ $sizeClass }} rounded-full object-cover {{ $class ?? '' }}">
 @else

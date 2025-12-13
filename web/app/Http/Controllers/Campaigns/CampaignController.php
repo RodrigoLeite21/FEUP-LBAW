@@ -148,7 +148,14 @@ class CampaignController extends Controller
                 ->exists();
         }
 
-        return view('pages.campaigns.show', compact('campaign', 'hasPendingRequest'));
+        $contributions = $campaign->contributions()
+            ->whereNotIn('id', function($query) {
+                $query->select('contribution_id')->from('refunds');
+            })
+            ->with('user')
+            ->get();
+
+        return view('pages.campaigns.show', compact('campaign', 'hasPendingRequest', 'contributions'));
     }
 
     public function create()

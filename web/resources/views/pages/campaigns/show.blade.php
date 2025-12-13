@@ -242,8 +242,8 @@
                         €{{ number_format($campaign->raised_amount, 2) }} raised
                     </span>
                     <span class="text-xs text-gray-500 block mt-1">
-                        €{{ number_format($campaign->goal_amount, 2) }} goal • {{ $campaign->contributions()->count() }}
-                        {{ $campaign->contributions()->count() === 1 ? 'donation' : 'donations' }}
+                        €{{ number_format($campaign->goal_amount, 2) }} goal • {{ $contributions->count() }}
+                        {{ $contributions->count() === 1 ? 'donation' : 'donations' }}
                     </span>
                 </div>
             </div>
@@ -373,24 +373,33 @@
             @endif
 
             <!-- Contributions List -->
-            @if($campaign->contributions()->count() > 0)
+            @if($contributions->count() > 0)
                 <div class="border-t border-gray-200 pt-4">
                     @php
-                        $topDonation = $campaign->contributions()->orderBy('amount', 'desc')->first();
-                        $recentDonation = $campaign->contributions()->latest()->first();
-                        $otherDonations = $campaign->contributions()
-                            ->whereNotIn('id', [$topDonation->id, $recentDonation->id])
-                            ->latest()
-                            ->limit(2)
-                            ->get();
+                        $topDonation = $contributions->sortByDesc('amount')->first();
+                        $recentDonation = $contributions->sortByDesc('created_at')->first();
 
-                        $displayedDonations = collect([$topDonation]);
-                        if ($topDonation->id !== $recentDonation->id) {
+                        $visibleIds = collect()
+                            ->when($topDonation, fn($c) => $c->push($topDonation->id))
+                            ->when($recentDonation && $recentDonation->id !== ($topDonation->id ?? null), fn($c) => $c->push($recentDonation->id))
+                            ->all();
+
+                        $otherDonations = $contributions
+                            ->whereNotIn('id', $visibleIds)
+                            ->sortByDesc('created_at')
+                            ->values()
+                            ->take(2);
+
+                        $displayedDonations = collect();
+                        if ($topDonation) {
+                            $displayedDonations->push($topDonation);
+                        }
+                        if ($recentDonation && $recentDonation->id !== ($topDonation->id ?? null)) {
                             $displayedDonations->push($recentDonation);
                         }
                         $displayedDonations = $displayedDonations->merge($otherDonations);
 
-                        $allContributions = $campaign->contributions()->latest()->get();
+                        $allContributions = $contributions;
                         $visibleIds = $displayedDonations->pluck('id')->toArray();
                     @endphp
 
@@ -426,10 +435,10 @@
                         @endforeach
                     </div>
 
-                    @if($campaign->contributions()->count() > 4)
+                    @if($contributions->count() > 4)
                         <button id="see-all"
                             class="w-full px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors">
-                            See All {{ $campaign->contributions()->count() }} Donations
+                            See All {{ $contributions->count() }} Donations
                         </button>
                     @endif
                 </div>

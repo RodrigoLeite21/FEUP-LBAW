@@ -372,4 +372,3 @@ class AdminController extends Controller
         return back()->with('status', 'Comment deleted successfully.');
     }
 }
-

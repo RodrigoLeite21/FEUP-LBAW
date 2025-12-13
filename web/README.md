@@ -51,7 +51,7 @@ npm install
 
 ---
 
-## **4. Create the Storage Symlink**
+## **4. Create the Storage Symlink (DEPRECATED)**
 
 Laravel stores uploaded files in `storage/app/public`  
 but serves them from `public/storage`.

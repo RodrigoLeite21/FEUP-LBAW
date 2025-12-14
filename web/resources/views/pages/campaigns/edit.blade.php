@@ -81,7 +81,7 @@
     window.initialExistingMedia = {!! json_encode($campaign->mediaItems->map(function($item){
         return [
             'media_id' => $item->media->id,
-            'url' => \Illuminate\Support\Facades\Storage::url($item->media->relative_path),
+            'url' => $item->media->getUrl(),
             'is_video' => (bool)$item->media->is_video,
             'filename' => $item->media->relative_path ?? $item->media->id,
         ];

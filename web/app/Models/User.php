@@ -54,6 +54,28 @@ class User extends Authenticatable
         return $this->belongsTo(Media::class, 'profile_picture');
     }
 
+    public function getProfileImage(): string
+    {
+        if ($this->profilePicture && $this->profilePicture->relative_path) {
+            $path = public_path($this->profilePicture->relative_path);
+            if (file_exists($path)) {
+                return asset($this->profilePicture->relative_path);
+            }
+        }
+        
+        if (file_exists(public_path('profiles/default.svg'))) {
+            return asset('profiles/default.svg');
+        }
+        if (file_exists(public_path('profiles/default.jpg'))) {
+            return asset('profiles/default.jpg');
+        }
+        if (file_exists(public_path('profiles/default.png'))) {
+            return asset('profiles/default.png');
+        }
+        
+        return asset('profiles/default.jpg');
+    }
+
     /** Hash password automatically when setting "hashed_password". */
     public function setHashedPasswordAttribute($value): void
     {

@@ -60,7 +60,7 @@
                         <div class="flex items-start gap-4">
                             <div class="shrink-0">
                                 @if($contribution->campaign->mediaItems && $contribution->campaign->mediaItems->isNotEmpty())
-                                    <img src="{{ asset('storage/' . $contribution->campaign->mediaItems->first()->media->relative_path) }}" 
+                                    <img src="{{ $contribution->campaign->mediaItems->first()->media->getUrl() }}" 
                                         alt="{{ $contribution->campaign->title }}" 
                                         class="w-20 h-20 rounded object-cover">
                                 @else

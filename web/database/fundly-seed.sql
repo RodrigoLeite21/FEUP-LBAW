@@ -232,6 +232,12 @@ CREATE TABLE notifications_campaign_deletions (
     campaign_id INT NOT NULL REFERENCES campaigns (id) ON DELETE CASCADE
 );
 
+CREATE TABLE password_reset_tokens (
+    email TEXT PRIMARY KEY,
+    token TEXT NOT NULL,
+    created_at TIMESTAMP
+);
+
 --
 -- Triggers and UFDs.
 --

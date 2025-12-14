@@ -44,6 +44,7 @@ class CampaignController extends Controller
         $categories = Category::orderBy('name')->get();
     
         $campaigns = $this->getCampaignsQuery($request)
+            ->where('is_deleted', false)
             ->paginate(12)
             ->withQueryString();
     
@@ -97,6 +98,7 @@ class CampaignController extends Controller
 
         return Campaign::query()
             ->with(['creator', 'mediaItems.media', 'category'])
+            ->when(Auth::check(), fn($q) => $q->whereDoesntHave('managers', fn($m) => $m->where('user_id', Auth::id())))
             ->when($search, function ($query, $search) {
                 $query
                     ->whereRaw("search_vectors @@ plainto_tsquery('english', ?)", [$search])

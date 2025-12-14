@@ -657,7 +657,7 @@ VALUES
 (2, 1, 'Support Children Education', 'Campaign to buy school supplies for underprivileged children.', 5000, '2026-01-31'),
 (3, 2, 'Smart Home Sensor', 'Creating an intelligent sensor for home automation.', 10000, '2026-01-12'),
 (4, 3, 'Plant 1000 Trees', 'Reforestation of areas affected by wildfires.', 8000, '2026-01-28'),
-(5, 2, 'Educational Robot', 'Develop a robot that teaches programming to children.', 12000, '2025-12-14'),
+(5, 2, 'Educational Robot', 'Develop a robot that teaches programming to children.', 12000, '2025-12-20'),
 (6, 3, 'Beach Cleanup', 'Volunteer project to collect trash from beaches.', 3000, '2026-02-01');
 
 INSERT INTO campaign_managers (campaign_id, user_id, is_creator)

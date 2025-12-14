@@ -19,6 +19,7 @@ use App\Models\Notification;
 use App\Models\NotificationUpdate;
 use App\Models\NotificationManagerRequest;
 use App\Models\NotificationManagerChange;
+use App\Models\NotificationCampaignDeletion;
 use App\Http\Requests\StoreCampaignRequest;
 use Carbon\Carbon;
 use App\Models\User;
@@ -43,6 +44,7 @@ class CampaignController extends Controller
         $categories = Category::orderBy('name')->get();
     
         $campaigns = $this->getCampaignsQuery($request)
+            ->where('is_deleted', false)
             ->paginate(12)
             ->withQueryString();
     
@@ -96,6 +98,7 @@ class CampaignController extends Controller
 
         return Campaign::query()
             ->with(['creator', 'mediaItems.media', 'category'])
+            ->when(Auth::check(), fn($q) => $q->whereDoesntHave('managers', fn($m) => $m->where('user_id', Auth::id())))
             ->whereNotIn('status', ['completed', 'canceled'])
             ->when($search, function ($query, $search) {
                 $query
@@ -372,6 +375,28 @@ class CampaignController extends Controller
         DB::beginTransaction();
 
         try {
+            $followers = $campaign->followers()->pluck('id')->all();
+            $managers = $campaign->managers()->where('is_creator', false)->pluck('user_id')->all();
+            $receivers = array_unique(array_merge($followers, $managers));
+
+            $message = 'The campaign "' . $campaign->title . '" has been deleted.';
+            foreach ($receivers as $userId) {
+                Notification::create([
+                    'user_id' => $userId,
+                    'message' => $message,
+                    'is_read' => false,
+                    'created_at' => now(),
+                ]);
+
+                NotificationCampaignDeletion::create([
+                    'notification_id' => DB::getPdo()->lastInsertId(),
+                    'campaign_id' => $campaign->id,
+                ]);
+            }
+
+            $campaign->followers()->detach();
+            $campaign->managers()->delete();
+
             foreach ($campaign->mediaItems as $item) {
                 $media = $item->media;
 
@@ -386,7 +411,8 @@ class CampaignController extends Controller
                 $item->delete();
             }
 
-            $campaign->delete();
+            $campaign->is_deleted = true;
+            $campaign->save();
 
             DB::commit();
 
@@ -543,6 +569,10 @@ class CampaignController extends Controller
                 'user_id' => $userId,
                 'is_creator' => false,
             ]);
+
+            if ($campaign->followers()->where('users.id', $userId)->exists()) {
+                $campaign->followers()->detach($userId);
+            }
             
             $managerRequest->notification->delete();
             
@@ -762,6 +792,10 @@ class CampaignController extends Controller
                         'user_id' => $userId,
                         'is_creator' => false,
                     ]);
+
+                    if ($campaign->followers()->where('users.id', $userId)->exists()) {
+                        $campaign->followers()->detach($userId);
+                    }
                     
                     Notification::create([
                         'user_id' => $userId,

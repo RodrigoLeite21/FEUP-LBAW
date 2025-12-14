@@ -75,10 +75,16 @@
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-start justify-between gap-4 mb-2">
                                     <div>
-                                        <a href="{{ route('campaigns.show', $contribution->campaign) }}" 
-                                            class="text-lg font-semibold text-gray-900 hover:text-green-800 transition-colors">
-                                            {{ $contribution->campaign->title }}
-                                        </a>
+                                        @if(!$contribution->campaign->is_deleted)
+                                            <a href="{{ route('campaigns.show', $contribution->campaign) }}" 
+                                                class="text-lg font-semibold text-gray-900 hover:text-green-800 transition-colors">
+                                                {{ $contribution->campaign->title }}
+                                            </a>
+                                        @else
+                                            <span class="text-lg font-semibold text-gray-900">
+                                                {{ $contribution->campaign->title }}
+                                            </span>
+                                        @endif
                                         <p class="text-sm text-gray-500 mt-1">
                                             {{ \Carbon\Carbon::parse($contribution->created_at)->format('M d, Y') }}
                                         </p>

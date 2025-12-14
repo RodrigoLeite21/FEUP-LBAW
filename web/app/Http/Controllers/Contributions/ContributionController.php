@@ -20,6 +20,7 @@ class ContributionController extends Controller
 
         return response()->json($contributions);
     }
+    
     public function create($campaignId)
     {
         $campaign = Campaign::findOrFail($campaignId);

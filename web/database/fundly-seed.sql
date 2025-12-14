@@ -102,6 +102,7 @@ CREATE TABLE campaigns (
     status campaign_status NOT NULL DEFAULT 'active',
     created_at DATE NOT NULL DEFAULT NOW(),
     updated_at DATE,
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
     CHECK (deadline > created_at)
 );
 
@@ -445,33 +446,23 @@ EXECUTE FUNCTION anonymize_deleted_user();
 CREATE OR REPLACE FUNCTION prevent_campaign_change_if_contributed()
 RETURNS TRIGGER AS $BODY$
 BEGIN
-  IF EXISTS (SELECT 1 FROM contributions WHERE campaign_id = OLD.id) THEN
-    IF TG_OP = 'UPDATE' AND (
-         (NEW.goal_amount IS DISTINCT FROM OLD.goal_amount)
-      OR (NEW.deadline IS DISTINCT FROM OLD.deadline)
-    ) THEN
+  IF COALESCE(OLD.raised_amount, 0) > 0 AND TG_OP = 'UPDATE' THEN
+    IF (NEW.goal_amount IS DISTINCT FROM OLD.goal_amount)
+       OR (NEW.deadline IS DISTINCT FROM OLD.deadline) THEN
       RAISE EXCEPTION 'Cannot change goal_amount or deadline: campaign already has contributions';
-    ELSIF TG_OP = 'DELETE' THEN
+    END IF;
+
+    IF (OLD.is_deleted = FALSE AND NEW.is_deleted = TRUE) THEN
       RAISE EXCEPTION 'Cannot delete campaign: campaign already has contributions';
     END IF;
   END IF;
 
-  -- Simplified return
-  IF TG_OP = 'DELETE' THEN
-    RETURN OLD;
-  ELSE
-    RETURN NEW;
-  END IF;
+  RETURN NEW;
 END;
 $BODY$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trg_prevent_edit_after_contribution
-BEFORE UPDATE ON campaigns
-FOR EACH ROW
-EXECUTE FUNCTION prevent_campaign_change_if_contributed();
-
-CREATE TRIGGER trg_prevent_delete_after_contribution
-BEFORE DELETE ON campaigns
+BEFORE UPDATE OF goal_amount, deadline, is_deleted ON campaigns
 FOR EACH ROW
 EXECUTE FUNCTION prevent_campaign_change_if_contributed();
 

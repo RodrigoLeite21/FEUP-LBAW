@@ -10,7 +10,9 @@ use App\Models\Report;
 use App\Models\Comment;
 use App\Models\Notification;
 use App\Models\NotificationReport;
+use App\Models\NotificationCampaignDeletion;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
 {
@@ -358,7 +360,43 @@ class AdminController extends Controller
             return back()->withErrors(['delete' => 'Cannot delete campaign with existing contributions. Please refund all contributions first.']);
         }
 
-        $campaign->delete();
+        $campaign->is_deleted = true;
+        $campaign->save();
+
+        foreach ($campaign->mediaItems as $item) {
+            $media = $item->media;
+
+            if ($media) {
+                if (Storage::disk('public')->exists($media->relative_path)) {
+                    Storage::disk('public')->delete($media->relative_path);
+                }
+
+                $media->delete();
+            }
+
+            $item->delete();
+        }
+
+        $followers = $campaign->followers()->pluck('id')->all();
+        $managers = $campaign->managers()->pluck('user_id')->all();
+        $receivers = array_unique(array_merge($followers, $managers));
+
+        foreach ($receivers as $userId) {
+            Notification::create([
+                'user_id' => $userId,
+                'message' => 'The campaign "' . $campaign->title . '" was deleted by an administrator.',
+                'is_read' => false,
+                'created_at' => now(),
+            ]);
+
+            NotificationCampaignDeletion::create([
+                'notification_id' => DB::getPdo()->lastInsertId(),
+                'campaign_id' => $campaign->id,
+            ]);
+        }
+
+        $campaign->followers()->detach();
+        $campaign->managers()->delete();
 
         return redirect()->route('admin.campaigns')->with('status', 'Campaign deleted successfully.');
     }

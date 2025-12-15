@@ -64,8 +64,17 @@ class AdminController extends Controller
         $user->is_banned = !$user->is_banned;
         $user->save();
 
+        Notification::create([
+            'user_id'    => $user->id,
+            'message'    => $user->is_banned
+                ? 'Your account has been banned by an administrator.'
+                : 'Your account has been unbanned and you can use the platform again.',
+            'is_read'    => false,
+            'created_at' => now(),
+        ]);
+
         return redirect()->route('admin.users')
-                         ->with('status', 'User ban status updated successfully!');
+                        ->with('status', 'User ban status updated successfully!');
     }
 
     public function showReportsManagement()

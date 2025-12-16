@@ -27,7 +27,6 @@ class Campaign extends Model
         'updated_at' => 'datetime',
     ];
 
-    // Relationships
     public function creator()
     {
         return $this->belongsTo(User::class, 'creator_id');

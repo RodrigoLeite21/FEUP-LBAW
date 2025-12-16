@@ -132,23 +132,23 @@
                 const file = event.target.files[0];
                 
                 if (file) {
-                    // Validate file type
+                    
                     if (!file.type.match('image.*')) {
                         alert('Please select an image file.');
                         return;
                     }
 
-                    // Validate file size (2MB max)
+     
                     if (file.size > 2 * 1024 * 1024) {
                         alert('Image size must be less than 2MB.');
                         return;
                     }
 
-                    // Create a FileReader to preview the image
+                 
                     const reader = new FileReader();
                     
                     reader.onload = function(e) {
-                        // Replace the content with a new img element
+                       
                         picturePreview.innerHTML = `
                             <img src="${e.target.result}" 
                                  alt="Profile Preview" 

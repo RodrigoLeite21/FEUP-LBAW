@@ -1,6 +1,6 @@
-// Handle follow/unfollow actions with AJAX
+
 document.addEventListener('DOMContentLoaded', function() {
-    // Get all follow forms
+    
     const followForms = document.querySelectorAll('.follow-form');
     
     followForms.forEach(form => {
@@ -11,19 +11,19 @@ document.addEventListener('DOMContentLoaded', function() {
             const method = this.querySelector('input[name="_method"]')?.value || 'POST';
             const button = this.querySelector('.follow-button');
             
-            // Disable button during request
+            
             button.disabled = true;
             button.style.opacity = '0.5';
             
-            // Make AJAX request
+            
             sendAjaxRequest('POST', url, { _method: method }, (data) => {
                 if (data.success) {
-                    // Check if button contains text or SVG icon
+                    
                     const hasTextContent = button.textContent.trim().length > 0 && !button.querySelector('svg');
                     
                     if (data.is_followed) {
-                        // Now followed - change to DELETE method for unfollow
-                        // Add DELETE method input if not exists
+                        
+                        
                         let methodInput = this.querySelector('input[name="_method"]');
                         if (!methodInput) {
                             methodInput = document.createElement('input');
@@ -34,12 +34,12 @@ document.addEventListener('DOMContentLoaded', function() {
                         methodInput.value = 'DELETE';
                         
                         if (hasTextContent) {
-                            // Update button text
+                            
                             button.textContent = 'Unfollow';
                         } else {
-                            // Update icon to filled heart
+                            
                             button.innerHTML = `
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"
+                                <svg xmlns="http:
                                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                                     class="lucide lucide-heart-icon lucide-heart w-5 h-5 text-red-600">
                                     <path
@@ -48,20 +48,20 @@ document.addEventListener('DOMContentLoaded', function() {
                             `;
                         }
                     } else {
-                        // Now unfollowed - change back to POST method for follow
-                        // Remove DELETE method input
+                        
+                        
                         const methodInput = this.querySelector('input[name="_method"]');
                         if (methodInput) {
                             methodInput.remove();
                         }
                         
                         if (hasTextContent) {
-                            // Update button text
+                            
                             button.textContent = 'Follow';
                         } else {
-                            // Update icon to outline heart
+                            
                             button.innerHTML = `
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                <svg xmlns="http:
                                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                                     class="lucide lucide-heart-icon lucide-heart w-5 h-5">
                                     <path
@@ -73,7 +73,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     
                 }
 
-                // Re-enable button
+                
                 button.disabled = false;
                 button.style.opacity = '1';
             });

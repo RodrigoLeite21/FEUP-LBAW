@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     let isOpen = false;
 
-    // Toggle dropdown
+    
     notificationButton?.addEventListener('click', function(e) {
         e.stopPropagation();
         isOpen = !isOpen;
@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Close dropdown when clicking outside
+    
     document.addEventListener('click', function(e) {
         if (notificationDropdown && !notificationDropdown.contains(e.target) && !notificationButton.contains(e.target)) {
             notificationDropdown.style.display = 'none';
@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Load notifications
+    
     function loadNotifications() {
         sendAjaxRequest('GET', '/api/notifications', null, (data) => {
             updateBadge(data.unread_count);
@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Update badge
+    
     function updateBadge(count) {
         if (notificationBadge) {
             if (count > 0) {
@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Render notifications
+    
     function renderNotifications(notifications) {
         if (notifications.length === 0) {
             notificationList.innerHTML = '<div class="px-4 py-8 text-center text-sm text-gray-500">No notifications</div>';
@@ -111,16 +111,16 @@ document.addEventListener('DOMContentLoaded', function() {
             `;
         }).join('');
 
-        // Add click handlers to mark as read buttons
+        
         document.querySelectorAll('.mark-read-btn').forEach(btn => {
             btn.addEventListener('click', function(e) {
-                e.stopPropagation(); // Prevent triggering the parent click
+                e.stopPropagation(); 
                 const id = this.dataset.id;
                 markAsRead(id);
             });
         });
 
-        // Admin navigation button
+        
         document.querySelectorAll('.admin-open-btn').forEach(btn => {
             btn.addEventListener('click', function(e) {
                 e.stopPropagation();
@@ -138,19 +138,19 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
 
-        // Add click handlers to delete buttons
+        
         document.querySelectorAll('.delete-notif-btn').forEach(btn => {
             btn.addEventListener('click', function(e) {
-                e.stopPropagation(); // Prevent triggering the parent click
+                e.stopPropagation(); 
                 const id = this.dataset.id;
                 deleteNotification(id);
             });
         });
 
-        // Optional: Keep the whole card clickable for read notifications or as fallback
+        
         document.querySelectorAll('.notification-item').forEach(item => {
             item.addEventListener('click', function(e) {
-                // Only mark as read if clicking the card itself (not the buttons)
+                
                 if (!e.target.closest('.mark-read-btn') && !e.target.closest('.delete-notif-btn') && !e.target.closest('.admin-open-btn')) {
                     const id = this.dataset.id;
                     const notif = notifications.find(n => n.id == id);
@@ -171,21 +171,21 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Mark notification as read
+    
     function markAsRead(id) {
         sendAjaxRequest('POST', `/api/notifications/${id}/read`, null, () => {
             loadNotifications();
         });
     }
 
-    // Delete notification
+    
     function deleteNotification(id) {
         sendAjaxRequest('DELETE', `/api/notifications/${id}`, { _method: 'DELETE' }, () => {
             loadNotifications();
         });
     }
 
-    // Mark all as read
+    
     markAllReadButton?.addEventListener('click', function(e) {
         e.stopPropagation();
         sendAjaxRequest('POST', '/api/notifications/read-all', null, () => {
@@ -193,7 +193,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Format date
+    
     function formatDate(dateString) {
         const date = new Date(dateString);
         const now = new Date();
@@ -209,12 +209,12 @@ document.addEventListener('DOMContentLoaded', function() {
         return date.toLocaleDateString();
     }
 
-    // Load badge count on page load (silently - just for the badge)
+    
     sendAjaxRequest('GET', '/api/notifications', null, (data) => {
         updateBadge(data.unread_count);
     });
 
-    // Poll for new notifications every 30 seconds
+    
     setInterval(() => {
         sendAjaxRequest('GET', '/api/notifications', null, (data) => {
             updateBadge(data.unread_count);

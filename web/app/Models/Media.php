@@ -16,7 +16,6 @@ class Media extends Authenticatable
 {
     use HasFactory;
 
-    // This project manages timestamps manually.
     public $timestamps = false;
 
     /** @var list<string> */

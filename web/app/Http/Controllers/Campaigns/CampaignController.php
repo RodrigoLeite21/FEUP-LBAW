@@ -19,6 +19,7 @@ use App\Models\Notification;
 use App\Models\NotificationUpdate;
 use App\Models\NotificationManagerRequest;
 use App\Models\NotificationManagerChange;
+use App\Models\NotificationManagerResponse;
 use App\Models\NotificationCampaignDeletion;
 use App\Http\Requests\StoreCampaignRequest;
 use Carbon\Carbon;
@@ -381,7 +382,7 @@ class CampaignController extends Controller
 
             $message = 'The campaign "' . $campaign->title . '" has been deleted.';
             foreach ($receivers as $userId) {
-                Notification::create([
+                $notification = Notification::create([
                     'user_id' => $userId,
                     'message' => $message,
                     'is_read' => false,
@@ -389,7 +390,7 @@ class CampaignController extends Controller
                 ]);
 
                 NotificationCampaignDeletion::create([
-                    'notification_id' => DB::getPdo()->lastInsertId(),
+                    'notification_id' => $notification->id,
                     'campaign_id' => $campaign->id,
                 ]);
             }
@@ -455,12 +456,17 @@ class CampaignController extends Controller
 
             $followerIds = $campaign->followers()
                 ->pluck('id')
-                ->filter(fn($id) => $id !== $userId)
-                ->all();
+                ->filter(fn($id) => $id !== $userId);
 
-            foreach ($followerIds as $followerId) {
+            $bookmarkedUserIds = $campaign->bookmarkedBy()
+                ->pluck('id')
+                ->filter(fn($id) => $id !== $userId);
+
+            $usersToNotify = $followerIds->merge($bookmarkedUserIds)->unique()->all();
+
+            foreach ($usersToNotify as $notifyUserId) {
                 $notification = Notification::create([
-                    'user_id' => $followerId,
+                    'user_id' => $notifyUserId,
                     'message' => $message,
                     'is_read' => false,
                     'created_at' => now(),
@@ -483,7 +489,7 @@ class CampaignController extends Controller
         }
 
         return redirect()->route('campaigns.show', $campaign)
-            ->withSuccess('Followers notified successfully about the update!');
+            ->withSuccess('Update posted and users notified successfully!');
     }
     
     public function requestManager(Campaign $campaign)
@@ -577,11 +583,17 @@ class CampaignController extends Controller
             $managerRequest->notification->delete();
             
             $message = 'Your request to manage "' . $campaign->title . '" has been accepted!';
-            Notification::create([
+            $notification = Notification::create([
                 'user_id' => $userId,
                 'message' => $message,
                 'is_read' => false,
                 'created_at' => now(),
+            ]);
+
+            NotificationManagerResponse::create([
+                'notification_id' => $notification->id,
+                'campaign_id' => $campaign->id,
+                'is_accepted' => true,
             ]);
             
             DB::commit();
@@ -620,11 +632,17 @@ class CampaignController extends Controller
             
             $user = \App\Models\User::findOrFail($userId);
             $message = 'Your request to manage "' . $campaign->title . '" has been declined.';
-            Notification::create([
+            $notification = Notification::create([
                 'user_id' => $userId,
                 'message' => $message,
                 'is_read' => false,
                 'created_at' => now(),
+            ]);
+
+            NotificationManagerResponse::create([
+                'notification_id' => $notification->id,
+                'campaign_id' => $campaign->id,
+                'is_accepted' => false,
             ]);
             
             DB::commit();
@@ -797,7 +815,7 @@ class CampaignController extends Controller
                         $campaign->followers()->detach($userId);
                     }
                     
-                    Notification::create([
+                    $notification = Notification::create([
                         'user_id' => $userId,
                         'message' => 'You have been added as a manager to the campaign "' . $campaign->title . '".',
                         'is_read' => false,
@@ -805,7 +823,7 @@ class CampaignController extends Controller
                     ]);
 
                     NotificationManagerChange::create([
-                        'notification_id' => DB::getPdo()->lastInsertId(),
+                        'notification_id' => $notification->id,
                         'campaign_id' => $campaign->id,
                     ]);
                 }
@@ -820,7 +838,7 @@ class CampaignController extends Controller
             }
 
             foreach ($remove as $userId) {
-                Notification::create([
+                $notification = Notification::create([
                     'user_id' => $userId,
                     'message' => 'You are no longer a manager of the campaign "' . $campaign->title . '".',
                     'is_read' => false,
@@ -828,7 +846,7 @@ class CampaignController extends Controller
                 ]);
 
                 NotificationManagerChange::create([
-                    'notification_id' => DB::getPdo()->lastInsertId(),
+                    'notification_id' => $notification->id,
                     'campaign_id' => $campaign->id,
                 ]);
             }

@@ -15,4 +15,14 @@ class NotificationUpdate extends Model
         'notification_id',
         'update_id',
     ];
+
+    public function notification()
+    {
+        return $this->belongsTo(Notification::class, 'notification_id');
+    }
+
+    public function campaignUpdate()
+    {
+        return $this->belongsTo(CampaignUpdate::class, 'update_id');
+    }
 }

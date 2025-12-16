@@ -102,7 +102,7 @@ class ProfileController extends Controller
         $user = Auth::user();
         
         $contributions = $user->contributions()
-            ->with(['campaign.mediaItems', 'refund'])
+            ->with(['campaign.mediaItems.media', 'refund'])
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -115,7 +115,9 @@ class ProfileController extends Controller
         $user = Auth::user();
         
         $bookmarkedCampaigns = $user->bookmarkedCampaigns()
-            ->with('mediaItems')
+            ->with(['mediaItems.media', 'updates' => function ($query) {
+                $query->orderBy('created_at', 'desc')->limit(3);
+            }, 'updates.manager.user'])
             ->orderBy('created_at', 'desc')
             ->get();
 

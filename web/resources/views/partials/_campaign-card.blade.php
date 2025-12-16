@@ -72,7 +72,6 @@
         </div>
     @endif
 
-    {{-- Info --}}
     <div class="w-full flex flex-col items-start mt-1 gap-0.5">
         <div class="w-full flex flex-row items-center justify-between gap-1">
             <a href="{{ route('campaigns.show', $campaign->id) }}"

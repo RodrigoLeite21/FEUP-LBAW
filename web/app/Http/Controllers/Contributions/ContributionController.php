@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Campaign;
 use App\Models\Contribution;
 use App\Models\Notification;
+use App\Models\NotificationContribution;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\StoreContributionRequest;
 
@@ -73,11 +74,16 @@ class ContributionController extends Controller
             );
 
             foreach ($recipientIds as $userId) {
-                Notification::create([
+                $notification = Notification::create([
                     'user_id'    => $userId,
                     'message'    => $message,
                     'is_read'    => false,
                     'created_at' => now(),
+                ]);
+
+                NotificationContribution::create([
+                    'notification_id' => $notification->id,
+                    'contribution_id' => $contribution->id,
                 ]);
             }
 

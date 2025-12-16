@@ -7,10 +7,16 @@ function addEventListeners() {
         "profileDropdownButton"
     );
     const profileDropdownMenu = document.getElementById("profileDropdownMenu");
+    const notificationDropdown = document.getElementById("notificationDropdown");
 
     if (profileDropdownButton && profileDropdownMenu) {
         profileDropdownButton.addEventListener("click", (e) => {
             e.stopPropagation();
+            
+            if (notificationDropdown && notificationDropdown.style.display !== 'none') {
+                notificationDropdown.style.display = 'none';
+            }
+            
             profileDropdownMenu.classList.toggle("hidden");
         });
 
@@ -71,22 +77,22 @@ async function sendAjaxRequest(method, url, data, handler) {
                     'meta[name="csrf-token"]'
                 ).content,
                 "Content-Type": "application/x-www-form-urlencoded",
+                "Accept": "application/json",
             },
             body: data ? encodeForAjax(data) : null,
         });
 
         if (!response.ok) {
-            // If the server returns an error, refresh the page as fallback
-            window.location = "/";
+            const errorData = await response.json().catch(() => ({ message: 'Request failed' }));
+            handler({ success: false, message: errorData.message || 'Request failed' });
             return;
         }
 
-        // Parse JSON response and pass it to the handler
         const json = await response.json();
         handler(json);
     } catch (err) {
         console.error("Request failed:", err);
-        window.location = "/";
+        handler({ success: false, message: 'Network error. Please try again.' });
     }
 }
 
@@ -141,11 +147,9 @@ function togglePasswordVisibility(btn) {
     }
 }
 
-// Run setup when DOM is ready
 document.addEventListener("DOMContentLoaded", () => {
     normalizeCheckboxesToServer();
     addEventListeners();
 });
 
-// Also re-run normalization when restoring from bfcache (back/forward navigation)
 window.addEventListener("pageshow", normalizeCheckboxesToServer);

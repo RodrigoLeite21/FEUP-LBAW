@@ -3,7 +3,7 @@
 
         <ul class="flex items-center gap-3 text-sm text-gray-700">
 
-            {{-- Previous --}}
+            
             @if ($paginator->onFirstPage())
                 <li class="opacity-30 cursor-not-allowed flex items-center gap-1">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
@@ -26,7 +26,7 @@
             @endif
 
 
-            {{-- Page numbers --}}
+            
             @foreach ($elements as $element)
                 @if (is_string($element))
                     <li class="text-gray-400">{{ $element }}</li>
@@ -47,7 +47,7 @@
             @endforeach
 
 
-            {{-- Next --}}
+
             @if ($paginator->hasMorePages())
                 <li>
                     <a href="{{ $paginator->nextPageUrl() }}"

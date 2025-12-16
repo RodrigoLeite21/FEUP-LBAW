@@ -34,17 +34,16 @@ document.addEventListener('DOMContentLoaded', function() {
                         methodInput.value = 'DELETE';
                         
                         if (hasTextContent) {
-                            
                             button.textContent = 'Remove bookmark';
                         } else {
                             
                             button.innerHTML = `
-                            <svg xmlns="http:
-                            fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                            stroke-linejoin="round"
-                            class="lucide lucide-bookmark-icon lucide-bookmark w-4 h-4 text-green-800 shrink-0">
-                            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
-                            </svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    class="lucide lucide-bookmark w-4 h-4 text-green-800 shrink-0">
+                                    <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+                                </svg>
                             `;
                         }
                     } else {
@@ -56,24 +55,23 @@ document.addEventListener('DOMContentLoaded', function() {
                         }
                         
                         if (hasTextContent) {
-                            
                             button.textContent = 'Save campaign';
                         } else {
                             
                             button.innerHTML = `
-                            <svg xmlns="http:
-                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                            stroke-linejoin="round"
-                            class="lucide lucide-bookmark-icon lucide-bookmark w-4 h-4 text-green-800 shrink-0">
-                            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
-                            </svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    class="lucide lucide-bookmark w-4 h-4 text-green-800 shrink-0">
+                                    <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+                                </svg>
                             `;
                         }
                     }
-                    
+                } else {
+                    alert(data.message || 'Failed to update bookmark');
                 }
 
-                
                 button.disabled = false;
                 button.style.opacity = '1';
             });

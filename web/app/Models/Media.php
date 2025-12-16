@@ -84,8 +84,8 @@ class Media extends Authenticatable
         return DB::transaction(function () use ($file, $context) {
             try {
                 $folder = match($context) {
-                    MediaContext::PROFILE => 'profiles',
-                    MediaContext::CAMPAIGN => 'campaigns',
+                    MediaContext::PROFILE => 'uploads_profile_media',
+                    MediaContext::CAMPAIGN => 'uploads_campaign_media',
                 };
                 
                 $filename = $file->hashName();

@@ -14,6 +14,9 @@
     use App\Http\Controllers\Reports\ReportController;
     use App\Http\Controllers\StaticPageController;
     use App\Http\Controllers\AdminController;
+    use App\Http\Controllers\MailController;
+    use App\Http\Controllers\Auth\PasswordResetLinkController;
+    use App\Http\Controllers\Auth\NewPasswordController;
 
     Route::get('/', [CampaignController::class, 'index'])->name('home');
     Route::get('/about', [StaticPageController::class, 'about'])->name('about');
@@ -141,3 +144,21 @@
         Route::post('/reports/comment/{comment}', [ReportController::class, 'storeComment'])
             ->name('reports.comment.store');
     });
+
+    Route::post('/send', [MailController::class, 'send'])->name('mail.send');
+
+    Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])
+        ->middleware('guest')
+        ->name('password.request');
+
+    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
+        ->middleware('guest')
+        ->name('password.email');
+
+    Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])
+        ->middleware('guest')
+        ->name('password.reset');
+
+    Route::post('/reset-password', [NewPasswordController::class, 'store'])
+        ->middleware('guest')
+        ->name('password.update');

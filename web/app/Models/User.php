@@ -63,17 +63,17 @@ class User extends Authenticatable
             }
         }
         
-        if (file_exists(public_path('profiles/default.svg'))) {
-            return asset('profiles/default.svg');
+        if (file_exists(public_path('uploads_profile_media/default.svg'))) {
+            return asset('uploads_profile_media/default.svg');
         }
-        if (file_exists(public_path('profiles/default.jpg'))) {
-            return asset('profiles/default.jpg');
+        if (file_exists(public_path('uploads_profile_media/default.jpg'))) {
+            return asset('uploads_profile_media/default.jpg');
         }
-        if (file_exists(public_path('profiles/default.png'))) {
-            return asset('profiles/default.png');
+        if (file_exists(public_path('uploads_profile_media/default.png'))) {
+            return asset('uploads_profile_media/default.png');
         }
         
-        return asset('profiles/default.jpg');
+        return asset('uploads_profile_media/default.jpg');
     }
 
     /** Hash password automatically when setting "hashed_password". */

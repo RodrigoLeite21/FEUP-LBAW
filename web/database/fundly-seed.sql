@@ -28,6 +28,9 @@ $do$ LANGUAGE plpgsql;
 --
 -- Drop tables.
 --
+DROP TABLE IF EXISTS notifications_manager_responses;
+DROP TABLE IF EXISTS notifications_campaign_status;
+DROP TABLE IF EXISTS notifications_bans;
 DROP TABLE IF EXISTS notifications_campaign_deletions;
 DROP TABLE IF EXISTS notifications_manager_changes;
 DROP TABLE IF EXISTS notifications_manager_requests;

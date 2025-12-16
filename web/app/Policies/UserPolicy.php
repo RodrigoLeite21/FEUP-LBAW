@@ -13,4 +13,12 @@ class UserPolicy
     {
         return $user->is_admin;
     }
+
+    /**
+     * Determine whether the user can access functionalities not available to admins.
+     */
+    public function nonAdminAccess(User $user): bool
+    {
+        return !$user->is_admin;
+    }
 }

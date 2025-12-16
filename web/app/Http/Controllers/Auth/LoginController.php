@@ -28,6 +28,7 @@ class LoginController extends Controller
                     '/login',
                     '/logout',
                     '/admin',
+                    '/profile'
                 ])
             ) {
                 session(['url.intended' => $previous]);

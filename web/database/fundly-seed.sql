@@ -632,10 +632,10 @@ SET search_path TO lbaw2515;
 
 INSERT INTO media (is_video, relative_path)
 VALUES
-(false, 'profiles/profile1.jpg'),
-(false, 'profiles/profile2.jpg'),
-(true, 'campaigns/campaign1.mp4'),
-(false, 'campaigns/campaign2.jpg');
+(false, 'uploads_profile_media/profile1.jpg'),
+(false, 'uploads_profile_media/profile2.jpg'),
+(true, 'uploads_campaign_media/campaign1.mp4'),
+(false, 'uploads_campaign_media/campaign2.jpg');
 
 INSERT INTO users (name, username, email, hashed_password, profile_picture, is_admin)
 VALUES

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -13,11 +13,25 @@ use App\Models\User;
 class LoginController extends Controller
 {
     public function showLoginForm()
-    {   
+    {
         if (Auth::check()) {
             return view('pages.campaigns.index');
         } else {
-            session(['url.intended' => url()->previous()]);
+
+            $previous = url()->previous();
+            $current = url()->current();
+
+            if (
+                $previous &&
+                $previous !== $current &&
+                !Str::contains($previous, [
+                    '/login',
+                    '/logout',
+                    '/admin',
+                ])
+            ) {
+                session(['url.intended' => $previous]);
+            }
             return view('auth.login');
         }
     }
@@ -36,8 +50,10 @@ class LoginController extends Controller
                 ->onlyInput('account');
         }
 
-        if (Auth::attempt(['email' => $request->input('account'), 'password' => $request->input('password')], $request->filled('remember')) ||
-            Auth::attempt(['username' => $request->input('account'), 'password' => $request->input('password')], $request->filled('remember'))) {
+        if (
+            Auth::attempt(['email' => $request->input('account'), 'password' => $request->input('password')], $request->filled('remember')) ||
+            Auth::attempt(['username' => $request->input('account'), 'password' => $request->input('password')], $request->filled('remember'))
+        ) {
             $request->session()->regenerate();
 
             return redirect()->intended(route('home'));

@@ -15,8 +15,8 @@ class FileController extends Controller
     static $diskName = 'fundly';
 
     static $systemTypes = [
-        'profiles' => ['png', 'jpg', 'jpeg', 'webp', 'svg'],
-        'campaigns' => ['mp4', 'avi', 'mov', 'mkv', 'webm', 'gif', 'png', 'jpg', 'jpeg', 'svg'],
+        'profile' => ['png', 'jpg', 'jpeg', 'webp', 'svg'],
+        'campaign' => ['mp4', 'avi', 'mov', 'mkv', 'webm', 'gif', 'png', 'jpg', 'jpeg', 'svg'],
     ];
 
     private static function isValidType(string $type) {
@@ -24,19 +24,19 @@ class FileController extends Controller
     }
 
     private static function defaultAsset(string $type) {
-        return asset($type . '/' . self::$default);
+        return asset('uploads_'.$type . '_media/' . self::$default);
     }
 
     private static function getFileName(string $type, int $id) {
         $fileName = null;
         switch($type) {
-            case 'profiles':
+            case 'profile':
                 $user = User::find($id);
                 if ($user && $user->profilePicture) {
                     $fileName = $user->profilePicture->relative_path;
                 }
                 break;
-            case 'campaigns':
+            case 'campaign':
                 $media = Media::find($id);
                 if ($media) {
                     $fileName = $media->relative_path;
@@ -78,8 +78,8 @@ class FileController extends Controller
         }
 
         $context = match($type) {
-            'profiles' => MediaContext::PROFILE,
-            'campaigns' => MediaContext::CAMPAIGN,
+            'profile' => MediaContext::PROFILE,
+            'campaign' => MediaContext::CAMPAIGN,
             default => null,
         };
 

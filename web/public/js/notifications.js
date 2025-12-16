@@ -11,7 +11,8 @@ document.addEventListener("DOMContentLoaded", function () {
     console.log("Notifications Admin:", isAdmin);
     let isOpen = false;
 
-    notificationButton?.addEventListener("click", function (e) {
+    
+    notificationButton?.addEventListener('click', function(e) {
         e.stopPropagation();
         isOpen = !isOpen;
         if (isOpen) {
@@ -22,17 +23,15 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
-    document.addEventListener("click", function (e) {
-        if (
-            notificationDropdown &&
-            !notificationDropdown.contains(e.target) &&
-            !notificationButton.contains(e.target)
-        ) {
-            notificationDropdown.style.display = "none";
+    
+    document.addEventListener('click', function(e) {
+        if (notificationDropdown && !notificationDropdown.contains(e.target) && !notificationButton.contains(e.target)) {
+            notificationDropdown.style.display = 'none';
             isOpen = false;
         }
     });
 
+    
     function loadNotifications() {
         sendAjaxRequest("GET", "/api/notifications", null, (data) => {
             updateBadge(data.unread_count);
@@ -40,6 +39,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    
     function updateBadge(count) {
         if (notificationBadge) {
             if (count > 0) {
@@ -51,6 +51,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    
     function renderNotifications(notifications) {
         if (notifications.length === 0) {
             notificationList.innerHTML =
@@ -162,25 +163,25 @@ document.addEventListener("DOMContentLoaded", function () {
             })
             .join("");
 
-        document.querySelectorAll(".mark-read-btn").forEach((btn) => {
-            btn.addEventListener("click", function (e) {
-                e.stopPropagation();
+        
+        document.querySelectorAll('.mark-read-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation(); 
                 const id = this.dataset.id;
                 markAsRead(id);
             });
         });
 
-        document.querySelectorAll(".admin-open-btn").forEach((btn) => {
-            if (isAdmin) {
-                btn.addEventListener("click", function (e) {
-                    e.stopPropagation();
-                    const url = this.dataset.url;
-                    const id = this.dataset.id;
-                    if (id) {
-                        const notif = notifications.find((n) => n.id == id);
-                        if (notif && !notif.is_read) {
-                            markAsRead(id);
-                        }
+        
+        document.querySelectorAll('.admin-open-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const url = this.dataset.url;
+                const id = this.dataset.id;
+                if (id) {
+                    const notif = notifications.find(n => n.id == id);
+                    if (notif && !notif.is_read) {
+                        markAsRead(id);
                     }
                     if (url) {
                         window.location.href = url;
@@ -189,21 +190,20 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         });
 
-        document.querySelectorAll(".delete-notif-btn").forEach((btn) => {
-            btn.addEventListener("click", function (e) {
-                e.stopPropagation();
+        
+        document.querySelectorAll('.delete-notif-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation(); 
                 const id = this.dataset.id;
                 deleteNotification(id);
             });
         });
 
-        document.querySelectorAll(".notification-item").forEach((item) => {
-            item.addEventListener("click", function (e) {
-                if (
-                    !e.target.closest(".mark-read-btn") &&
-                    !e.target.closest(".delete-notif-btn") &&
-                    !e.target.closest(".admin-open-btn")
-                ) {
+        
+        document.querySelectorAll('.notification-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                
+                if (!e.target.closest('.mark-read-btn') && !e.target.closest('.delete-notif-btn') && !e.target.closest('.admin-open-btn')) {
                     const id = this.dataset.id;
                     const notif = notifications.find((n) => n.id == id);
 
@@ -223,12 +223,14 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    
     function markAsRead(id) {
         sendAjaxRequest("POST", `/api/notifications/${id}/read`, null, () => {
             loadNotifications();
         });
     }
 
+    
     function deleteNotification(id) {
         sendAjaxRequest(
             "DELETE",
@@ -240,13 +242,15 @@ document.addEventListener("DOMContentLoaded", function () {
         );
     }
 
-    markAllReadButton?.addEventListener("click", function (e) {
+    
+    markAllReadButton?.addEventListener('click', function(e) {
         e.stopPropagation();
         sendAjaxRequest("POST", "/api/notifications/read-all", null, () => {
             loadNotifications();
         });
     });
 
+    
     function formatDate(dateString) {
         const date = new Date(dateString);
         const now = new Date();
@@ -262,10 +266,12 @@ document.addEventListener("DOMContentLoaded", function () {
         return date.toLocaleDateString();
     }
 
-    sendAjaxRequest("GET", "/api/notifications", null, (data) => {
+    
+    sendAjaxRequest('GET', '/api/notifications', null, (data) => {
         updateBadge(data.unread_count);
     });
 
+    
     setInterval(() => {
         sendAjaxRequest("GET", "/api/notifications", null, (data) => {
             updateBadge(data.unread_count);

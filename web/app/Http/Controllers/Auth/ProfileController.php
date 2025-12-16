@@ -100,6 +100,7 @@ class ProfileController extends Controller
     public function contributions(Request $request)
     {
         $user = Auth::user();
+        $this->authorize('nonAdminAccess', $user);
         
         $contributions = $user->contributions()
             ->with(['campaign.mediaItems.media', 'refund'])
@@ -113,7 +114,8 @@ class ProfileController extends Controller
     public function bookmarkedCampaigns(Request $request)
     {
         $user = Auth::user();
-        
+        $this->authorize('nonAdminAccess', $user);
+
         $bookmarkedCampaigns = $user->bookmarkedCampaigns()
             ->with(['mediaItems.media', 'updates' => function ($query) {
                 $query->orderBy('created_at', 'desc')->limit(3);
@@ -127,6 +129,7 @@ class ProfileController extends Controller
     public function campaigns(Request $request)
     {
         $user = Auth::user();
+        $this->authorize('nonAdminAccess', $user);
         
         $campaigns = $user->managedCampaigns()
             ->with('mediaItems')

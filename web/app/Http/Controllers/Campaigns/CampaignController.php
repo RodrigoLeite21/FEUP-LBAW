@@ -376,6 +376,23 @@ class CampaignController extends Controller
         DB::beginTransaction();
 
         try {
+            $campaign->is_deleted = true;
+            $campaign->save();
+            
+            foreach ($campaign->mediaItems as $item) {
+                $media = $item->media;
+
+                if ($media) {
+                    if (Storage::disk('public')->exists($media->relative_path)) {
+                        Storage::disk('public')->delete($media->relative_path);
+                    }
+
+                    $media->delete();
+                }
+
+                $item->delete();
+            }
+
             $followers = $campaign->followers()->pluck('id')->all();
             $managers = $campaign->managers()->where('is_creator', false)->pluck('user_id')->all();
             $receivers = array_unique(array_merge($followers, $managers));
@@ -397,23 +414,6 @@ class CampaignController extends Controller
 
             $campaign->followers()->detach();
             $campaign->managers()->delete();
-
-            foreach ($campaign->mediaItems as $item) {
-                $media = $item->media;
-
-                if ($media) {
-                    if (Storage::disk('public')->exists($media->relative_path)) {
-                        Storage::disk('public')->delete($media->relative_path);
-                    }
-
-                    $media->delete();
-                }
-
-                $item->delete();
-            }
-
-            $campaign->is_deleted = true;
-            $campaign->save();
 
             DB::commit();
 

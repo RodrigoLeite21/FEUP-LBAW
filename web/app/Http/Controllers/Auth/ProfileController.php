@@ -61,7 +61,7 @@ class ProfileController extends Controller
         }
 
         if (!empty($validated['password'])) {
-            $user->hashed_password = Hash::make($validated['password']);
+            $user->hashed_password = $validated['password'];
         }
 
         $user->save();

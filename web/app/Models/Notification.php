@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\DatabaseNotificationMail;
 use Illuminate\Database\Eloquent\Model;
 
 class Notification extends Model
@@ -16,9 +17,28 @@ class Notification extends Model
     public $timestamps = false;
 
     protected $casts = [
-        'is_read' => 'boolean',
+        'is_read'    => 'boolean',
         'created_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        static::created(function (Notification $notification) {
+            $user = $notification->user;
+
+            if ($user && $user->email) {
+                try {
+                    $user->notify(new \App\Notifications\DatabaseNotificationMail($notification));
+                } catch (\Throwable $e) {
+                    \Log::warning('Failed to send notification email', [
+                        'notification_id' => $notification->id,
+                        'user_id' => $user->id,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            }
+        });
+    }
 
     public function user()
     {

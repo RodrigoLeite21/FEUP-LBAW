@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Contributions;
 use App\Http\Controllers\Controller;
 use App\Models\Campaign;
 use App\Models\Contribution;
+use App\Models\Notification;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\StoreContributionRequest;
 
@@ -55,12 +56,30 @@ class ContributionController extends Controller
         }
 
         try {
-            Contribution::create([
-                'campaign_id' => $campaign->id,
-                'user_id' => Auth::id(),
-                'amount' => $request->amount,
+            $contribution = Contribution::create([
+                'campaign_id'  => $campaign->id,
+                'user_id'      => Auth::id(),
+                'amount'       => $request->amount,
                 'is_anonymous' => $request->boolean('is_anonymous'),
             ]);
+
+            $managerIds = $campaign->managers()->pluck('user_id')->map(fn ($v) => (int) $v)->all();
+            $recipientIds = array_values(array_unique(array_merge([$campaign->creator_id], $managerIds)));
+
+            $message = sprintf(
+                'Your campaign "%s" received a new contribution of €%0.2f.',
+                $campaign->title,
+                $contribution->amount
+            );
+
+            foreach ($recipientIds as $userId) {
+                Notification::create([
+                    'user_id'    => $userId,
+                    'message'    => $message,
+                    'is_read'    => false,
+                    'created_at' => now(),
+                ]);
+            }
 
             return redirect()
                 ->route('campaigns.show', $campaign->id)
@@ -72,6 +91,4 @@ class ContributionController extends Controller
                 ->withInput();
         }
     }
-
-
 }

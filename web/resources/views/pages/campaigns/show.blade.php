@@ -11,7 +11,7 @@
                     Until {{ $campaign->deadline->format('F j, Y') }}
                 </h2>
 
-                {{-- Estado da campanha --}}
+
                 <div class="mt-1">
                     @if ($campaign->status === 'active')
                         <span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-800">
@@ -613,12 +613,11 @@
                                                 </form>
                                             @elseif (auth()->user()->is_admin)
                                                 <div class="ml-auto">
-                                                    <form action="{{ route('admin.comments.delete', $comment) }}" method="POST" class="inline">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button type="submit" class="px-3 py-1.5 bg-red-600 text-white rounded text-xs hover:bg-red-700">
-                                                            Delete Comment</button>
-                                                    </form>
+                                                    <button type="button" 
+                                                        onclick="adminDeleteComment({{ $comment->id }})"
+                                                        class="px-3 py-1.5 bg-red-600 text-white rounded text-xs hover:bg-red-700">
+                                                        Delete Comment
+                                                    </button>
                                                 </div>
                                             @elseif ($comment->user_id !== auth()->id())
                                                 <div class="ml-auto">
@@ -755,6 +754,29 @@ window.deleteComment = async function(commentId) {
     closeModal(modalId);
     
     sendAjaxRequest('DELETE', `/comments/${commentId}`, { _method: 'DELETE' }, (data) => {
+        if (data.success) {
+            const commentDiv = document.querySelector(`[data-comment-id="${commentId}"]`);
+            if (commentDiv) {
+                commentDiv.remove();
+
+                const commentsList = document.getElementById('comments-list');
+                if (commentsList && !commentsList.querySelector('[data-comment-id]')) {
+                    commentsList.innerHTML = '<p class="text-gray-500 py-4" id="no-comments-msg">No comments yet. Be the first to comment!</p>';
+                }
+
+                updateCommentCount(-1);
+            }
+        }
+        else {
+            alert(data.message || 'Failed to delete comment');
+        }
+    });
+}
+
+window.adminDeleteComment = function(commentId) {
+    if (!confirm('Are you sure you want to delete this comment?')) return;
+    
+    sendAjaxRequest('DELETE', `/admin/comments/${commentId}`, { _method: 'DELETE' }, (data) => {
         if (data.success) {
             const commentDiv = document.querySelector(`[data-comment-id="${commentId}"]`);
             if (commentDiv) {

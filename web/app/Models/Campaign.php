@@ -78,6 +78,16 @@ class Campaign extends Model
         );
     }
 
+    public function bookmarkedBy()
+    {
+        return $this->belongsToMany(
+            User::class,
+            'favorites',
+            'campaign_id',
+            'user_id'
+        );
+    }
+
     public function owner()
     {
         return $this->creator();

@@ -12,7 +12,7 @@ class BookmarkController extends Controller
         $user = Auth::user();
         $user->bookmarkedCampaigns()->syncWithoutDetaching([$campaignId]);
         
-        if ($request->expectsJson()) {
+        if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
                 'message' => 'Campaign bookmarked!',
@@ -28,7 +28,7 @@ class BookmarkController extends Controller
         $user = Auth::user();
         $user->bookmarkedCampaigns()->detach($campaignId);
         
-        if ($request->expectsJson()) {
+        if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
                 'message' => 'Campaign unbookmarked.',

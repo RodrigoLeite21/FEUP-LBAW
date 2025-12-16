@@ -8,13 +8,19 @@ document.addEventListener("DOMContentLoaded", function () {
     const markAllReadButton = document.getElementById("markAllReadButton");
     const notificationsMeta = document.getElementById("notificationsMeta");
     const isAdmin = notificationsMeta?.dataset?.isAdmin === "1";
-    console.log("Notifications Admin:", isAdmin);
+    const profileDropdownMenu = document.getElementById("profileDropdownMenu");
     let isOpen = false;
 
-    
-    notificationButton?.addEventListener('click', function(e) {
+    if (!notificationButton || !notificationDropdown) return;
+
+    notificationButton.addEventListener('click', function(e) {
         e.stopPropagation();
         isOpen = !isOpen;
+        
+        if (profileDropdownMenu && !profileDropdownMenu.classList.contains('hidden')) {
+            profileDropdownMenu.classList.add('hidden');
+        }
+        
         if (isOpen) {
             notificationDropdown.style.display = "flex";
             loadNotifications();
@@ -63,15 +69,20 @@ document.addEventListener("DOMContentLoaded", function () {
             .map((notif) => {
                 const isManagerRequest = notif.manager_request !== undefined;
                 const adminUrl =
-                    isAdmin && !!notif.url && !isManagerRequest
+                    isAdmin && !!notif.url && !isManagerRequest && !notif.campaign_update
                         ? notif.url
                         : null;
+                const isClickable = notif.campaign_update || (isAdmin && notif.url);
 
                 return `
                 <div class="notification-item group relative px-4 py-3 hover:bg-gray-50 transition-colors ${
                     notif.is_read ? "opacity-60" : ""
-                }" 
-                     data-id="${notif.id}">
+                } ${isClickable ? "cursor-pointer" : ""}" 
+                     data-id="${notif.id}">${notif.campaign_update ? `<div class="absolute top-3 right-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-blue-500" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M18 3a1 1 0 00-1.447-.894L8.763 6H5a3 3 0 000 6h.28l1.771 5.316A1 1 0 008 18h1a1 1 0 001-1v-4.382l6.553 3.276A1 1 0 0018 15V3z" clip-rule="evenodd" />
+                            </svg>
+                        </div>` : ""}
                     <div>
                         <p class="text-sm ${
                             notif.is_read
@@ -126,6 +137,16 @@ document.addEventListener("DOMContentLoaded", function () {
                             )}</p>
                             <div class="flex items-center gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                                 ${
+                                    notif.campaign_update
+                                        ? `
+                                    <button class="view-campaign-btn text-xs text-blue-600 hover:text-blue-700 font-medium" 
+                                            data-url="${notif.url}" data-id="${notif.id}">
+                                        View Campaign
+                                    </button>
+                                `
+                                        : ""
+                                }
+                                ${
                                     adminUrl
                                         ? `
                                     <button class="admin-open-btn text-xs text-blue-600 hover:text-blue-700 font-medium" 
@@ -172,6 +193,23 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         });
 
+        document.querySelectorAll('.view-campaign-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const url = this.dataset.url;
+                const id = this.dataset.id;
+                if (id) {
+                    const notif = notifications.find(n => n.id == id);
+                    if (notif && !notif.is_read) {
+                        markAsRead(id);
+                    }
+                    if (url) {
+                        window.location.href = url;
+                    }
+                }
+            });
+        });
+
         
         document.querySelectorAll('.admin-open-btn').forEach(btn => {
             btn.addEventListener('click', function(e) {
@@ -186,8 +224,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     if (url) {
                         window.location.href = url;
                     }
-                });
-            }
+                }
+            });
         });
 
         
@@ -211,7 +249,9 @@ document.addEventListener("DOMContentLoaded", function () {
                         if (notif && !notif.is_read) {
                             markAsRead(id);
                         }
-                        if (isAdmin) window.location.href = notif.url;
+                        if (notif.campaign_update || isAdmin) {
+                            window.location.href = notif.url;
+                        }
                         return;
                     }
 

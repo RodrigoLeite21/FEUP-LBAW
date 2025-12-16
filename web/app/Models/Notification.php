@@ -93,6 +93,21 @@ class Notification extends Model
         );
     }
 
+    public function ban()
+    {
+        return $this->hasOne(NotificationBan::class, 'notification_id');
+    }
+
+    public function campaignStatus()
+    {
+        return $this->hasOne(NotificationCampaignStatus::class, 'notification_id');
+    }
+
+    public function managerResponse()
+    {
+        return $this->hasOne(NotificationManagerResponse::class, 'notification_id');
+    }
+
     public function scopeUnread($query)
     {
         return $query->where('is_read', false);

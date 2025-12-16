@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Notification;
 use App\Models\NotificationManagerChange;
 use App\Models\NotificationReport;
+use App\Models\NotificationUpdate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -59,6 +60,18 @@ class NotificationController extends Controller
                         'report_id' => $notificationReport->report_id,
                     ]);
                     $data['url'] = '/admin/reports?' . $qs;
+                }
+
+                $notificationUpdate = NotificationUpdate::where('notification_id', $notification->id)->first();
+                if ($notificationUpdate) {
+                    $campaignUpdate = $notificationUpdate->campaignUpdate;
+                    if ($campaignUpdate && $campaignUpdate->campaign) {
+                        $data['campaign_update'] = [
+                            'update_id' => $notificationUpdate->update_id,
+                            'campaign_id' => $campaignUpdate->campaign_id,
+                        ];
+                        $data['url'] = '/campaigns/' . $campaignUpdate->campaign_id;
+                    }
                 }
                 
                 return $data;

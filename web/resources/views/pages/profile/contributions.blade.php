@@ -59,10 +59,15 @@
                         data-date="{{ $contribution->created_at->timestamp }}">
                         <div class="flex items-start gap-4">
                             <div class="shrink-0">
-                                @if($contribution->campaign->mediaItems && $contribution->campaign->mediaItems->isNotEmpty())
-                                    <img src="{{ $contribution->campaign->mediaItems->first()->media->getUrl() }}" 
-                                        alt="{{ $contribution->campaign->title }}" 
-                                        class="w-20 h-20 rounded object-cover">
+                                @if($contribution->campaign->mediaItems && $contribution->campaign->mediaItems->isNotEmpty() && $contribution->campaign->mediaItems->first()->media)
+                                    @if($contribution->campaign->mediaItems->first()->media->is_video)
+                                        <video class="w-20 h-20 rounded object-cover" autoplay muted loop playsinline
+                                            src="{{ $contribution->campaign->mediaItems->first()->media->getUrl() }}"></video>
+                                    @else
+                                        <img src="{{ $contribution->campaign->mediaItems->first()->media->getUrl() }}" 
+                                            alt="{{ $contribution->campaign->title }}" 
+                                            class="w-20 h-20 rounded object-cover">
+                                    @endif
                                 @else
                                     <div class="w-20 h-20 rounded bg-gray-200 flex items-center justify-center">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">

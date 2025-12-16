@@ -46,11 +46,8 @@
                             Filter by status
                         </label>
                         <select name="status" id="statusFilter" class="w-full text-sm border border-gray-300 px-2 shadow h-8 rounded-lg">
-                            <option value="">Any status</option>
                             <option value="active" @selected(request('status') == 'active')>Active</option>
                             <option value="completed" @selected(request('status') == 'completed')>Completed</option>
-                            <option value="suspended" @selected(request('status') == 'suspended')>Suspended</option>
-                            <option value="canceled" @selected(request('status') == 'canceled')>Canceled</option>
                         </select>
                     </div>
 

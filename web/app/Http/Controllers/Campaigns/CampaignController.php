@@ -99,7 +99,7 @@ class CampaignController extends Controller
         return Campaign::query()
             ->with(['creator', 'mediaItems.media', 'category'])
             ->when(Auth::check(), fn($q) => $q->whereDoesntHave('managers', fn($m) => $m->where('user_id', Auth::id())))
-            ->whereNotIn('status', ['completed', 'canceled'])
+            ->whereNotIn('status', ['suspended', 'canceled'])
             ->when($search, function ($query, $search) {
                 $query
                     ->whereRaw("search_vectors @@ plainto_tsquery('english', ?)", [$search])

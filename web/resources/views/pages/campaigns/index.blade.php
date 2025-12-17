@@ -72,7 +72,7 @@
                     </div>
 
                     <!-- Follows filter -->
-                    @auth
+                    @if (auth()->user() && !auth()->user()->is_admin)
                         <div class="grow sm:max-w-[170px] flex flex-col gap-0.5 items-start">
                             <label for="follows" class="w-full cursor-pointer">
                                 <div
@@ -105,7 +105,7 @@
                                 </div>
                             </label>
                         </div>
-                    @endauth
+                    @endif
 
                     @if (request()->filled(['category']) || request()->filled(['status']) || request()->filled(['sort']) || request()->filled(['search']) || request()->filled(['follows']))
                         <a href="{{ route('home') }}" id="clearFiltersBtn"

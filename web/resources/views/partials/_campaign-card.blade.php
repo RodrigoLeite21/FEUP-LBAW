@@ -17,6 +17,7 @@
                 </svg>
             </a>
         @endif
+        @if (!auth()->user()->is_admin)
         <form method="POST"
             action="{{ $isFollowed ? route('campaigns.unfollow', $campaign->id) : route('campaigns.follow', $campaign->id) }}"
             class="follow-form absolute left-2 top-2 z-20" data-campaign-id="{{ $campaign->id }}">
@@ -49,6 +50,7 @@
 
             </button>
         </form>
+        @endif
     @endauth
 
     @if ($campaign->mediaItems->first())
@@ -77,6 +79,7 @@
             <a href="{{ route('campaigns.show', $campaign->id) }}"
                 class="font-bold text-gray-900 hover:underline truncate">{{ $campaign->title }}</a>
             @auth
+                @if (!auth()->user()->is_admin)
                 <form method="POST"
                     class="bookmark-form w-4 h-4 shrink-0 flex items-center justify-center"
                     action="{{ $isBookmarked ? route('campaigns.removeBookmark', $campaign->id) : route('campaigns.bookmark', $campaign->id) }}"
@@ -105,14 +108,13 @@
 
                     @endif
 
-
                 </form>
+                @endif
             @endauth
 
         </div>
 
 
-        {{-- Estado da campanha --}}
         <div class="mb-1">
             @if ($campaign->status === 'active')
                 <span class="inline-block px-2 py-0.5 text-[11px] font-semibold rounded bg-green-100 text-green-800">

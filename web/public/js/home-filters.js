@@ -1,4 +1,3 @@
-
 document.addEventListener('DOMContentLoaded', function() {
     const searchForm = document.getElementById('searchForm');
     const searchInput = document.getElementById('search');
@@ -35,7 +34,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const sort = sortFilter.value;
         const follows = followsCheckbox && followsCheckbox.checked;
         
-        return !!(search || category || status || (sort && sort !== 'newest') || follows);
+        return !!(search || category || (status && status !== 'active') || (sort && sort !== 'newest') || follows);
     }
 
     
@@ -60,7 +59,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (category) params.set('category', category);
         
         const status = statusFilter.value;
-        if (status) params.set('status', status);
+        if (status && status !== 'active') params.set('status', status);
         
         const sort = sortFilter.value;
         if (sort && sort !== 'newest') params.set('sort', sort);

@@ -39,7 +39,7 @@ class CampaignController extends Controller
     
         $search = $request->search;
         $categoryId = $request->category;
-        $status = $request->status;
+        $status = $request->status ?? 'active';
         $sort = $request->sort ?? 'newest';
     
         $categories = Category::orderBy('name')->get();
@@ -94,7 +94,7 @@ class CampaignController extends Controller
     {
         $search = $request->search;
         $categoryId = $request->category;
-        $status = $request->status;
+        $status = $request->status ?? 'active';
         $sort = $request->sort ?? 'newest';
 
         return Campaign::query()

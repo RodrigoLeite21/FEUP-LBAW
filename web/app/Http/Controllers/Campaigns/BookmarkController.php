@@ -4,11 +4,15 @@ namespace App\Http\Controllers\Campaigns;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Campaign;
 
 class BookmarkController extends Controller
 {
     public function bookmark(Request $request, $campaignId)
     {
+        $campaign = Campaign::findOrFail($campaignId);
+        $this->authorize('bookmark', $campaign);
+
         $user = Auth::user();
         $user->bookmarkedCampaigns()->syncWithoutDetaching([$campaignId]);
         
@@ -25,6 +29,9 @@ class BookmarkController extends Controller
 
     public function removeBookmark(Request $request, $campaignId)
     {
+        $campaign = Campaign::findOrFail($campaignId);
+        $this->authorize('bookmark', $campaign);
+
         $user = Auth::user();
         $user->bookmarkedCampaigns()->detach($campaignId);
         

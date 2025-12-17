@@ -26,12 +26,7 @@ class ContributionController extends Controller
     public function create($campaignId)
     {
         $campaign = Campaign::findOrFail($campaignId);
-
-        if ($campaign->hasManager(Auth::id())) {
-            return redirect()
-                ->route('campaigns.show', $campaign->id)
-                ->withErrors(['error' => 'Managers cannot contribute to their own campaign.']);
-        }
+        $this->authorize('contribute', $campaign);
 
         return view('pages.contributions.create', [
             'campaign' => $campaign,
@@ -41,12 +36,7 @@ class ContributionController extends Controller
     public function store(StoreContributionRequest $request, $campaignId)
     {
         $campaign = Campaign::findOrFail($campaignId);
-
-        if ($campaign->hasManager(Auth::id())) {
-            return redirect(route('campaigns.show', $campaign->id))
-                ->withErrors(['error' => 'Managers cannot contribute to their own campaign.'])
-                ->withInput();
-        }
+        $this->authorize('contribute', $campaign);
 
         $remaining = $campaign->goal_amount - $campaign->raised_amount;
         if ($request->amount > $remaining) {

@@ -33,4 +33,28 @@ class CampaignPolicy
         return $user->id === $campaign->creator_id;
 
     }
+
+    /**
+     * Determine whether the user can contribute to the campaign.
+     */
+    public function contribute(User $user, Campaign $campaign)
+    {
+        return !$user->is_admin && !$campaign->hasManager($user->id);
+    }
+
+    /**
+     * Determine whether the user can follow the campaign.
+     */
+    public function follow(User $user, Campaign $campaign)
+    {
+        return !$user->is_admin && !$campaign->hasManager($user->id);
+    }
+
+    /**
+     * Determine whether the user can bookmark the campaign.
+     */
+    public function bookmark(User $user, Campaign $campaign)
+    {
+        return !$user->is_admin && !$campaign->hasManager($user->id);
+    }
 }

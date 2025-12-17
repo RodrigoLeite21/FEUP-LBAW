@@ -35,6 +35,14 @@ class CampaignPolicy
     }
 
     /**
+     * Determine whether the user can create a campaign.
+     */
+    public function create(User $user)
+    {
+        return !$user->is_admin;
+    }
+
+    /**
      * Determine whether the user can contribute to the campaign.
      */
     public function contribute(User $user, Campaign $campaign)

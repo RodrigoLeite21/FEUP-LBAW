@@ -164,6 +164,7 @@ class CampaignController extends Controller
 
     public function create()
     {
+        $this->authorize('create', Campaign::class);
         $categories = Category::orderBy('name')->get();
         return view('pages.campaigns.create', compact('categories'));
     }

@@ -165,7 +165,7 @@
                 </p>
             @endif
 
-            @auth
+            @if (!(auth()->user() && auth()->user()->is_admin))
                 @if ($campaign->status === 'active')
                     <a href="{{ route('contributions.create', $campaign->id) }}"
                         class="inline-flex items-center gap-1 text-xs font-semibold text-green-700 hover:text-green-800 hover:underline transition-colors">
@@ -185,7 +185,7 @@
                         Suspended – donations disabled
                     </p>
                 @endif
-            @endauth
+            @endif
         </div>
     </div>
 </div>

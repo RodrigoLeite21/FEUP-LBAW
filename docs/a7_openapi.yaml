@@ -265,12 +265,6 @@ paths:
             default: newest
           description: "Sort order"
         - in: query
-          name: follows
-          schema:
-            type: integer
-            enum: [1]
-          description: "Show only followed campaigns (requires authentication)"
-        - in: query
           name: page
           schema:
             type: integer
@@ -308,11 +302,6 @@ paths:
             type: string
             enum: [newest, oldest, goal, raised, ending]
             default: newest
-        - in: query
-          name: follows
-          schema:
-            type: integer
-            enum: [1]
         - in: query
           name: page
           schema:
@@ -491,67 +480,6 @@ paths:
           description: "Forbidden. Not a campaign manager"
         "404":
           description: "Campaign not found"
-
-  /campaigns/{campaign}/follow:
-    post:
-      operationId: R209
-      summary: "R209: Follow Campaign"
-      description: "Follow a campaign to receive updates. Supports AJAX. Access: USR"
-      tags:
-        - "M02: Campaigns"
-      parameters:
-        - in: path
-          name: campaign
-          required: true
-          schema:
-            type: integer
-      responses:
-        "200":
-          description: "Ok. AJAX response"
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  message:
-                    type: string
-                  is_followed:
-                    type: boolean
-        "302":
-          description: "Redirect after follow (non-AJAX)"
-        "403":
-          description: "Forbidden. Cannot follow own campaign"
-          
-    delete:
-      operationId: R210
-      summary: "R210: Unfollow Campaign"
-      description: "Stop following a campaign. Supports AJAX. Access: USR"
-      tags:
-        - "M02: Campaigns"
-      parameters:
-        - in: path
-          name: campaign
-          required: true
-          schema:
-            type: integer
-      responses:
-        "200":
-          description: "Ok. AJAX response"
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  message:
-                    type: string
-                  is_followed:
-                    type: boolean
-        "302":
-          description: "Redirect after unfollow (non-AJAX)"
 
   /campaigns/{campaign}/bookmark:
     post:
@@ -1026,11 +954,6 @@ paths:
             type: string
             enum: [newest, oldest, goal, raised, ending]
             default: newest
-        - in: query
-          name: follows
-          schema:
-            type: integer
-            enum: [1]
         - in: query
           name: page
           schema:

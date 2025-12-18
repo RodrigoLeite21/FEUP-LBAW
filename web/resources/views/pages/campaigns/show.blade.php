@@ -431,11 +431,43 @@
                 @else
                     <!-- Donate Button -->
                     @if ($campaign->status === 'active')
-                        @if (!auth()->check() || (auth()->check() && !auth()->user()->isManager($campaign)))
+                        @if (!auth()->check() || !auth()->user()->isManager($campaign))
                             <a href="{{ route('contributions.create', $campaign) }}"
-                               class="w-full block text-center px-4 py-2 bg-green-800 text-lime-100 font-bold text-sm rounded-full hover:bg-transparent hover:outline-2 hover:outline-green-800 hover:text-green-800 transition-colors mb-4">
+                            class="w-full block text-center px-4 py-2 bg-green-800 text-lime-100 font-bold text-sm rounded-full hover:bg-transparent hover:outline-2 hover:outline-green-800 hover:text-green-800 transition-colors mb-2">
                                 Donate Now
                             </a>
+
+                            @auth
+                                @php
+                                    $isBookmarked = auth()->user()
+                                        ->bookmarkedCampaigns()
+                                        ->where('campaign_id', $campaign->id)
+                                        ->exists();
+                                @endphp
+
+                                @if ($isBookmarked)
+                                    <form method="POST"
+                                        action="{{ route('campaigns.removeBookmark', $campaign) }}"
+                                        class="w-full mb-4">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit"
+                                                class="w-full block text-center px-4 py-2 bg-yellow-500 text-white font-bold text-sm rounded-full hover:bg-yellow-600 transition-colors">
+                                            Remove from Saved
+                                        </button>
+                                    </form>
+                                @else
+                                    <form method="POST"
+                                        action="{{ route('campaigns.bookmark', $campaign) }}"
+                                        class="w-full mb-4">
+                                        @csrf
+                                        <button type="submit"
+                                                class="w-full block text-center px-4 py-2 bg-yellow-100 text-yellow-800 font-bold text-sm rounded-full hover:bg-yellow-200 transition-colors">
+                                            Add to Saved 
+                                        </button>
+                                    </form>
+                                @endif
+                            @endauth
                         @endif
                     @else
                         <p class="w-full text-center px-4 py-2 mb-4 text-sm font-semibold text-yellow-700 bg-yellow-50 border border-yellow-200 rounded-full">

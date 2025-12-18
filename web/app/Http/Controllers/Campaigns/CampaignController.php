@@ -443,34 +443,30 @@ class CampaignController extends Controller
 
             $update = CampaignUpdate::create([
                 'campaign_id' => $campaign->id,
-                'manager_id' => $managerId,
-                'message' => $request->message,
-                'created_at' => now(),
+                'manager_id'  => $managerId,
+                'message'     => $request->message,
+                'created_at'  => now(),
             ]);
 
             $message = 'Update on "' . $campaign->title . '": ' . $request->message;
 
-            $followerIds = $campaign->followers()
-                ->pluck('id')
-                ->filter(fn($id) => $id !== $userId);
-
             $bookmarkedUserIds = $campaign->bookmarkedBy()
                 ->pluck('id')
-                ->filter(fn($id) => $id !== $userId);
+                ->filter(fn($id) => $id !== $userId)
+                ->unique()
+                ->all();
 
-            $usersToNotify = $followerIds->merge($bookmarkedUserIds)->unique()->all();
-
-            foreach ($usersToNotify as $notifyUserId) {
+            foreach ($bookmarkedUserIds as $notifyUserId) {
                 $notification = Notification::create([
-                    'user_id' => $notifyUserId,
-                    'message' => $message,
-                    'is_read' => false,
+                    'user_id'    => $notifyUserId,
+                    'message'    => $message,
+                    'is_read'    => false,
                     'created_at' => now(),
                 ]);
-                
+
                 NotificationUpdate::create([
                     'notification_id' => $notification->id,
-                    'update_id' => $update->id,
+                    'update_id'       => $update->id,
                 ]);
             }
 
@@ -480,7 +476,7 @@ class CampaignController extends Controller
             DB::rollBack();
 
             return redirect()->back()
-                ->withErrors(['notify_error' => 'Could not notify followers.'])
+                ->withErrors(['notify_error' => 'Could not notify users.'])
                 ->withInput();
         }
 

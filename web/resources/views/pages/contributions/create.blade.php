@@ -128,12 +128,12 @@
             </div>
 
             <div class="flex items-start gap-3 mb-6 p-4 bg-gray-50 rounded-lg">
-                <input type="checkbox" name="is_anonymous" id="is_anonymous" {{ old('is_anonymous') ? 'checked' : '' }}
+                <input type="hidden" name="is_anonymous" value="0">
+                <input type="checkbox" name="is_anonymous" id="is_anonymous" value="1" {{ old('is_anonymous') ? 'checked' : '' }}
                     class="mt-1 w-4 h-4 text-green-700 border-gray-300 rounded focus:ring-green-500">
                 <label for="is_anonymous" class="text-sm text-gray-700 cursor-pointer select-none">
                     <span class="font-semibold">Contribute anonymously</span>
-                    <p class="text-xs text-gray-500 mt-1">Your name will not be displayed publicly with this contribution
-                    </p>
+                    <p class="text-xs text-gray-500 mt-1">Your name will not be displayed publicly with this contribution.</p>
                 </label>
             </div>
 

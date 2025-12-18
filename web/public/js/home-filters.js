@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             searchInput.value = '';
             categoryFilter.value = '';
-            statusFilter.value = '';
+            statusFilter.value = 'active';
             sortFilter.value = 'newest';
             
             updateClearFiltersButton();

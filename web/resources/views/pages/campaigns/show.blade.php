@@ -638,10 +638,67 @@
                         </div>
 
                         @if($contributions->count() > 4)
-                            <button id="see-all"
+                            <button type="button"
+                                    onclick="openModal('contributions-modal')"
                                     class="w-full px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors">
                                 See All {{ $contributions->count() }} Donations
                             </button>
+
+                            <div id="contributions-modal"
+                                 class="modal fixed inset-0 items-center justify-center bg-black/30 backdrop-blur-sm hidden z-50">
+                                <div class="bg-white rounded-lg w-full max-w-2xl p-6 relative shadow-xl ring-1 ring-black/10 mx-4">
+                                    <button class="absolute top-3 right-3 text-gray-600 text-2xl leading-none"
+                                            onclick="closeModal('contributions-modal')">&times;</button>
+
+                                    <div class="flex items-start justify-between gap-4 mb-4">
+                                        <div class="flex flex-col">
+                                            <h3 class="text-lg font-semibold">All Donations</h3>
+                                            <p class="text-sm text-gray-600 mt-1">€{{ $contributions->sum('amount') }} raised • {{ $contributions->count() }} donations</p>
+                                        </div>
+
+                                        <div class="flex flex-col items-end text-sm text-black mr-4">
+                                            <label for="modal-sort" class="text-sm font-semibold inline-flex items-center gap-1 mb-1">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                        class="lucide lucide-arrow-down-up w-4 h-4">
+                                                    <path d="m3 16 4 4 4-4" />
+                                                    <path d="M7 20V4" />
+                                                    <path d="m21 8-4-4-4 4" />
+                                                    <path d="M17 4v16" />
+                                                </svg>
+                                                Sort by
+                                            </label>
+                                            <select id="modal-sort" class="text-sm border border-gray-300 px-2 h-9 rounded-lg">
+                                                <option value="newest">Newest</option>
+                                                <option value="highest">Highest amount</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="w-full max-h-80 overflow-y-auto space-y-3 pb-2" id="contributions-list-modal">
+                                        @foreach($allContributions as $contribution)
+                                            <div class="flex items-center gap-3 contribution-item-modal"
+                                                 data-amount="{{ $contribution->amount }}"
+                                                 data-created-at="{{ $contribution->created_at->toIsoString() }}">
+                                                @include('partials.avatar', [
+                                                    'user' => $contribution->is_anonymous ? null : $contribution->user,
+                                                    'size' => 'md',
+                                                    'class' => 'shrink-0'
+                                                ])
+                                                <div class="flex-1 min-w-0">
+                                                    <p class="text-sm text-gray-700 font-normal truncate">
+                                                        {{ $contribution->is_anonymous ? 'Anonymous' : $contribution->user->name }}
+                                                    </p>
+                                                    <p class="text-xs text-gray-500">
+                                                        <span class="font-semibold text-gray-900">€{{ number_format($contribution->amount, 2) }}</span>
+                                                        • {{ \Carbon\Carbon::parse($contribution->created_at)->format('M d, Y') }}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            </div>
                         @endif
                     </div>
                 @else
@@ -817,6 +874,7 @@
         </div>
     </div>
 
+    <script src="{{ asset('js/modal.js') }}" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             // Carousel
@@ -845,15 +903,57 @@
                 }
             }
 
-            // Contributions "See All"
-            const seeAllButton = document.getElementById('see-all');
-            if (seeAllButton) {
-                seeAllButton.addEventListener('click', () => {
-                    const extraItems = document.querySelectorAll('.extra-contribution');
-                    extraItems.forEach(item => item.classList.remove('hidden'));
-                    seeAllButton.classList.add('hidden');
+            // Modal sorting for contributions
+            function sortModalContributions() {
+                const list = document.getElementById('contributions-list-modal');
+                if (!list) return;
+
+                const mode = document.getElementById('modal-sort')?.value || 'newest';
+                const items = Array.from(list.querySelectorAll('.contribution-item-modal'));
+
+                items.forEach((it, idx) => {
+                    if (typeof it.dataset.originalIndex === 'undefined' || it.dataset.originalIndex === '') {
+                        it.dataset.originalIndex = idx;
+                    }
                 });
+
+                items.sort((a, b) => {
+                    if (mode === 'newest') {
+                        const ta = Date.parse(a.dataset.createdAt || a.getAttribute('data-created-at')) || 0;
+                        const tb = Date.parse(b.dataset.createdAt || b.getAttribute('data-created-at')) || 0;
+                        if (tb !== ta) return tb - ta;
+                    } else if (mode === 'highest') {
+                        const va = parseFloat(a.dataset.amount || a.getAttribute('data-amount')) || 0;
+                        const vb = parseFloat(b.dataset.amount || b.getAttribute('data-amount')) || 0;
+                        if (vb !== va) return vb - va;
+                    }
+                    return (parseInt(a.dataset.originalIndex, 10) || 0) - (parseInt(b.dataset.originalIndex, 10) || 0);
+                });
+
+                const frag = document.createDocumentFragment();
+                items.forEach(it => frag.appendChild(it));
+                list.appendChild(frag);
             }
+
+            const modalSortEl = document.getElementById('modal-sort');
+            if (modalSortEl) {
+                modalSortEl.addEventListener('change', sortModalContributions);
+                modalSortEl.addEventListener('input', sortModalContributions);
+            }
+
+            document.addEventListener('click', (e) => {
+                if (e.target && e.target.getAttribute('onclick')?.includes("openModal('contributions-modal')")) {
+                    setTimeout(() => {
+                        sortModalContributions();
+                        const list = document.getElementById('contributions-list-modal');
+                        if (list) {
+                            list.classList.remove('overflow-hidden');
+                            list.classList.add('overflow-y-auto');
+                            list.style.maxHeight = list.style.maxHeight || '24rem';
+                        }
+                    }, 50);
+                }
+            });
         });
 
         // Comments AJAX handlers (edit/delete)

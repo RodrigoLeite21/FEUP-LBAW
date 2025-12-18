@@ -10,8 +10,6 @@
                     Created on {{ $campaign->created_at->format('F j, Y') }} •
                     Until {{ $campaign->deadline->format('F j, Y') }}
                 </h2>
-
-
                 <div class="mt-1">
                     @if ($campaign->status === 'active')
                         <span class="inline-block px-2 py-1 text-xs font-semibold rounded bg-green-100 text-green-800">
@@ -137,99 +135,6 @@
                                 ->map(fn($cm) => $cm->user)
                                 ->filter();
                             @endphp
-
-                            @if (auth()->user()->isCreator($campaign))
-                                @if($otherManagers->count() > 0)
-                                    <div class="flex items-center gap-3 mb-4 lg:mb-0 lg:ml-4 col-span-full">
-                                        <span class="text-sm text-gray-600 mr-2">
-                                            <strong>Managers</strong>
-                                        </span>
-                                        <div class="flex items-center -space-x-2 ml-2">
-                                            @foreach($otherManagers as $manager)
-                                                @if($manager->profilePicture)
-                                                    <img src="{{ $manager->getProfileImage() }}"
-                                                        alt="{{ $manager->name }}" title="{{ $manager->name }}"
-                                                        class="w-8 h-8 rounded-full object-cover border-2 border-white shadow-sm">
-                                                @else
-                                                    <div class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center border-2 border-white shadow-sm"
-                                                        title="{{ $manager->name }}">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                                                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                                            class="w-4 h-4 text-gray-600">
-                                                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                                                            <circle cx="12" cy="7" r="4" />
-                                                        </svg>
-                                                    </div>
-                                                @endif
-                                            @endforeach
-                                            <div class="w-8 h-8 rounded-full flex items-center justify-center ml-1 cursor-pointer"
-                                                 title="Manage Team" onclick="openModal('manage-team-modal-{{ $campaign->id }}')">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                    <path d="M12 20h9"></path>
-                                                    <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
-                                                </svg>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @else
-                                    <button
-                                    class="col-span-1 px-3 py-1.5 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-950 transition-colors"
-                                    onclick="openModal('manage-team-modal-{{ $campaign->id }}')">Manage Team</button>
-                                @endif
-                                <div id="manage-team-modal-{{ $campaign->id }}"
-                                    class="modal fixed inset-0 items-center justify-center bg-black/30 backdrop-blur-sm hidden z-50">
-                                    <div class="bg-white rounded-lg w-full max-w-2xl p-6 relative shadow-xl ring-1 ring-black/10 mx-4">
-                                        <button class="absolute top-3 right-3 text-gray-600 text-2xl leading-none"
-                                            onclick="closeModal('manage-team-modal-{{ $campaign->id }}')">&times;</button>
-                                        <h3 class="text-xl font-bold mb-4">Manage Your Team</h3>
-                                        <form method="POST" action="{{ route('campaigns.manage.team', $campaign) }}">
-                                            @csrf
-                                            <div class="mb-4 relative">
-                                                <input type="text" id="user_search" name="user_search" placeholder="Add a manager" class="w-full p-2 border border-gray-300 rounded">
-                                                <div id="user_search_results" class="absolute left-0 right-0 bg-white border border-gray-300 rounded mt-1 max-h-48 overflow-y-auto z-10 w-full"></div>
-                                            </div>
-                                            <div class="mb-4">
-                                                <div id="managers_list" class="flex flex-wrap gap-3">
-                                                    @forelse ($otherManagers as $manager)
-                                                        <div class="manager-item flex flex-col items-center p-2 border border-gray-200 rounded w-26"
-                                                            data-user-id="{{ $manager->id }}" data-user-name="{{ $manager->name }}"
-                                                            data-profile-url="{{ $manager->profilePicture ? $manager->getProfileImage() : '' }}">
-                                                            @if($manager->profilePicture)
-                                                                <img src="{{ $manager->getProfileImage() }}"
-                                                                    alt="{{ $manager->name }}" title="{{ $manager->name }}"
-                                                                    class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm mb-2">
-                                                            @else
-                                                                <div class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center border-2 border-white shadow-sm mb-2"
-                                                                    title="{{ $manager->name }}">
-                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                                                                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                                                        class="w-4 h-4 text-gray-600">
-                                                                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                                                                        <circle cx="12" cy="7" r="4" />
-                                                                    </svg>
-                                                                </div>
-                                                            @endif
-                                                            <span class="manager-name text-sm text-center truncate w-full">{{ $manager->name }}</span>
-                                                            <span class="manager-username text-sm text-center truncate w-full">@ {{ $manager->username }}</span>
-                                                            <button type="button" class="manager-remove text-red-500 text-xs mt-2 hover:underline">Remove</button>
-                                                        </div>
-                                                    @empty
-                                                        <p class="text-gray-500" id="no-managers-msg">You're the only manager of this campaign.</p>
-                                                    @endforelse
-                                                </div>
-
-                                                <div id="managersHiddenInputs"></div>
-                                            </div>
-                                            <div class="flex justify-end gap-2">
-                                                <button type="button" class="mr-4 px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors"
-                                                    onclick="closeModal('manage-team-modal-{{ $campaign->id }}')">Cancel</button>
-                                                <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">Save Changes</button>
-                                            </div>
-                                        </form>
-                                        <script src="{{ asset('js/managers_team.js') }}" defer></script>
-                                    </div>
-                                </div>
-                            @endif
                         @endif
                     @endauth
                 </div>
@@ -249,6 +154,101 @@
                     </span>
                 @endif
             </div>
+
+            @auth
+                @if (auth()->user()->isCreator($campaign))
+                    @if($otherManagers->count() > 0)
+                        <div class="flex items-center gap-3 mb-4 lg:mb-0 lg:ml-4 col-span-full">
+                            <span class="text-sm text-gray-600 mr-2">
+                                <strong>Managers</strong>
+                            </span>
+                            <div class="flex items-center -space-x-2 ml-2">
+                                @foreach($otherManagers as $manager)
+                                    @if($manager->profilePicture)
+                                        <img src="{{ $manager->getProfileImage() }}"
+                                            alt="{{ $manager->name }}" title="{{ $manager->name }}"
+                                            class="w-8 h-8 rounded-full object-cover border-2 border-white shadow-sm">
+                                    @else
+                                        <div class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center border-2 border-white shadow-sm"
+                                            title="{{ $manager->name }}">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                class="w-4 h-4 text-gray-600">
+                                                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                                                <circle cx="12" cy="7" r="4" />
+                                            </svg>
+                                        </div>
+                                    @endif
+                                @endforeach
+                                <div class="w-8 h-8 rounded-full flex items-center justify-center ml-1 cursor-pointer"
+                                     title="Manage Team" onclick="openModal('manage-team-modal-{{ $campaign->id }}')">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 20h9"></path>
+                                        <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    @else
+                        <button
+                        class="col-span-1 px-3 py-1.5 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-950 transition-colors"
+                        onclick="openModal('manage-team-modal-{{ $campaign->id }}')">Manage Team</button>
+                    @endif
+                    <div id="manage-team-modal-{{ $campaign->id }}"
+                        class="modal fixed inset-0 items-center justify-center bg-black/30 backdrop-blur-sm hidden z-50">
+                        <div class="bg-white rounded-lg w-full max-w-2xl p-6 relative shadow-xl ring-1 ring-black/10 mx-4">
+                            <button class="absolute top-3 right-3 text-gray-600 text-2xl leading-none"
+                                onclick="closeModal('manage-team-modal-{{ $campaign->id }}')">&times;</button>
+                            <h3 class="text-xl font-bold mb-4">Manage Your Team</h3>
+                            <form method="POST" action="{{ route('campaigns.manage.team', $campaign) }}">
+                                @csrf
+                                <div class="mb-4 relative">
+                                    <input type="text" id="user_search" name="user_search" placeholder="Add a manager" class="w-full p-2 border border-gray-300 rounded">
+                                    <div id="user_search_results" class="absolute left-0 right-0 bg-white border border-gray-300 rounded mt-1 max-h-48 overflow-y-auto z-10 w-full"></div>
+                                </div>
+                                <div class="mb-4">
+                                    <div id="managers_list" class="flex flex-wrap gap-3">
+                                        @forelse ($otherManagers as $manager)
+                                            <div class="manager-item flex flex-col items-center p-2 border border-gray-200 rounded w-26"
+                                                data-user-id="{{ $manager->id }}" data-user-name="{{ $manager->name }}"
+                                                data-profile-url="{{ $manager->profilePicture ? $manager->getProfileImage() : '' }}">
+                                                @if($manager->profilePicture)
+                                                    <img src="{{ $manager->getProfileImage() }}"
+                                                        alt="{{ $manager->name }}" title="{{ $manager->name }}"
+                                                        class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm mb-2">
+                                                @else
+                                                    <div class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center border-2 border-white shadow-sm mb-2"
+                                                        title="{{ $manager->name }}">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                            class="w-4 h-4 text-gray-600">
+                                                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                                                            <circle cx="12" cy="7" r="4" />
+                                                        </svg>
+                                                    </div>
+                                                @endif
+                                                <span class="manager-name text-sm text-center truncate w-full">{{ $manager->name }}</span>
+                                                <span class="manager-username text-sm text-center truncate w-full">@ {{ $manager->username }}</span>
+                                                <button type="button" class="manager-remove text-red-500 text-xs mt-2 hover:underline">Remove</button>
+                                            </div>
+                                        @empty
+                                            <p class="text-gray-500" id="no-managers-msg">You're the only manager of this campaign.</p>
+                                        @endforelse
+                                    </div>
+                                    <div id="managersHiddenInputs"></div>
+                                </div>
+                                <div class="flex justify-end gap-2">
+                                    <button type="button" class="mr-4 px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors"
+                                        onclick="closeModal('manage-team-modal-{{ $campaign->id }}')">Cancel</button>
+                                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">Save Changes</button>
+                                </div>
+                            </form>
+                            <script src="{{ asset('js/managers_team.js') }}" defer></script>
+                        </div>
+                    </div>
+                @endif
+            @endauth
+
             <div class="w-full h-px bg-gray-200 my-6"></div>
             <!-- Description -->
             <h2 class="text-2xl font-bold mb-4">Description</h2>
@@ -256,313 +256,205 @@
         </div>
 
         <!-- Right Column - Donation & Contributions Panel -->
-         <div class="w-full lg:col-span-1 h-fit flex flex-col gap-2 items-end order-2">
-                <div class="w-full lg:col-span-1 rounded-lg shadow border border-gray-300 p-6 h-fit">
-            <!-- Circular Progress Bar -->
-            <div class="flex gap-4 mb-4">
-                <div class="w-16 h-16 shrink-0">
-                    <svg viewBox="0 0 36 36" class="w-full h-full">
-                        <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none"
-                            stroke="#e5e7eb" stroke-width="4" />
-                        <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none"
-                            stroke="#15803d" stroke-width="4" stroke-dasharray="100"
-                            stroke-dashoffset="{{ 100 - ($campaign->raised_amount / $campaign->goal_amount) * 100 }}"
-                            stroke-linecap="round" />
-                    </svg>
+        <div class="w-full lg:col-span-1 h-fit flex flex-col gap-2 items-end order-2">
+            <div class="w-full lg:col-span-1 rounded-lg shadow border border-gray-300 p-6 h-fit">
+                <!-- Circular Progress Bar -->
+                <div class="flex gap-4 mb-4">
+                    <div class="w-16 h-16 shrink-0">
+                        <svg viewBox="0 0 36 36" class="w-full h-full">
+                            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none"
+                                stroke="#e5e7eb" stroke-width="4" />
+                            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none"
+                                stroke="#15803d" stroke-width="4" stroke-dasharray="100"
+                                stroke-dashoffset="{{ 100 - ($campaign->raised_amount / $campaign->goal_amount) * 100 }}"
+                                stroke-linecap="round" />
+                        </svg>
+                    </div>
+
+                    <div class="flex-1">
+                        <span class="text-2xl font-bold text-gray-900 block leading-tight">
+                            €{{ number_format($campaign->raised_amount, 2) }} raised
+                        </span>
+                        <span class="text-xs text-gray-500 block mt-1">
+                            €{{ number_format($campaign->goal_amount, 2) }} goal • {{ $contributions->count() }}
+                            {{ $contributions->count() === 1 ? 'donation' : 'donations' }}
+                        </span>
+                    </div>
                 </div>
 
-                <div class="flex-1">
-                    <span class="text-2xl font-bold text-gray-900 block leading-tight">
-                        €{{ number_format($campaign->raised_amount, 2) }} raised
-                    </span>
-                    <span class="text-xs text-gray-500 block mt-1">
-                        €{{ number_format($campaign->goal_amount, 2) }} goal • {{ $contributions->count() }}
-                        {{ $contributions->count() === 1 ? 'donation' : 'donations' }}
-                    </span>
-                </div>
-            </div>
-
-            @if (auth()->check() && auth()->user()->is_admin)
-                <div class="grid grid-cols-1 gap-3 mb-4">
-                    @if ($campaign->status === 'active')
-                        <form method="POST" action="{{ route('admin.campaigns.suspend', $campaign->id) }}" class="inline">
-                            @csrf
-                            <button type="submit"
-                            class="w-full block text-center px-4 py-2 bg-orange-100 text-orange-600 font-bold text-sm rounded-full hover:bg-orange-50 transition-colors">
-                                Suspend
-                            </button>
-                        </form>
-                    @elseif ($campaign->status === 'suspended')
-                        <form method="POST" action="{{ route('admin.campaigns.activate', $campaign->id) }}" class="inline">
-                            @csrf
-                            <button type="submit"
-                                class="w-full block text-center px-4 py-2 bg-green-700 text-white font-bold text-sm rounded-full hover:bg-green-800 transition-colors">
-                                Activate
-                            </button>
-                        </form>
-                    @endif
-
-                    @if ($campaign->status !== 'canceled')
-                        @if ($campaign->contributions->count() == 0)
-                            <button type="button" class="w-full block text-center px-4 py-2 bg-red-600 text-white font-bold text-sm rounded-full hover:bg-red-700 transition-colors"
-                                onclick="openModal('delete-campaign-modal-admin-{{ $campaign->id }}')">
-                                Delete
-                            </button>
-
-                            <div id="delete-campaign-modal-admin-{{ $campaign->id }}" class="modal fixed inset-0 items-center justify-center bg-black/30 backdrop-blur-sm hidden z-50">
-                                <div class="bg-white rounded-lg w-full max-w-md p-6 relative shadow-xl ring-1 ring-black/10 mx-4">
-                                    <button class="absolute top-3 right-3 text-gray-600 text-2xl leading-none"
-                                        onclick="closeModal('delete-campaign-modal-admin-{{ $campaign->id }}')">&times;</button>
-                                    <h3 class="text-lg font-semibold mb-2">Delete Campaign</h3>
-                                    <p class="mb-4 text-sm text-gray-600">Are you sure you want to permanently delete this campaign? This action cannot be undone.</p>
-                                    <div class="flex justify-end gap-2">
-                                        <button type="button" class="px-4 py-2 bg-gray-500 text-white rounded hover:opacity-90"
-                                            onclick="closeModal('delete-campaign-modal-admin-{{ $campaign->id }}')">Cancel</button>
-                                        <form method="POST" action="{{ route('admin.campaigns.delete', $campaign->id) }}">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">
-                                                Delete
-                                            </button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        @else
-                            <button type="button"
-                                class="w-full block text-center px-4 py-2 bg-orange-600 text-white font-bold text-sm rounded-full hover:bg-orange-700 transition-colors"
-                                onclick="openModal('cancel-refund-campaign-modal-admin-{{ $campaign->id }}')">
-                                Cancel & Refund
-                            </button>
-
-                            <div id="cancel-refund-campaign-modal-admin-{{ $campaign->id }}" class="modal fixed inset-0 items-center justify-center bg-black/30 backdrop-blur-sm hidden z-50">
-                                <div class="bg-white rounded-lg w-full max-w-md p-6 relative shadow-xl ring-1 ring-black/10 mx-4">
-                                    <button class="absolute top-3 right-3 text-gray-600 text-2xl leading-none"
-                                        onclick="closeModal('cancel-refund-campaign-modal-admin-{{ $campaign->id }}')">&times;</button>
-                                    <h3 class="text-lg font-semibold mb-2">Cancel Campaign & Refund Contributors</h3>
-                                    <p class="mb-4 text-sm text-gray-600">
-                                        This campaign has <strong>{{ $campaign->contributions->count() }} contribution(s)</strong>. 
-                                        All contributors will be refunded and the campaign status will be set to <strong>canceled</strong>. 
-                                        The campaign will remain in the database for record keeping.
-                                    </p>
-                                    <div class="flex justify-end gap-2">
-                                        <button type="button" class="px-4 py-2 bg-gray-500 text-white rounded hover:opacity-90"
-                                            onclick="closeModal('cancel-refund-campaign-modal-admin-{{ $campaign->id }}')">Back</button>
-                                        <form method="POST" action="{{ route('admin.campaigns.cancelRefund', $campaign->id) }}">
-                                            @csrf
-                                            <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">
-                                                Cancel & Refund
-                                            </button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        @endif
-                    @endif
-                </div>
-            @else
-            <!-- Donate Button -->
-                @if ($campaign->status === 'active')
-                    @if (!auth()->check() || (auth()->check() && !auth()->user()->isManager($campaign)))
-                        <a href="{{ route('contributions.create', $campaign) }}"
-                            class="w-full block text-center px-4 py-2 bg-green-800 text-lime-100 font-bold text-sm rounded-full hover:bg-transparent hover:outline-2 hover:outline-green-800 hover:text-green-800 transition-colors mb-4">
-                            Donate Now
-                        </a>
-                    @endif
-                @else
-                    <p class="w-full text-center px-4 py-2 mb-4 text-sm font-semibold text-yellow-700 bg-yellow-50 border border-yellow-200 rounded-full">
-                        This campaign is not active. Contributions are disabled.
-                    </p>
-                @endif
-
-                <!-- Manager Actions -->
-                @if(auth()->check() && auth()->user()->isManager($campaign))
-                    <div class="grid grid-cols-2 gap-3 mb-4">
-                        <a href="{{ route('campaigns.edit', $campaign) }}"
-                            class="flex col-span-1 items-center justify-center text-center px-3 py-1.5 bg-green-800 text-white text-sm rounded-lg hover:bg-green-900 transition-colors">
-                            Edit
-                        </a>
-                        <div id="campaign-update-modal-{{ $campaign->id }}"
-                            class="modal fixed inset-0 items-center justify-center bg-black/30 backdrop-blur-sm hidden z-50">
-                            <div class="bg-white rounded-lg w-full max-w-2xl p-6 relative shadow-xl ring-1 ring-black/10 mx-4">
-                                <button class="absolute top-3 right-3 text-gray-600 text-2xl leading-none"
-                                    onclick="closeModal('campaign-update-modal-{{ $campaign->id }}')">&times;</button>
-                                <h3 class="text-xl font-bold mb-4">Notify Update</h3>
-                                <form method="POST" action="{{ route('campaigns.updates.store', $campaign) }}">
-                                    @csrf
-                                    <div class="mb-4">
-                                        <label for="message" class="block text-gray-700 font-bold mb-2"></label>
-                                        <textarea id="message" name="message" rows="4"
-                                            placeholder="Write an update to the followers..."
-                                            class="w-full p-2 border border-gray-300 rounded" required></textarea>
-                                    </div>
-                                    <div class="flex justify-end">
-                                        <button type="button" class="px-4 py-2 bg-gray-500 text-white rounded hover:opacity-90 mr-2"
-                                            onclick="closeModal('campaign-update-modal-{{ $campaign->id }}')">Cancel</button>
-                                        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:opacity-90">Send
-                                            Update</button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-
-                        @if (($campaign->raised_amount == 0.0 || $campaign->raised_amount == $campaign->goal_amount) && auth()->user()->isCreator($campaign))
-                            <button
-                                class="col-span-1 w-full px-3 py-1.5 bg-rose-900 text-white text-sm rounded-lg hover:bg-rose-950 transition-colors"
-                                onclick="openModal('delete-campaign-modal-{{ $campaign->id }}')">Delete</button>
-
-                            <div id="delete-campaign-modal-{{ $campaign->id }}"
-                                class="modal fixed inset-0 items-center justify-center bg-black/30 backdrop-blur-sm hidden z-50">
-                                <div class="bg-white rounded-lg w-full max-w-md p-6 relative shadow-xl ring-1 ring-black/10 mx-4">
-                                    <button class="absolute top-3 right-3 text-gray-600 text-2xl leading-none"
-                                        onclick="closeModal('delete-campaign-modal-{{ $campaign->id }}')">&times;</button>
-                                    <p class="mb-4">Are you sure you want to delete this campaign?</p>
-                                    <div class="flex justify-end gap-2">
-                                        <button type="button" class="px-4 py-2 bg-gray-500 text-white rounded hover:opacity-90"
-                                            onclick="closeModal('delete-campaign-modal-{{ $campaign->id }}')">Cancel</button>
-                                        <form action="{{ route('campaigns.destroy', $campaign) }}" method="POST" class="inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit"
-                                                class="px-4 py-2 bg-red-600 text-white rounded hover:opacity-90">Delete</button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        @else
-                            <div class="inline-block relative group col-span-1">
-                                <button
-                                    class="w-full px-3 py-1.5 bg-gray-400 text-white text-sm rounded-lg hover:bg-gray-500 transition-colors cursor-not-allowed"
-                                    disabled>Delete</button>
-                                <div
-                                    class="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity text-[12px] bg-gray-800 text-white px-2 py-1 rounded whitespace-nowrap z-10">
-                                    @if (auth()->user()->isCreator($campaign))
-                                        An ongoing campaign cannot be deleted if it has received contributions.
-                                    @else
-                                        You must be the owner of the campaign to delete it.
-                                    @endif
-                                </div>
-                            </div>
+                @if (auth()->check() && auth()->user()->is_admin)
+                    <div class="grid grid-cols-1 gap-3 mb-4">
+                        @if ($campaign->status === 'active')
+                            <form method="POST" action="{{ route('admin.campaigns.suspend', $campaign->id) }}" class="inline">
+                                @csrf
+                                <button type="submit"
+                                class="w-full block text-center px-4 py-2 bg-orange-100 text-orange-600 font-bold text-sm rounded-full hover:bg-orange-50 transition-colors">
+                                    Suspend
+                                </button>
+                            </form>
+                        @elseif ($campaign->status === 'suspended')
+                            <form method="POST" action="{{ route('admin.campaigns.activate', $campaign->id) }}" class="inline">
+                                @csrf
+                                <button type="submit"
+                                    class="w-full block text-center px-4 py-2 bg-green-700 text-white font-bold text-sm rounded-full hover:bg-green-800 transition-colors">
+                                    Activate
+                                </button>
+                            </form>
                         @endif
 
-                        <button
-                            class="col-span-full w-full px-3 py-1.5 bg-blue-900 text-white text-sm rounded-lg hover:bg-blue-600 transition-colors"
-                            onclick="openModal('campaign-update-modal-{{ $campaign->id }}')">Notify Update</button>
+                        @if ($campaign->status !== 'canceled')
+                            @if ($campaign->contributions->count() == 0)
+                                <button type="button" class="w-full block text-center px-4 py-2 bg-red-600 text-white font-bold text-sm rounded-full hover:bg-red-700 transition-colors"
+                                    onclick="openModal('delete-campaign-modal-admin-{{ $campaign->id }}')">
+                                    Delete
+                                </button>
+
+                                <div id="delete-campaign-modal-admin-{{ $campaign->id }}" class="modal fixed inset-0 items-center justify-center bg-black/30 backdrop-blur-sm hidden z-50">
+                                    <div class="bg-white rounded-lg w-full max-w-md p-6 relative shadow-xl ring-1 ring-black/10 mx-4">
+                                        <button class="absolute top-3 right-3 text-gray-600 text-2xl leading-none"
+                                            onclick="closeModal('delete-campaign-modal-admin-{{ $campaign->id }}')">&times;</button>
+                                        <h3 class="text-lg font-semibold mb-2">Delete Campaign</h3>
+                                        <p class="mb-4 text-sm text-gray-600">Are you sure you want to permanently delete this campaign? This action cannot be undone.</p>
+                                        <div class="flex justify-end gap-2">
+                                            <button type="button" class="px-4 py-2 bg-gray-500 text-white rounded hover:opacity-90"
+                                                onclick="closeModal('delete-campaign-modal-admin-{{ $campaign->id }}')">Cancel</button>
+                                            <form method="POST" action="{{ route('admin.campaigns.delete', $campaign->id) }}">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            @else
+                                <button type="button"
+                                    class="w-full block text-center px-4 py-2 bg-orange-600 text-white font-bold text-sm rounded-full hover:bg-orange-700 transition-colors"
+                                    onclick="openModal('cancel-refund-campaign-modal-admin-{{ $campaign->id }}')">
+                                    Cancel & Refund
+                                </button>
+
+                                <div id="cancel-refund-campaign-modal-admin-{{ $campaign->id }}" class="modal fixed inset-0 items-center justify-center bg-black/30 backdrop-blur-sm hidden z-50">
+                                    <div class="bg-white rounded-lg w-full max-w-md p-6 relative shadow-xl ring-1 ring-black/10 mx-4">
+                                        <button class="absolute top-3 right-3 text-gray-600 text-2xl leading-none"
+                                            onclick="closeModal('cancel-refund-campaign-modal-admin-{{ $campaign->id }}')">&times;</button>
+                                        <h3 class="text-lg font-semibold mb-2">Cancel Campaign & Refund Contributors</h3>
+                                        <p class="mb-4 text-sm text-gray-600">
+                                            This campaign has <strong>{{ $campaign->contributions->count() }} contribution(s)</strong>. 
+                                            All contributors will be refunded and the campaign status will be set to <strong>canceled</strong>. 
+                                            The campaign will remain in the database for record keeping.
+                                        </p>
+                                        <div class="flex justify-end gap-2">
+                                            <button type="button" class="px-4 py-2 bg-gray-500 text-white rounded hover:opacity-90"
+                                                onclick="closeModal('cancel-refund-campaign-modal-admin-{{ $campaign->id }}')">Back</button>
+                                            <form method="POST" action="{{ route('admin.campaigns.cancelRefund', $campaign->id) }}">
+                                                @csrf
+                                                <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">
+                                                    Cancel & Refund
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+                        @endif
                     </div>
                 @else
-                    <!-- Follow/Unfollow Button -->
-                    @if(auth()->check())
-                        @if (auth()->user()->follows($campaign))
-                            <form action="{{ route('campaigns.unfollow', $campaign) }}" method="POST" class="follow-form mb-4"
-                                data-campaign-id="{{ $campaign->id }}">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit"
-                                    class="follow-button w-full px-4 py-2 bg-lime-100 text-green-800 text-sm font-bold rounded-full hover:bg-lime-50 hover:cursor-pointer transition-colors">
-                                    Unfollow
-                                </button>
-                            </form>
-                        @else
-                            <form action="{{ route('campaigns.follow', $campaign) }}" method="POST" class="follow-form mb-4"
-                                data-campaign-id="{{ $campaign->id }}">
-                                @csrf
-                                <button type="submit"
-                                    class="follow-button w-full px-4 py-2 bg-lime-100 text-green-800 text-sm font-bold rounded-full hover:bg-lime-50 hover:cursor-pointer transition-colors">
-                                    Follow
-                                </button>
-                            </form>
+                    <!-- Donate Button -->
+                    @if ($campaign->status === 'active')
+                        @if (!auth()->check() || (auth()->check() && !auth()->user()->isManager($campaign)))
+                            <a href="{{ route('contributions.create', $campaign) }}"
+                                class="w-full block text-center px-4 py-2 bg-green-800 text-lime-100 font-bold text-sm rounded-full hover:bg-transparent hover:outline-2 hover:outline-green-800 hover:text-green-800 transition-colors mb-4">
+                                Donate Now
+                            </a>
                         @endif
                     @else
-                        <form action="{{ route('campaigns.follow', $campaign) }}" method="POST" class="mb-4">
-                            @csrf
-                            <button type="submit"
-                                class="w-full px-4 py-2 bg-lime-100 text-green-800 text-sm font-semibold rounded-full hover:bg-lime-200 transition-colors">
-                                Follow
-                            </button>
-                        </form>
+                        <p class="w-full text-center px-4 py-2 mb-4 text-sm font-semibold text-yellow-700 bg-yellow-50 border border-yellow-200 rounded-full">
+                            This campaign is not active. Contributions are disabled.
+                        </p>
                     @endif
                 @endif
-            @endif
 
-            <!-- Contributions List -->
-            @if($contributions->count() > 0)
-                <div class="border-t border-gray-200 pt-4">
-                    @php
-                        $topDonation = $contributions->sortByDesc('amount')->first();
-                        $recentDonation = $contributions->sortByDesc('created_at')->first();
+                <!-- Contributions List -->
+                @if($contributions->count() > 0)
+                    <div class="border-t border-gray-200 pt-4">
+                        @php
+                            $topDonation = $contributions->sortByDesc('amount')->first();
+                            $recentDonation = $contributions->sortByDesc('created_at')->first();
 
-                        $visibleIds = collect()
-                            ->when($topDonation, fn($c) => $c->push($topDonation->id))
-                            ->when($recentDonation && $recentDonation->id !== ($topDonation->id ?? null), fn($c) => $c->push($recentDonation->id))
-                            ->all();
+                            $visibleIds = collect()
+                                ->when($topDonation, fn($c) => $c->push($topDonation->id))
+                                ->when($recentDonation && $recentDonation->id !== ($topDonation->id ?? null), fn($c) => $c->push($recentDonation->id))
+                                ->all();
 
-                        $otherDonations = $contributions
-                            ->whereNotIn('id', $visibleIds)
-                            ->sortByDesc('created_at')
-                            ->values()
-                            ->take(2);
+                            $otherDonations = $contributions
+                                ->whereNotIn('id', $visibleIds)
+                                ->sortByDesc('created_at')
+                                ->values()
+                                ->take(2);
 
-                        $displayedDonations = collect();
-                        if ($topDonation) {
-                            $displayedDonations->push($topDonation);
-                        }
-                        if ($recentDonation && $recentDonation->id !== ($topDonation->id ?? null)) {
-                            $displayedDonations->push($recentDonation);
-                        }
-                        $displayedDonations = $displayedDonations->merge($otherDonations);
+                            $displayedDonations = collect();
+                            if ($topDonation) {
+                                $displayedDonations->push($topDonation);
+                            }
+                            if ($recentDonation && $recentDonation->id !== ($topDonation->id ?? null)) {
+                                $displayedDonations->push($recentDonation);
+                            }
+                            $displayedDonations = $displayedDonations->merge($otherDonations);
 
-                        $allContributions = $contributions;
-                        $visibleIds = $displayedDonations->pluck('id')->toArray();
-                    @endphp
+                            $allContributions = $contributions;
+                            $visibleIds = $displayedDonations->pluck('id')->toArray();
+                        @endphp
 
-                    <div id="contribution-list" class="space-y-3 mb-4 max-h-48 overflow-hidden">
-                        @foreach($allContributions as $contribution)
-                            @php $isVisible = in_array($contribution->id, $visibleIds); @endphp
-                            <div class="flex items-center gap-3 contribution-item {{ $isVisible ? '' : 'hidden extra-contribution' }}"
-                                data-amount="{{ $contribution->amount }}">
-                                @include('partials.avatar', [
-                                    'user' => $contribution->is_anonymous ? null : $contribution->user, 
-                                    'size' => 'md', 
-                                    'class' => 'shrink-0'
-                                ])
-
-                                <div class="flex-1 min-w-0">
-                                    <p class="text-sm text-gray-700 font-normal truncate">
-                                        {{ $contribution->is_anonymous ? 'Anonymous' : $contribution->user->name }}
-                                    </p>
-                                    <p class="text-xs text-gray-500">
-                                        <span
-                                            class="font-semibold text-gray-900">€{{ number_format($contribution->amount, 2) }}</span>
-                                        •
-                                        @if($contribution->id === $topDonation->id)
-                                            <span class="font-semibold text-gray-900">Top Donation</span>
-                                        @elseif($contribution->id === $recentDonation->id)
-                                            <span class="font-semibold text-gray-900">Recent Donation</span>
-                                        @else
-                                            {{ \Carbon\Carbon::parse($contribution->created_at)->format('M d, Y') }}
-                                        @endif
-                                    </p>
+                        <div id="contribution-list" class="space-y-3 mb-4 max-h-48 overflow-hidden">
+                            @foreach($allContributions as $contribution)
+                                @php $isVisible = in_array($contribution->id, $visibleIds); @endphp
+                                <div class="flex items-center gap-3 contribution-item {{ $isVisible ? '' : 'hidden extra-contribution' }}"
+                                    data-amount="{{ $contribution->amount }}">
+                                    @include('partials.avatar', [
+                                        'user' => $contribution->is_anonymous ? null : $contribution->user, 
+                                        'size' => 'md', 
+                                        'class' => 'shrink-0'
+                                    ])
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm text-gray-700 font-normal truncate">
+                                            {{ $contribution->is_anonymous ? 'Anonymous' : $contribution->user->name }}
+                                        </p>
+                                        <p class="text-xs text-gray-500">
+                                            <span
+                                                class="font-semibold text-gray-900">€{{ number_format($contribution->amount, 2) }}</span>
+                                            •
+                                            @if($contribution->id === $topDonation->id)
+                                                <span class="font-semibold text-gray-900">Top Donation</span>
+                                            @elseif($contribution->id === $recentDonation->id)
+                                                <span class="font-semibold text-gray-900">Recent Donation</span>
+                                            @else
+                                                {{ \Carbon\Carbon::parse($contribution->created_at)->format('M d, Y') }}
+                                            @endif
+                                        </p>
+                                    </div>
                                 </div>
-                            </div>
-                        @endforeach
-                    </div>
+                            @endforeach
+                        </div>
 
-                    @if($contributions->count() > 4)
-                        <button id="see-all"
-                            class="w-full px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors">
-                            See All {{ $contributions->count() }} Donations
-                        </button>
-                    @endif
-                </div>
-            @else
-                <div class="border-t border-gray-200 pt-4">
-                    <p class="text-center text-gray-600 py-8">
-                        <strong class="block mb-2">NO CONTRIBUTIONS YET</strong>
-                        <span class="text-sm">Be the first to support!</span>
-                    </p>
-                </div>
-            @endif
-        </div>
+                        @if($contributions->count() > 4)
+                            <button id="see-all"
+                                class="w-full px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors">
+                                See All {{ $contributions->count() }} Donations
+                            </button>
+                        @endif
+                    </div>
+                @else
+                    <div class="border-t border-gray-200 pt-4">
+                        <p class="text-center text-gray-600 py-8">
+                            <strong class="block mb-2">NO CONTRIBUTIONS YET</strong>
+                            <span class="text-sm">Be the first to support!</span>
+                        </p>
+                    </div>
+                @endif
+            </div>
+
             @auth
                 @if (!auth()->user()->isManager($campaign) && !auth()->user()->is_admin)
                     <div class="mt-2 md:mt-0 flex items-center gap-2">
@@ -574,7 +466,7 @@
                     </div>
                 @endif
             @endauth
-         </div>
+        </div>
 
         <!-- Comments Section -->
         <div class="w-full lg:col-span-2 order-3">

@@ -42,7 +42,6 @@ DROP TABLE IF EXISTS notifications;
 
 DROP TABLE IF EXISTS reports;
 DROP TABLE IF EXISTS favorites;
-DROP TABLE IF EXISTS follows;
 DROP TABLE IF EXISTS comments;
 DROP TABLE IF EXISTS contributions;
 DROP TABLE IF EXISTS refunds;
@@ -157,12 +156,6 @@ CREATE TABLE comments (
     content TEXT NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP
-);
-
-CREATE TABLE follows (
-    user_id INT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-    campaign_id INT NOT NULL REFERENCES campaigns (id) ON DELETE CASCADE,
-    PRIMARY KEY (user_id, campaign_id)
 );
 
 CREATE TABLE favorites (
@@ -753,13 +746,7 @@ INSERT INTO comments (campaign_id, user_id, content) VALUES
     (12, 10, 'Do you offer vegan options?'),
     (15, 11, 'Sending love to the kitties.');
 
--- 11. FOLLOWS & FAVORITES
-INSERT INTO follows (user_id, campaign_id) VALUES
-    (10, 1), (10, 6), (10, 12), -- Ian follows Tech, Game, Food
-    (13, 1), (13, 9),           -- Liam follows Tech, Docu
-    (2, 15),                    -- Alice follows Cats
-    (3, 1);                     -- Bob follows EcoPhone
-
+-- 11. FAVORITES
 INSERT INTO favorites (user_id, campaign_id) VALUES
     (10, 1), (10, 6),
     (2, 15),

@@ -34,7 +34,6 @@ class CampaignController extends Controller
             'category' => ['nullable', 'integer', 'exists:categories,id'],
             'status' => ['nullable', 'string', 'in:active,suspended,canceled,completed'],
             'sort' => ['nullable', 'string', 'in:newest,oldest,goal,raised,ending'],
-            'follows' => ['nullable'],
         ]);
     
         $search = $request->search;
@@ -65,7 +64,6 @@ class CampaignController extends Controller
             'category' => ['nullable', 'integer', 'exists:categories,id'],
             'status' => ['nullable', 'string', 'in:active,suspended,canceled,completed'],
             'sort' => ['nullable', 'string', 'in:newest,oldest,goal,raised,ending'],
-            'follows' => ['nullable'],
         ]);
 
         $campaigns = $this->getCampaignsQuery($request)
@@ -108,9 +106,6 @@ class CampaignController extends Controller
             })
             ->when($categoryId, fn($q) => $q->where('category_id', $categoryId))
             ->when($status, fn($q) => $q->where('status', $status))
-            ->when($request->has('follows') && Auth::check(), function ($q) {
-                $q->whereIn('id', Auth::user()->followedCampaigns()->pluck('campaign_id'));
-            })
             ->when($sort, function ($query, $sort) {
                 switch ($sort) {
                     case 'oldest':

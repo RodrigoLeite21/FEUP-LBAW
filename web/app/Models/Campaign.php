@@ -68,16 +68,6 @@ class Campaign extends Model
         return $this->hasMany(Comment::class);
     }
 
-    public function followers()
-    {
-        return $this->belongsToMany(
-            User::class,
-            'follows',
-            'campaign_id',
-            'user_id'
-        );
-    }
-
     public function bookmarkedBy()
     {
         return $this->belongsToMany(
@@ -86,6 +76,11 @@ class Campaign extends Model
             'campaign_id',
             'user_id'
         );
+    }
+
+    public function bookmarks()
+    {
+        return $this->bookmarkedBy();
     }
 
     public function owner()

@@ -7,7 +7,6 @@
     use App\Http\Controllers\Auth\RegisterController;
     use App\Http\Controllers\Auth\LogoutController;
     use App\Http\Controllers\Auth\ProfileController;
-    use App\Http\Controllers\Campaigns\FollowController;
     use App\Http\Controllers\Campaigns\CampaignController;
     use App\Http\Controllers\Contributions\ContributionController;
     use App\Http\Controllers\Notifications\NotificationController;
@@ -58,11 +57,6 @@
 
         Route::get('/search-users', [CampaignController::class, 'userSearch'])->name('campaigns.users.search');
         
-        Route::post('/campaigns/{campaign}/follow', [FollowController::class, 'follow'])
-            ->name('campaigns.follow');
-        Route::delete('/campaigns/{campaign}/follow', [FollowController::class, 'unfollow'])
-            ->name('campaigns.unfollow');
-
         Route::post('/campaigns/{campaign}/bookmark', [BookmarkController::class, 'bookmark'])
             ->name('campaigns.bookmark');
         Route::delete('/campaigns/{campaign}/bookmark', [BookmarkController::class, 'removeBookmark'])

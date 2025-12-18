@@ -23,20 +23,21 @@ class AdminController extends Controller
         $recipientIds = array_values(array_unique(array_filter($recipientIds, fn($id) => !is_null($id))));
         foreach ($recipientIds as $userId) {
             $notification = Notification::create([
-                'user_id' => $userId,
-                'message' => $message,
-                'is_read' => false,
+                'user_id'    => $userId,
+                'message'    => $message,
+                'is_read'    => false,
                 'created_at' => now(),
             ]);
 
             NotificationReport::create([
                 'notification_id' => $notification->id,
-                'report_id' => $report->id,
+                'report_id'       => $report->id,
             ]);
         }
     }
 
-    public function showManagement() {
+    public function showManagement()
+    {
         $this->authorize('adminAccess', auth()->user());
 
         return view('pages.admin.show');
@@ -47,18 +48,18 @@ class AdminController extends Controller
         $this->authorize('adminAccess', auth()->user());
 
         $admins = User::where('is_deleted', false)
-                    ->where('is_admin', true)
-                    ->orderBy('id')
-                    ->get();
+            ->where('is_admin', true)
+            ->orderBy('id')
+            ->get();
 
         $users = User::where('is_deleted', false)
-                    ->where('is_admin', false)
-                    ->orderBy('id')
-                    ->get();
+            ->where('is_admin', false)
+            ->orderBy('id')
+            ->get();
 
         return view('pages.admin.users', compact('admins', 'users'));
     }
-    
+
     public function toggleBanUser(User $user)
     {
         $this->authorize('adminAccess', auth()->user());
@@ -77,11 +78,11 @@ class AdminController extends Controller
 
         NotificationBan::create([
             'notification_id' => $notification->id,
-            'is_banned' => $user->is_banned,
+            'is_banned'       => $user->is_banned,
         ]);
 
         return redirect()->route('admin.users')
-                        ->with('status', 'User ban status updated successfully!');
+            ->with('status', 'User ban status updated successfully!');
     }
 
     public function showReportsManagement()
@@ -90,9 +91,9 @@ class AdminController extends Controller
 
         $reports = Report::with([
                 'reporter',
-                'reportedCampaign.owner',                 
-                'reportedComment.user',                   
-                'reportedComment.campaign.owner',         
+                'reportedCampaign.owner',
+                'reportedComment.user',
+                'reportedComment.campaign.owner',
             ])
             ->orderBy('created_at', 'desc')
             ->get();
@@ -133,7 +134,7 @@ class AdminController extends Controller
                 $campaign = $report->reportedComment->campaign;
                 if ($campaign) {
                     $managerUserIds = $campaign->managers()->pluck('user_id')->map(fn($v) => (int)$v)->all();
-                    $recipientIds = array_values(array_unique(array_merge([$campaign->creator_id], $managerUserIds)));
+                    $recipientIds   = array_values(array_unique(array_merge([$campaign->creator_id], $managerUserIds)));
                     $this->notifyReport(
                         $report,
                         $recipientIds,
@@ -150,7 +151,7 @@ class AdminController extends Controller
 
         return back()->with('status', 'Comment deleted and report marked as reviewed.');
     }
-        
+
     public function banCampaignFromReport(Report $report)
     {
         $this->authorize('adminAccess', auth()->user());
@@ -175,9 +176,9 @@ class AdminController extends Controller
                     'Your report was reviewed: the campaign "' . $report->reportedCampaign->title . '" was suspended by an administrator.'
                 );
 
-                $campaign = $report->reportedCampaign;
+                $campaign       = $report->reportedCampaign;
                 $managerUserIds = $campaign->managers()->pluck('user_id')->map(fn($v) => (int)$v)->all();
-                $recipientIds = array_values(array_unique(array_merge([$campaign->creator_id], $managerUserIds)));
+                $recipientIds   = array_values(array_unique(array_merge([$campaign->creator_id], $managerUserIds)));
                 $this->notifyReport(
                     $report,
                     $recipientIds,
@@ -193,7 +194,7 @@ class AdminController extends Controller
 
         return back()->with('status', 'Campaign suspended and report marked as reviewed.');
     }
-    
+
     public function dismissReport(Report $report)
     {
         $this->authorize('adminAccess', auth()->user());
@@ -213,9 +214,9 @@ class AdminController extends Controller
             );
 
             if ($report->reportedCampaign) {
-                $campaign = $report->reportedCampaign;
+                $campaign       = $report->reportedCampaign;
                 $managerUserIds = $campaign->managers()->pluck('user_id')->map(fn($v) => (int)$v)->all();
-                $recipientIds = array_values(array_unique(array_merge([$campaign->creator_id], $managerUserIds)));
+                $recipientIds   = array_values(array_unique(array_merge([$campaign->creator_id], $managerUserIds)));
                 $this->notifyReport(
                     $report,
                     $recipientIds,
@@ -234,7 +235,7 @@ class AdminController extends Controller
                 $campaign = $report->reportedComment->campaign;
                 if ($campaign) {
                     $managerUserIds = $campaign->managers()->pluck('user_id')->map(fn($v) => (int)$v)->all();
-                    $recipientIds = array_values(array_unique(array_merge([$campaign->creator_id], $managerUserIds)));
+                    $recipientIds   = array_values(array_unique(array_merge([$campaign->creator_id], $managerUserIds)));
                     $this->notifyReport(
                         $report,
                         $recipientIds,
@@ -271,23 +272,23 @@ class AdminController extends Controller
         DB::beginTransaction();
 
         try {
-        $campaign->status = 'suspended';
-        $campaign->save();
+            $campaign->status = 'suspended';
+            $campaign->save();
 
             $managerUserIds = $campaign->managers()->pluck('user_id')->map(fn($v) => (int)$v)->all();
-            $recipientIds = array_values(array_unique(array_merge([$campaign->creator_id], $managerUserIds)));
+            $recipientIds   = array_values(array_unique(array_merge([$campaign->creator_id], $managerUserIds)));
             foreach ($recipientIds as $userId) {
                 $notification = Notification::create([
-                    'user_id' => $userId,
-                    'message' => 'An administrator suspended your campaign "' . $campaign->title . '".',
-                    'is_read' => false,
+                    'user_id'    => $userId,
+                    'message'    => 'An administrator suspended your campaign "' . $campaign->title . '".',
+                    'is_read'    => false,
                     'created_at' => now(),
                 ]);
 
                 NotificationCampaignStatus::create([
                     'notification_id' => $notification->id,
-                    'campaign_id' => $campaign->id,
-                    'new_status' => 'suspended',
+                    'campaign_id'     => $campaign->id,
+                    'new_status'      => 'suspended',
                 ]);
             }
 
@@ -307,23 +308,23 @@ class AdminController extends Controller
         DB::beginTransaction();
 
         try {
-        $campaign->status = 'active';
-        $campaign->save();
+            $campaign->status = 'active';
+            $campaign->save();
 
             $managerUserIds = $campaign->managers()->pluck('user_id')->map(fn($v) => (int)$v)->all();
-            $recipientIds = array_values(array_unique(array_merge([$campaign->creator_id], $managerUserIds)));
+            $recipientIds   = array_values(array_unique(array_merge([$campaign->creator_id], $managerUserIds)));
             foreach ($recipientIds as $userId) {
                 $notification = Notification::create([
-                    'user_id' => $userId,
-                    'message' => 'An administrator activated your campaign "' . $campaign->title . '".',
-                    'is_read' => false,
+                    'user_id'    => $userId,
+                    'message'    => 'An administrator activated your campaign "' . $campaign->title . '".',
+                    'is_read'    => false,
                     'created_at' => now(),
                 ]);
 
                 NotificationCampaignStatus::create([
                     'notification_id' => $notification->id,
-                    'campaign_id' => $campaign->id,
-                    'new_status' => 'active',
+                    'campaign_id'     => $campaign->id,
+                    'new_status'      => 'active',
                 ]);
             }
 
@@ -348,10 +349,10 @@ class AdminController extends Controller
             foreach ($contributions as $contribution) {
                 if (!$contribution->refund) {
                     \App\Models\Refund::create([
-                        'refund_amount' => $contribution->amount,
-                        'user_id' => $contribution->user_id,
+                        'refund_amount'   => $contribution->amount,
+                        'user_id'         => $contribution->user_id,
                         'contribution_id' => $contribution->id,
-                        'created_at' => now(),
+                        'created_at'      => now(),
                     ]);
                 }
             }
@@ -360,19 +361,19 @@ class AdminController extends Controller
             $campaign->save();
 
             $managerUserIds = $campaign->managers()->pluck('user_id')->map(fn($v) => (int)$v)->all();
-            $recipientIds = array_values(array_unique(array_merge([$campaign->creator_id], $managerUserIds)));
+            $recipientIds   = array_values(array_unique(array_merge([$campaign->creator_id], $managerUserIds)));
             foreach ($recipientIds as $userId) {
                 $notification = Notification::create([
-                    'user_id' => $userId,
-                    'message' => 'An administrator canceled your campaign "' . $campaign->title . '" and issued refunds to contributors.',
-                    'is_read' => false,
+                    'user_id'    => $userId,
+                    'message'    => 'An administrator canceled your campaign "' . $campaign->title . '" and issued refunds to contributors.',
+                    'is_read'    => false,
                     'created_at' => now(),
                 ]);
 
                 NotificationCampaignStatus::create([
                     'notification_id' => $notification->id,
-                    'campaign_id' => $campaign->id,
-                    'new_status' => 'canceled',
+                    'campaign_id'     => $campaign->id,
+                    'new_status'      => 'canceled',
                 ]);
             }
 
@@ -410,25 +411,23 @@ class AdminController extends Controller
             $item->delete();
         }
 
-        $followers = $campaign->followers()->pluck('id')->all();
-        $managers = $campaign->managers()->pluck('user_id')->all();
-        $receivers = array_unique(array_merge($followers, $managers));
+        $managerUserIds = $campaign->managers()->pluck('user_id')->map(fn($v) => (int)$v)->all();
+        $receivers      = array_values(array_unique(array_merge([$campaign->creator_id], $managerUserIds)));
 
         foreach ($receivers as $userId) {
             $notification = Notification::create([
-                'user_id' => $userId,
-                'message' => 'The campaign "' . $campaign->title . '" was deleted by an administrator.',
-                'is_read' => false,
+                'user_id'    => $userId,
+                'message'    => 'The campaign "' . $campaign->title . '" was deleted by an administrator.',
+                'is_read'    => false,
                 'created_at' => now(),
             ]);
 
             NotificationCampaignDeletion::create([
                 'notification_id' => $notification->id,
-                'campaign_id' => $campaign->id,
+                'campaign_id'     => $campaign->id,
             ]);
         }
 
-        $campaign->followers()->detach();
         $campaign->managers()->delete();
 
         return redirect()->route('admin.campaigns')->with('status', 'Campaign deleted successfully.');
@@ -443,7 +442,7 @@ class AdminController extends Controller
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Comment deleted successfully.'
+                'message' => 'Comment deleted successfully.',
             ]);
         }
 

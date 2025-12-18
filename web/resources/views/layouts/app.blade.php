@@ -20,7 +20,6 @@
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
     @auth
         <script src="{{ asset('js/notifications.js') }}" defer></script>
-        <script src="{{ asset('js/follow.js') }}" defer></script>
         <script src="{{ asset('js/bookmark.js') }}" defer></script>
     @endauth
     @stack('scripts')

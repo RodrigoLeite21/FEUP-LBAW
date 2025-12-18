@@ -29,7 +29,7 @@
             <ul class="list-disc list-inside text-gray-700 space-y-1 ml-4">
                 <li>Provide, maintain, and improve our services</li>
                 <li>Process contributions and manage campaigns</li>
-                <li>Send notifications about campaigns you follow</li>
+                <li>Send notifications about campaigns you saved</li>
                 <li>Respond to your comments and questions</li>
                 <li>Detect and prevent fraud or abuse</li>
                 <li>Comply with legal obligations</li>

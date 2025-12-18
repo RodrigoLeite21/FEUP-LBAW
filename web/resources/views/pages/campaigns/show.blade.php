@@ -166,7 +166,7 @@
             @auth
                 @if (auth()->user()->isCreator($campaign))
                     @if($otherManagers->count() > 0)
-                        <div class="flex items-center gap-3 mb-4 lg:mb-0 lg:ml-4 col-span-full">
+                        <div class="flex items-center gap-3 mb-4 lg:mb-0 lg:col-span-full">
                             <span class="text-sm text-gray-600 mr-2">
                                 <strong>Managers</strong>
                             </span>

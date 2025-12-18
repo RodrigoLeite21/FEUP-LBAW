@@ -138,7 +138,7 @@ CREATE TABLE contributions (
     amount NUMERIC(12, 2) NOT NULL CHECK (amount > 0),
     is_anonymous BOOLEAN NOT NULL DEFAULT FALSE,
     is_invalid BOOLEAN NOT NULL DEFAULT FALSE,
-    created_at DATE NOT NULL DEFAULT NOW()
+    created_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE refunds (

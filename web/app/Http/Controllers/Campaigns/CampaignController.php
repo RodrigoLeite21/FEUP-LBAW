@@ -755,6 +755,7 @@ class CampaignController extends Controller
 
         $users = User::query()
             ->where('is_admin', false)
+            ->where('is_banned', false)
             ->where(function($q) use ($lowerq) {
                 $q->whereRaw('LOWER(name) LIKE ?', ["%{$lowerq}%"])
                   ->orWhereRaw('LOWER(username) LIKE ?', ["%{$lowerq}%"]);

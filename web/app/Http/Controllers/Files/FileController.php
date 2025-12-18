@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Storage;
 
 class FileController extends Controller
 {  
-    static $default = 'default.png';
+    static $default = 'default.jpg';
     static $diskName = 'fundly';
 
     static $systemTypes = [

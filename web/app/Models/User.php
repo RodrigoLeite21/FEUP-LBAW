@@ -69,8 +69,8 @@ class User extends Authenticatable
         if (file_exists(public_path('uploads_profile_media/default.jpg'))) {
             return asset('uploads_profile_media/default.jpg');
         }
-        if (file_exists(public_path('uploads_profile_media/default.png'))) {
-            return asset('uploads_profile_media/default.png');
+        if (file_exists(public_path('uploads_profile_media/default.jpg'))) {
+            return asset('uploads_profile_media/default.jpg');
         }
         
         return asset('uploads_profile_media/default.jpg');

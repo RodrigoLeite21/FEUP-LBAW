@@ -581,7 +581,7 @@ SET search_path TO lbaw2515;
 -- We need a pool of images for profiles and campaigns.
 INSERT INTO media (is_video, relative_path) VALUES
     -- User Profiles (IDs 1-15)
-    (FALSE, '/uploads_profile_media/default.png'), (FALSE, '/uploads_profile_media/admin.png'),
+    (FALSE, '/uploads_profile_media/default.jpg'), (FALSE, '/uploads_profile_media/admin.png'),
     (FALSE, '/uploads_profile_media/alice.jpg'), (FALSE, '/uploads_profile_media/bob.jpg'),
     (FALSE, '/uploads_profile_media/charlie.jpg'), (FALSE, '/uploads_profile_media/diana.jpg'),
     (FALSE, '/uploads_profile_media/evan.jpg'), (FALSE, '/uploads_profile_media/fiona.jpg'),

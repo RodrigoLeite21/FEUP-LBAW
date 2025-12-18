@@ -67,8 +67,8 @@ class Media extends Authenticatable
         if (file_exists(public_path($folder . '/default.jpg'))) {
             return asset($folder . '/default.jpg');
         }
-        if (file_exists(public_path($folder . '/default.png'))) {
-            return asset($folder . '/default.png');
+        if (file_exists(public_path($folder . '/default.jpg'))) {
+            return asset($folder . '/default.jpg');
         }
         if (file_exists(public_path($folder . '/default.svg'))) {
             return asset($folder . '/default.svg');

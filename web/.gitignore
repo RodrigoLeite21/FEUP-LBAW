@@ -18,7 +18,7 @@
 /public/storage
 /public/uploads_profile_media/*
 /public/uploads_campaign_media/*
-!/public/uploads_profile_media/default.png
+!/public/uploads_profile_media/default.jpg
 !/public/uploads_profile_media/admin.png
 !/public/uploads_profile_media/alice.jpg
 !/public/uploads_profile_media/bob.jpg
@@ -33,6 +33,7 @@
 !/public/uploads_profile_media/kevin.jpg
 !/public/uploads_profile_media/liam.jpg
 !/public/uploads_profile_media/victor.jpg
+!/public/uploads_campaign_media/default.jpg
 !/public/uploads_campaign_media/ecophone.webp
 !/public/uploads_campaign_media/ecophone_demo.mp4
 !/public/uploads_campaign_media/garden.jpg

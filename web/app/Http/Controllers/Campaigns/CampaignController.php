@@ -676,7 +676,8 @@ class CampaignController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Comment added successfully.',
-                'html' => $html
+                'html' => $html,
+                'comment'=>$comment,
             ]);
         }
 

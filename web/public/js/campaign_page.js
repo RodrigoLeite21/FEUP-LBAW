@@ -1,5 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // Carousel
     const track = document.getElementById('carousel-track');
     if (track) {
         const slides = Array.from(track.children);
@@ -25,7 +24,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Modal sorting for contributions
     function sortModalContributions() {
         const list = document.getElementById('contributions-list-modal');
         if (!list) return;
@@ -78,20 +76,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-// Comments AJAX handlers (edit/delete)
 async function deleteComment(commentId) {
     const url = `/comments/${commentId}`;
-    const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
-    const response = await fetch(url, {
-        method: 'DELETE',
-        headers: {
-            'X-CSRF-TOKEN': token,
-            'Accept': 'application/json',
-        },
-    });
+    sendAjaxRequest('DELETE', url, null, function (resp) {
+        if (!resp || resp.success === false) {
+            alert(resp && resp.message ? resp.message : 'Could not delete comment. Please try again.');
+            return;
+        }
 
-    if (response.ok) {
         const commentElement = document.querySelector(`[data-comment-id="${commentId}"]`);
         if (commentElement) commentElement.remove();
 
@@ -115,9 +108,7 @@ async function deleteComment(commentId) {
         }
 
         closeModal(`delete-comment-modal-${commentId}`);
-    } else {
-        alert('Could not delete comment. Please try again.');
-    }
+    });
 }
 
 function editComment(commentId) {
@@ -152,17 +143,13 @@ async function adminDeleteComment(commentId) {
     }
 
     const url = `/admin/comments/${commentId}`;
-    const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
-    const response = await fetch(url, {
-        method: 'DELETE',
-        headers: {
-            'X-CSRF-TOKEN': token,
-            'Accept': 'application/json',
-        },
-    });
+    sendAjaxRequest('DELETE', url, null, function (resp) {
+        if (!resp || resp.success === false) {
+            alert(resp && resp.message ? resp.message : 'Could not delete comment. Please try again.');
+            return;
+        }
 
-    if (response.ok) {
         const commentElement = document.querySelector(`[data-comment-id="${commentId}"]`);
         if (commentElement) commentElement.remove();
 
@@ -184,37 +171,29 @@ async function adminDeleteComment(commentId) {
             p.textContent = 'No comments yet. Be the first to comment!';
             list.appendChild(p);
         }
-    } else {
-        alert('Could not delete comment. Please try again.');
-    }
+    });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
     const commentForm = document.getElementById('comment-form');
     if (!commentForm) return;
 
-    commentForm.addEventListener('submit', async (e) => {
+    commentForm.addEventListener('submit', (e) => {
         e.preventDefault();
 
         const content = document.getElementById('comment-content').value.trim();
         if (!content) return;
 
-        const url = "{{ route('campaigns.comments.store', $campaign) }}";
-        const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        const url = new URL(window.location) + '/comments';
 
-        const response = await fetch(url, {
-            method: 'POST',
-            headers: {
-                'X-CSRF-TOKEN': token,
-                'Accept': 'application/json',
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ content }),
-        });
+        sendAjaxRequest('POST', url, { content: content }, function (resp) {
+            if (!resp || resp.success === false) {
+                alert(resp && resp.message ? resp.message : 'Could not post comment. Please try again.');
+                return;
+            }
 
-        if (response.ok) {
-            const data = await response.json();
-
+            const data = resp;
+            console.log(data);
             const list = document.getElementById('comments-list');
             const noCommentsMsg = document.getElementById('no-comments-msg');
             if (noCommentsMsg) noCommentsMsg.remove();
@@ -235,8 +214,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             document.getElementById('comment-content').value = '';
-        } else {
-            alert('Could not post comment. Please try again.');
-        }
+        });
     });
 });

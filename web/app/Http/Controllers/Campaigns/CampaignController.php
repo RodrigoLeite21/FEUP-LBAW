@@ -746,32 +746,32 @@ class CampaignController extends Controller
 
     public function userSearch(Request $request)
     {
-        $query = $request->input('query');
-        $exclude = json_decode($request->input('exclude', '[]'), true);
+        $query = $request->input('query', '');
+        $exclude = json_decode($request->input('exclude', '[]'), true) ?: [];
 
         $exclude[] = $request->user()->id;
 
         $lowerq = mb_strtolower($query);
 
-        $users = User::where(function($q) use ($lowerq) {
-                $q->whereRaw('LOWER(name) LIKE ?', "%{$lowerq}%")
-                ->orWhereRaw('LOWER(username) LIKE ?', "%{$lowerq}%");
-            })
-            ->whereNotIn('id', $exclude)
+        $users = User::query()
             ->where('is_admin', false)
+            ->where(function($q) use ($lowerq) {
+                $q->whereRaw('LOWER(name) LIKE ?', ["%{$lowerq}%"])
+                  ->orWhereRaw('LOWER(username) LIKE ?', ["%{$lowerq}%"]);
+            })
+            ->when(!empty($exclude), fn($q) => $q->whereNotIn('id', $exclude))
             ->limit(10)
-            ->with('profilePicture')
             ->get()
             ->map(function($u) {
                 return [
                     'id' => $u->id,
                     'name' => $u->name,
                     'username' => $u->username,
-                    'profile_url' => $u->profilePicture ? Storage::url($u->profilePicture->relative_path) : null,
+                    'profile_url' => $u->profilePicture ? $u->getProfileImage() : null,
                 ];
             });
 
-        return response()->json($users);
+        return response()->json($users->values());
     }
 
     public function manageTeam(Request $request, Campaign $campaign)

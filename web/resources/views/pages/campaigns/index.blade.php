@@ -70,44 +70,6 @@
                             <option value="ending" @selected(request('sort') == 'ending')>Ending Soon</option>
                         </select>
                     </div>
-
-                    <!-- Follows filter -->
-                    @if (auth()->user() && !auth()->user()->is_admin)
-                        <div class="grow sm:max-w-[170px] flex flex-col gap-0.5 items-start">
-                            <label for="follows" class="w-full cursor-pointer">
-                                <div
-                                    class="w-full bg-white border border-gray-300 rounded-lg shadow flex items-center px-3 h-8
-                                    transition hover:border-green-400 hover:text-green-800">
-
-                                    <svg width="16" height="16"
-                                        fill="{{ request('follows') ? 'red' : 'none' }}"
-                                        stroke="{{ request('follows') ? 'red' : '#555' }}"
-                                        stroke-width="2"
-                                        viewBox="0 0 24 24"
-                                        stroke-linecap="round" stroke-linejoin="round"
-                                        class="mr-2 transition"
-                                        id="followsIcon">
-                                        <path d="M12.1 21.55a1 1 0 0 1-1.42 0C6.05 17.28 2 13.59 2 9.5A5.5 5.5 0 0 1 7.5 4
-                                                5.5 5.5 0 0 1 12 7.11 5.5 5.5 0 0 1 16.5 4 5.5 5.5 0 0 1 22 9.5c0 4.09-4.05
-                                                7.78-8.68 12.05z"/>
-                                    </svg>
-
-                                    <span class="ml-1 text-sm text-gray-1000">Following</span>
-
-                                    <input
-                                        id="follows"
-                                        type="checkbox"
-                                        name="follows"
-                                        value="1"
-                                        {{ request('follows') ? 'checked' : '' }}
-                                        class="hidden"
-                                    >
-                                </div>
-                            </label>
-                        </div>
-                    @endif
-
-                    @if (request()->filled(['category']) || request()->filled(['status']) || request()->filled(['sort']) || request()->filled(['search']) || request()->filled(['follows']))
                         <a href="{{ route('home') }}" id="clearFiltersBtn"
                             class="sm:max-w-fit grow sm:ml-auto flex flex-row justify-between items-center gap-2 text-sm font-semibold shrink-0 bg-gray-50 hover:bg-gray-100 hover:border-gray-200 transition-colors transiton border border-gray-100 shadow h-8 px-3 rounded-lg">
                             Clear filters
@@ -121,7 +83,6 @@
                                 <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                             </svg>
                         </a>
-                    @endif
                 </div>
                 <input type="hidden" name="search" value="{{ request('search') }}" />
             </form>

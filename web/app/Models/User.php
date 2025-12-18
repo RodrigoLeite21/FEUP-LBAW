@@ -116,16 +116,6 @@ class User extends Authenticatable
         return $campaign->creator_id === $this->id;
     }
 
-    public function followedCampaigns()
-    {
-        return $this->belongsToMany(
-            Campaign::class,
-            'follows',
-            'user_id',
-            'campaign_id'
-        );
-    }
-
     public function bookmarkedCampaigns()
     {
         return $this->belongsToMany(
@@ -134,13 +124,6 @@ class User extends Authenticatable
             'user_id',
             'campaign_id'
         );
-    }
-
-    public function follows(Campaign $campaign): bool
-    {
-        return $this->followedCampaigns()
-                    ->where('campaign_id', $campaign->id)
-                    ->exists();
     }
 
     public function isBookmarked(Campaign $campaign): bool

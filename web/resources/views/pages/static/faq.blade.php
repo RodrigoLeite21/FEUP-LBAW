@@ -56,13 +56,13 @@
 
             <details class="group p-6 cursor-pointer">
                 <summary class="flex items-center justify-between font-semibold text-gray-900 list-none">
-                    <span>Can I follow campaigns?</span>
+                    <span>Can I save campaigns?</span>
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 group-open:rotate-180 transition-transform" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
                     </svg>
                 </summary>
                 <p class="mt-4 text-gray-600 text-sm leading-relaxed">
-                    Yes, you can follow campaigns to receive updates. When you follow a campaign, you'll be notified when the campaign manager posts updates. You can view all campaigns you're following by using the "Followed" filter on the campaigns page.
+                    Yes, you can add campaigns to your favorites and receive updates. When you bookmark a campaign, you'll be notified when the campaign manager posts updates. You can view all your favorite campaigns by accessing the "My Saved Campaigns" on your Profile Menu.
                 </p>
             </details>
 

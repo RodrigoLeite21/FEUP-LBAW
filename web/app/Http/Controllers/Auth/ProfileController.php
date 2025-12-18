@@ -136,7 +136,7 @@ class ProfileController extends Controller
             ->withCount([
                 'contributions',
                 'comments',
-                'followers as followers_count',
+                'bookmarks as bookmarks_count',
             ])
             ->with(['contributions.user'])
             ->orderBy('created_at', 'desc')

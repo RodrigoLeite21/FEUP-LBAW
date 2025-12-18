@@ -65,9 +65,9 @@
                     $role           = (auth()->id() === optional($campaign->creator)->id) ? 'creator' : 'manager';
                     $createdTs      = $campaign->created_at ? $campaign->created_at->timestamp : 0;
 
-                    $contribCount   = $campaign->contributions_count ?? 0;
-                    $commentsCount  = $campaign->comments_count ?? 0;
-                    $followersCount = $campaign->followers_count ?? 0;
+                    $contribCount      = $campaign->contributions_count ?? 0;
+                    $commentsCount     = $campaign->comments_count ?? 0;
+                    $bookmarksCount    = $campaign->bookmarks_count ?? 0;
 
                     $topByAmount    = $campaign->top_donor_by_amount ?? null;
                 @endphp
@@ -140,8 +140,8 @@
                                                 <span class="font-semibold">{{ $commentsCount }}</span>
                                             </li>
                                             <li class="flex items-center justify-between">
-                                                <span class="text-xs text-gray-700">Followers</span>
-                                                <span class="font-semibold">{{ $followersCount }}</span>
+                                                <span class="text-xs text-gray-700">Bookmarked</span>
+                                                <span class="font-semibold">{{ $bookmarksCount }}</span>
                                             </li>
                                         </ul>
                                     </div>
@@ -218,7 +218,7 @@
                                             <div class="mb-4">
                                                 <label for="message" class="block text-gray-700 font-bold mb-2"></label>
                                                 <textarea id="message" name="message" rows="4"
-                                                    placeholder="Write an update to the followers..."
+                                                    placeholder="Write an update for users who bookmarked this campaign..."
                                                     class="w-full p-2 border border-gray-300 rounded" required></textarea>
                                             </div>
                                             <div class="flex justify-end">

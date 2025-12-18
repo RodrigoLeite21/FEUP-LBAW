@@ -84,6 +84,76 @@ paths:
                 failure:
                   description: "Failed login. Redirect back to login form."
                   value: "/login"
+
+  /forgot-password:
+    get:
+      summary: "Show forgot password form"
+      tags: ["M01: Authentication"]
+      responses:
+        "200": { description: "Show forgot password form" }
+    post:
+      summary: "Send password reset link"
+      tags: ["M01: Authentication"]
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+              required: [email]
+      responses:
+        "302": { description: "Redirect after sending reset link" }
+
+  /reset-password/{token}:
+    get:
+      summary: "Show reset password form"
+      tags: ["M01: Authentication"]
+      parameters:
+        - in: path
+          name: token
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: "Show reset password form" }
+    post:
+      summary: "Reset password"
+      tags: ["M01: Authentication"]
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                token: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+                password_confirmation: { type: string, format: password }
+              required: [token, email, password, password_confirmation]
+      responses:
+        "302": { description: "Redirect after password reset" }
+
+  /send:
+    post:
+      summary: "Send contact form"
+      tags: ["M09: Static Pages"]
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                message: { type: string }
+              required: [name, email, message]
+      responses:
+        "200": { description: "Contact form sent" }
   
   /register:
     get:
@@ -787,7 +857,7 @@ paths:
 # M04: COMMENTS
 #============================================
 
-  /campaigns/{id}/comments:
+  /campaigns/{campaign}/comments:
     post:
       operationId: R404
       summary: "R404: Create Comment"
@@ -796,7 +866,7 @@ paths:
         - "M04: Comments"
       parameters:
         - in: path
-          name: id
+          name: campaign
           required: true
           schema:
             type: integer
@@ -1325,7 +1395,7 @@ paths:
 # M05: REPORTS
 #============================================
 
-  /reports/campaign/{id}:
+  /reports/campaign/{campaign}:
     post:
       operationId: R501
       summary: "R501: Report Campaign"

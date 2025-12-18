@@ -5,8 +5,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const categoryFilter = document.getElementById('categoryFilter');
     const statusFilter = document.getElementById('statusFilter');
     const sortFilter = document.getElementById('sortFilter');
-    const followsCheckbox = document.getElementById('follows');
-    const followsIcon = document.getElementById('followsIcon');
     const clearFiltersBtn = document.getElementById('clearFiltersBtn');
     const clearSearchBtn = document.getElementById('clearSearch');
     const campaignsGrid = document.getElementById('campaignsGrid');
@@ -32,9 +30,8 @@ document.addEventListener('DOMContentLoaded', function() {
         const category = categoryFilter.value;
         const status = statusFilter.value;
         const sort = sortFilter.value;
-        const follows = followsCheckbox && followsCheckbox.checked;
         
-        return !!(search || category || (status && status !== 'active') || (sort && sort !== 'newest') || follows);
+        return !!(search || category || (status && status !== 'active') || (sort && sort !== 'newest'));
     }
 
     
@@ -63,10 +60,6 @@ document.addEventListener('DOMContentLoaded', function() {
         
         const sort = sortFilter.value;
         if (sort && sort !== 'newest') params.set('sort', sort);
-        
-        if (followsCheckbox && followsCheckbox.checked) {
-            params.set('follows', '1');
-        }
         
         return params;
     }
@@ -171,44 +164,16 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     
-    if (followsCheckbox) {
-        followsCheckbox.addEventListener('change', function() {
-            
-            if (followsIcon) {
-                if (this.checked) {
-                    followsIcon.setAttribute('fill', 'red');
-                    followsIcon.setAttribute('stroke', 'red');
-                } else {
-                    followsIcon.setAttribute('fill', 'none');
-                    followsIcon.setAttribute('stroke', '#555');
-                }
-            }
-            loadCampaigns();
-        });
-    }
-
-    
     if (clearFiltersBtn) {
         clearFiltersBtn.addEventListener('click', function(e) {
             e.preventDefault();
-            
             
             searchInput.value = '';
             categoryFilter.value = '';
             statusFilter.value = '';
             sortFilter.value = 'newest';
-            if (followsCheckbox) {
-                followsCheckbox.checked = false;
-                if (followsIcon) {
-                    followsIcon.setAttribute('fill', 'none');
-                    followsIcon.setAttribute('stroke', '#555');
-                }
-            }
-            
             
             updateClearFiltersButton();
-            
-            
             loadCampaigns();
         });
     }

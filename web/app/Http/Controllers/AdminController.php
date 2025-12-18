@@ -411,8 +411,9 @@ class AdminController extends Controller
             $item->delete();
         }
 
-        $managerUserIds = $campaign->managers()->pluck('user_id')->map(fn($v) => (int)$v)->all();
-        $receivers      = array_values(array_unique(array_merge([$campaign->creator_id], $managerUserIds)));
+        $bookmarkedUsers = $campaign->bookmarkedBy()->pluck('id')->all();
+        $managers = $campaign->managers()->pluck('user_id')->all();
+        $receivers = array_unique(array_merge($bookmarkedUsers, $managers));
 
         foreach ($receivers as $userId) {
             $notification = Notification::create([
@@ -428,6 +429,7 @@ class AdminController extends Controller
             ]);
         }
 
+        $campaign->bookmarkedBy()->detach();
         $campaign->managers()->delete();
 
         return redirect()->route('admin.campaigns')->with('status', 'Campaign deleted successfully.');

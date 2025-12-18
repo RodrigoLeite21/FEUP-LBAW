@@ -389,9 +389,9 @@ class CampaignController extends Controller
                 $item->delete();
             }
 
-            $followers = $campaign->followers()->pluck('id')->all();
+            $bookmarkedUsers = $campaign->bookmarkedBy()->pluck('id')->all();
             $managers = $campaign->managers()->where('is_creator', false)->pluck('user_id')->all();
-            $receivers = array_unique(array_merge($followers, $managers));
+            $receivers = array_unique(array_merge($bookmarkedUsers, $managers));
 
             $message = 'The campaign "' . $campaign->title . '" has been deleted.';
             foreach ($receivers as $userId) {
@@ -408,7 +408,7 @@ class CampaignController extends Controller
                 ]);
             }
 
-            $campaign->followers()->detach();
+            $campaign->bookmarkedBy()->detach();
             $campaign->managers()->delete();
 
             DB::commit();
@@ -568,8 +568,8 @@ class CampaignController extends Controller
                 'is_creator' => false,
             ]);
 
-            if ($campaign->followers()->where('users.id', $userId)->exists()) {
-                $campaign->followers()->detach($userId);
+            if ($campaign->bookmarkedBy()->where('users.id', $userId)->exists()) {
+                $campaign->bookmarkedBy()->detach($userId);
             }
             
             $managerRequest->notification->delete();
@@ -803,8 +803,8 @@ class CampaignController extends Controller
                         'is_creator' => false,
                     ]);
 
-                    if ($campaign->followers()->where('users.id', $userId)->exists()) {
-                        $campaign->followers()->detach($userId);
+                    if ($campaign->bookmarkedBy()->where('users.id', $userId)->exists()) {
+                        $campaign->bookmarkedBy()->detach($userId);
                     }
                     
                     $notification = Notification::create([

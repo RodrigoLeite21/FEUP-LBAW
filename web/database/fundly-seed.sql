@@ -28,6 +28,12 @@ $do$ LANGUAGE plpgsql;
 --
 -- Drop tables.
 --
+DROP TABLE IF EXISTS notifications_manager_responses;
+DROP TABLE IF EXISTS notifications_campaign_status;
+DROP TABLE IF EXISTS notifications_bans;
+DROP TABLE IF EXISTS notifications_campaign_deletions;
+DROP TABLE IF EXISTS notifications_manager_changes;
+DROP TABLE IF EXISTS notifications_manager_requests;
 DROP TABLE IF EXISTS notifications_reports;
 DROP TABLE IF EXISTS notifications_updates;
 DROP TABLE IF EXISTS notifications_contributions;
@@ -36,7 +42,6 @@ DROP TABLE IF EXISTS notifications;
 
 DROP TABLE IF EXISTS reports;
 DROP TABLE IF EXISTS favorites;
-DROP TABLE IF EXISTS follows;
 DROP TABLE IF EXISTS comments;
 DROP TABLE IF EXISTS contributions;
 DROP TABLE IF EXISTS refunds;
@@ -99,6 +104,7 @@ CREATE TABLE campaigns (
     status campaign_status NOT NULL DEFAULT 'active',
     created_at DATE NOT NULL DEFAULT NOW(),
     updated_at DATE,
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
     CHECK (deadline > created_at)
 );
 
@@ -132,7 +138,7 @@ CREATE TABLE contributions (
     amount NUMERIC(12, 2) NOT NULL CHECK (amount > 0),
     is_anonymous BOOLEAN NOT NULL DEFAULT FALSE,
     is_invalid BOOLEAN NOT NULL DEFAULT FALSE,
-    created_at DATE NOT NULL DEFAULT NOW()
+    created_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE refunds (
@@ -150,12 +156,6 @@ CREATE TABLE comments (
     content TEXT NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP
-);
-
-CREATE TABLE follows (
-    user_id INT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-    campaign_id INT NOT NULL REFERENCES campaigns (id) ON DELETE CASCADE,
-    PRIMARY KEY (user_id, campaign_id)
 );
 
 CREATE TABLE favorites (
@@ -189,7 +189,7 @@ CREATE TABLE notifications (
     user_id INT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
     message TEXT NOT NULL,
     is_read BOOLEAN NOT NULL DEFAULT FALSE,
-    created_at DATE NOT NULL DEFAULT NOW()
+    created_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE notifications_comments (
@@ -210,6 +210,45 @@ CREATE TABLE notifications_updates (
 CREATE TABLE notifications_reports (
     notification_id INT PRIMARY KEY REFERENCES notifications (id) ON DELETE CASCADE,
     report_id INT NOT NULL REFERENCES reports (id) ON DELETE CASCADE
+);
+
+CREATE TABLE notifications_manager_requests (
+    notification_id INT PRIMARY KEY REFERENCES notifications (id) ON DELETE CASCADE,
+    campaign_id INT NOT NULL REFERENCES campaigns (id) ON DELETE CASCADE,
+    requester_id INT NOT NULL REFERENCES users (id) ON DELETE CASCADE
+);
+
+CREATE TABLE notifications_manager_changes (
+    notification_id INT PRIMARY KEY REFERENCES notifications (id) ON DELETE CASCADE,
+    campaign_id INT NOT NULL REFERENCES campaigns (id) ON DELETE CASCADE
+);
+
+CREATE TABLE notifications_campaign_deletions (
+    notification_id INT PRIMARY KEY REFERENCES notifications (id) ON DELETE CASCADE,
+    campaign_id INT NOT NULL REFERENCES campaigns (id) ON DELETE CASCADE
+);
+
+CREATE TABLE notifications_bans (
+    notification_id INT PRIMARY KEY REFERENCES notifications (id) ON DELETE CASCADE,
+    is_banned BOOLEAN NOT NULL
+);
+
+CREATE TABLE notifications_campaign_status (
+    notification_id INT PRIMARY KEY REFERENCES notifications (id) ON DELETE CASCADE,
+    campaign_id INT NOT NULL REFERENCES campaigns (id) ON DELETE CASCADE,
+    new_status TEXT NOT NULL
+);
+
+CREATE TABLE notifications_manager_responses (
+    notification_id INT PRIMARY KEY REFERENCES notifications (id) ON DELETE CASCADE,
+    campaign_id INT NOT NULL REFERENCES campaigns (id) ON DELETE CASCADE,
+    is_accepted BOOLEAN NOT NULL
+);
+
+CREATE TABLE password_reset_tokens (
+    email TEXT PRIMARY KEY,
+    token TEXT NOT NULL,
+    created_at TIMESTAMP
 );
 
 --
@@ -329,82 +368,6 @@ CREATE TRIGGER trg_notify_on_comment
 AFTER INSERT ON comments FOR EACH ROW
 EXECUTE FUNCTION notify_campaign_managers_on_comment();
 
--- notify_campaign_managers_on_contribution trigger/function pair
-CREATE OR REPLACE FUNCTION notify_campaign_managers_on_contribution()
-RETURNS TRIGGER AS $BODY$
-DECLARE
-  campaign_title TEXT;
-BEGIN
-  SELECT title INTO campaign_title
-  FROM campaigns
-  WHERE id = NEW.campaign_id;
-
-  WITH inserted AS (
-    INSERT INTO notifications (user_id, message)
-    SELECT
-      cm.user_id,
-      format('"%s" received a new contribution!', COALESCE(campaign_title, 'Campaign'))
-    FROM campaign_managers cm
-    WHERE cm.campaign_id = NEW.campaign_id
-    RETURNING id
-  )
-  INSERT INTO notifications_contributions (notification_id, contribution_id)
-  SELECT id, NEW.id
-  FROM inserted;
-
-  RETURN NEW;
-END;
-$BODY$ LANGUAGE plpgsql;
-
-CREATE TRIGGER trg_notify_on_contribution
-AFTER INSERT ON contributions FOR EACH ROW
-EXECUTE FUNCTION notify_campaign_managers_on_contribution();
-
--- notify_admins_on_report trigger/function pair
-CREATE OR REPLACE FUNCTION notify_admins_on_report() RETURNS TRIGGER AS $BODY$
-BEGIN
-  WITH inserted AS (
-    INSERT INTO notifications (user_id, message)
-    SELECT id, 'A new report has been filed and requires review.'
-    FROM users
-    WHERE is_admin = TRUE
-    RETURNING id
-  )
-  INSERT INTO notifications_reports (notification_id, report_id)
-  SELECT id, NEW.id
-  FROM inserted;
-
-  RETURN NEW;
-END;
-$BODY$ LANGUAGE plpgsql;
-
-CREATE TRIGGER trg_notify_admin_on_report
-AFTER INSERT ON reports FOR EACH ROW
-EXECUTE FUNCTION notify_admins_on_report();
-
--- notify_reporter_on_status_change trigger/function pair
-CREATE OR REPLACE FUNCTION notify_reporter_on_status_change() RETURNS TRIGGER AS $BODY$
-DECLARE
-  msg TEXT;
-  notif_id INT;
-BEGIN
-  IF OLD.status <> NEW.status THEN
-    msg := 'Your report status has been updated to ' || NEW.status;
-    INSERT INTO notifications (user_id, message)
-    VALUES (OLD.reporter_id, msg)
-    RETURNING id INTO notif_id;
-
-    INSERT INTO notifications_reports (notification_id, report_id)
-    VALUES (notif_id, NEW.id);
-  END IF;
-  RETURN NEW;
-END;
-$BODY$ LANGUAGE plpgsql;
-
-CREATE TRIGGER trg_notify_reporter_status_change
-AFTER UPDATE ON reports FOR EACH ROW
-EXECUTE FUNCTION notify_reporter_on_status_change();
-
 -- anonymize_deleted_user trigger/function pair
 CREATE
 OR REPLACE FUNCTION anonymize_deleted_user() RETURNS TRIGGER AS $BODY$
@@ -426,33 +389,23 @@ EXECUTE FUNCTION anonymize_deleted_user();
 CREATE OR REPLACE FUNCTION prevent_campaign_change_if_contributed()
 RETURNS TRIGGER AS $BODY$
 BEGIN
-  IF EXISTS (SELECT 1 FROM contributions WHERE campaign_id = OLD.id) THEN
-    IF TG_OP = 'UPDATE' AND (
-         (NEW.goal_amount IS DISTINCT FROM OLD.goal_amount)
-      OR (NEW.deadline IS DISTINCT FROM OLD.deadline)
-    ) THEN
+  IF COALESCE(OLD.raised_amount, 0) > 0 AND TG_OP = 'UPDATE' THEN
+    IF (NEW.goal_amount IS DISTINCT FROM OLD.goal_amount)
+       OR (NEW.deadline IS DISTINCT FROM OLD.deadline) THEN
       RAISE EXCEPTION 'Cannot change goal_amount or deadline: campaign already has contributions';
-    ELSIF TG_OP = 'DELETE' THEN
+    END IF;
+
+    IF (OLD.is_deleted = FALSE AND NEW.is_deleted = TRUE) THEN
       RAISE EXCEPTION 'Cannot delete campaign: campaign already has contributions';
     END IF;
   END IF;
 
-  -- Simplified return
-  IF TG_OP = 'DELETE' THEN
-    RETURN OLD;
-  ELSE
-    RETURN NEW;
-  END IF;
+  RETURN NEW;
 END;
 $BODY$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trg_prevent_edit_after_contribution
-BEFORE UPDATE ON campaigns
-FOR EACH ROW
-EXECUTE FUNCTION prevent_campaign_change_if_contributed();
-
-CREATE TRIGGER trg_prevent_delete_after_contribution
-BEFORE DELETE ON campaigns
+BEFORE UPDATE OF goal_amount, deadline, is_deleted ON campaigns
 FOR EACH ROW
 EXECUTE FUNCTION prevent_campaign_change_if_contributed();
 
@@ -620,82 +573,189 @@ ON campaign_updates USING GIN (search_vector);
 
 SET search_path TO lbaw2515;
 
-INSERT INTO media (is_video, relative_path)
-VALUES
-(false, 'uploads/profile1.jpg'),
-(false, 'uploads/profile2.jpg'),
-(true, 'uploads/campaign1.mp4'),
-(false, 'uploads/campaign2.jpg'),
-(false, 'uploads/update1.jpg');
+--
+-- POPULATE / SEED DATA
+--
 
-INSERT INTO users (name, username, email, hashed_password, profile_picture, is_admin)
-VALUES
-('Alice Santos', 'alice', 'alice@example.com', '$2y$12$wPsrl2bhNLDKqoA2hKd71u0DrQB3LA2LmDAwr9J/cDz5/E/mpG3h6', 1, TRUE), -- password hashed using Hash:make('password')
-('Bruno Costa', 'bruno', 'bruno@example.com', '$2y$12$wPsrl2bhNLDKqoA2hKd71u0DrQB3LA2LmDAwr9J/cDz5/E/mpG3h6', 2, FALSE), -- password hashed using Hash:make('password')
-('Carla Ribeiro', 'carla', 'carla@example.com', '$2y$12$wPsrl2bhNLDKqoA2hKd71u0DrQB3LA2LmDAwr9J/cDz5/E/mpG3h6', NULL, FALSE), -- password hashed using Hash:make('password')
-('David Lima', 'david', 'david@example.com', '$2y$12$wPsrl2bhNLDKqoA2hKd71u0DrQB3LA2LmDAwr9J/cDz5/E/mpG3h6', NULL, FALSE), -- password hashed using Hash:make('password')
-('Eva Torres', 'eva', 'eva@example.com', '$2y$12$wPsrl2bhNLDKqoA2hKd71u0DrQB3LA2LmDAwr9J/cDz5/E/mpG3h6', NULL, FALSE); -- password hashed using Hash:make('password')
+-- 1. MEDIA
+-- We need a pool of images for profiles and campaigns.
+INSERT INTO media (is_video, relative_path) VALUES
+    -- User Profiles (IDs 1-15)
+    (FALSE, '/uploads_profile_media/default.jpg'), (FALSE, '/uploads_profile_media/admin.png'),
+    (FALSE, '/uploads_profile_media/alice.jpg'), (FALSE, '/uploads_profile_media/bob.jpg'),
+    (FALSE, '/uploads_profile_media/charlie.jpg'), (FALSE, '/uploads_profile_media/diana.jpg'),
+    (FALSE, '/uploads_profile_media/evan.jpg'), (FALSE, '/uploads_profile_media/fiona.jpg'),
+    (FALSE, '/uploads_profile_media/george.jpg'), (FALSE, '/uploads_profile_media/hannah.jpg'),
+    (FALSE, '/uploads_profile_media/ian.jpg'), (FALSE, '/uploads_profile_media/julia.jpg'),
+    (FALSE, '/uploads_profile_media/kevin.jpg'), (FALSE, '/uploads_profile_media/liam.jpg'),
+    (FALSE, '/uploads_profile_media/victor.jpg'),
+    -- Campaign Media (IDs 16-35)
+    (FALSE, '/uploads_campaign_media/ecophone.webp'), (TRUE, '/uploads_campaign_media/ecophone_demo.mp4'),
+    (FALSE, '/uploads_campaign_media/garden.jpg'), (FALSE, '/uploads_campaign_media/garden_plan.jpg'),
+    (FALSE, '/uploads_campaign_media/album.jpg'), (FALSE, '/uploads_campaign_media/scam.jpg'),
+    (FALSE, '/uploads_campaign_media/medical.jpg'), (FALSE, '/uploads_campaign_media/game.jpg'),
+    (TRUE, '/uploads_campaign_media/game_trailer.mp4'), (FALSE, '/uploads_campaign_media/school.jpg'),
+    (FALSE, '/uploads_campaign_media/solar_watch.jpg'), (FALSE, '/uploads_campaign_media/documentary.jpg'),
+    (FALSE, '/uploads_campaign_media/marathon.jpg'), (FALSE, '/uploads_campaign_media/theater.jpg'),
+    (FALSE, '/uploads_campaign_media/foodtruck.jpg'), (FALSE, '/uploads_campaign_media/sculpture.jpg'),
+    (FALSE, '/uploads_campaign_media/vr_headset.jpg'), (FALSE, '/uploads_campaign_media/cat_shelter.jpg'),
+    (FALSE, '/uploads_campaign_media/book.jpg'), (FALSE, '/uploads_campaign_media/robot.jpg');
 
-INSERT INTO categories (name)
-VALUES
-('Educação'),
-('Tecnologia'),
-('Ambiente');
+-- 2. USERS
+INSERT INTO users (name, username, email, hashed_password, profile_picture, is_admin, is_banned) VALUES
+    ('System Admin', 'admin', 'admin@fundly.local', '$2y$12$wPsrl2bhNLDKqoA2hKd71u0DrQB3LA2LmDAwr9J/cDz5/E/mpG3h6', 2, TRUE, FALSE), -- 1
+    ('Alice Creator', 'alice_c', 'alice@example.com', '$2y$12$wPsrl2bhNLDKqoA2hKd71u0DrQB3LA2LmDAwr9J/cDz5/E/mpG3h6', 3, FALSE, FALSE), -- 2
+    ('Bob Builder', 'bob_b', 'bob@example.com', '$2y$12$wPsrl2bhNLDKqoA2hKd71u0DrQB3LA2LmDAwr9J/cDz5/E/mpG3h6', 4, FALSE, FALSE), -- 3
+    ('Charlie Chef', 'chef_charlie', 'charlie@example.com', '$2y$12$wPsrl2bhNLDKqoA2hKd71u0DrQB3LA2LmDAwr9J/cDz5/E/mpG3h6', 5, FALSE, FALSE), -- 4
+    ('Diana Doc', 'dr_diana', 'diana@example.com', '$2y$12$wPsrl2bhNLDKqoA2hKd71u0DrQB3LA2LmDAwr9J/cDz5/E/mpG3h6', 6, FALSE, FALSE), -- 5
+    ('Evan Artist', 'evan_art', 'evan@example.com', '$2y$12$wPsrl2bhNLDKqoA2hKd71u0DrQB3LA2LmDAwr9J/cDz5/E/mpG3h6', 7, FALSE, FALSE), -- 6
+    ('Fiona Farmer', 'fiona_f', 'fiona@example.com', '$2y$12$wPsrl2bhNLDKqoA2hKd71u0DrQB3LA2LmDAwr9J/cDz5/E/mpG3h6', 8, FALSE, FALSE), -- 7
+    ('George Gamer', 'george_g', 'george@example.com', '$2y$12$wPsrl2bhNLDKqoA2hKd71u0DrQB3LA2LmDAwr9J/cDz5/E/mpG3h6', 9, FALSE, FALSE), -- 8
+    ('Hannah Helper', 'hannah_h', 'hannah@example.com', '$2y$12$wPsrl2bhNLDKqoA2hKd71u0DrQB3LA2LmDAwr9J/cDz5/E/mpG3h6', 10, FALSE, FALSE),-- 9
+    ('Ian Investor', 'ian_i', 'ian@example.com', '$2y$12$wPsrl2bhNLDKqoA2hKd71u0DrQB3LA2LmDAwr9J/cDz5/E/mpG3h6', 11, FALSE, FALSE),-- 10
+    ('Julia Journo', 'julia_j', 'julia@example.com', '$2y$12$wPsrl2bhNLDKqoA2hKd71u0DrQB3LA2LmDAwr9J/cDz5/E/mpG3h6', 12, FALSE, FALSE),-- 11
+    ('Kevin Kid', 'kevin_k', 'kevin@example.com', '$2y$12$wPsrl2bhNLDKqoA2hKd71u0DrQB3LA2LmDAwr9J/cDz5/E/mpG3h6', 13, FALSE, FALSE),-- 12
+    ('Liam Lawyer', 'liam_l', 'liam@example.com', '$2y$12$wPsrl2bhNLDKqoA2hKd71u0DrQB3LA2LmDAwr9J/cDz5/E/mpG3h6', 14, FALSE, FALSE),-- 13
+    ('Maria Music', 'maria_m', 'maria@example.com', '$2y$12$wPsrl2bhNLDKqoA2hKd71u0DrQB3LA2LmDAwr9J/cDz5/E/mpG3h6', 1, FALSE, FALSE), -- 14
+    ('Victor Villain', 'vic_scam', 'victor@example.com', '$2y$12$wPsrl2bhNLDKqoA2hKd71u0DrQB3LA2LmDAwr9J/cDz5/E/mpG3h6', 15, FALSE, TRUE); -- 15
 
-INSERT INTO campaigns (creator_id, category_id, title, description, goal_amount, deadline)
-VALUES
-(1, 1, 'Apoia a Educação Infantil', 'Campanha para comprar materiais escolares para crianças carenciadas.', 5000, '2025-12-31'),
-(2, 2, 'Smart Sensor para Casas', 'Criação de um sensor inteligente para automação residencial.', 10000, '2025-11-30'),
-(3, 3, 'Plantar 1000 Árvores', 'Reflorestação de zonas afetadas por incêndios.', 8000, '2025-12-15'),
-(4, 2, 'Robô Educacional', 'Desenvolver um robô que ensina programação a crianças.', 12000, '2026-01-31'),
-(5, 3, 'Limpeza de Praias', 'Projeto de voluntariado para recolha de lixo nas praias.', 3000, '2025-12-01');
+-- 3. CATEGORIES
+INSERT INTO categories (name) VALUES
+    ('Technology'), ('Community'), ('Art & Creative'), ('Games'), 
+    ('Medical & Emergency'), ('Education'), ('Environment'), ('Music');
 
-INSERT INTO campaign_managers (campaign_id, user_id, is_creator)
-VALUES
-(1, 1, TRUE),
-(2, 2, TRUE),
-(3, 3, TRUE),
-(4, 4, TRUE),
-(5, 5, TRUE),
-(1, 2, FALSE),
-(3, 4, FALSE),
-(5, 1, FALSE);
+-- 4. CAMPAIGNS
+-- Note: raised_amount defaults to 0. It will be auto-calculated by triggers when we add contributions.
+INSERT INTO campaigns (creator_id, category_id, title, description, goal_amount, deadline, status, created_at) VALUES
+    -- 1. Active Tech (Alice)
+    (2, 1, 'The EcoPhone 2025', 'Sustainable smartphone made from recycled plastic.', 50000.00, NOW() + INTERVAL '30 days', 'active', NOW() - INTERVAL '5 days'),
+    -- 2. Active Community (Bob) - Will be completed by contributions
+    (3, 2, 'Downtown Community Garden', 'Green space for the city.', 5000.00, NOW() + INTERVAL '10 days', 'active', NOW() - INTERVAL '10 days'),
+    -- 3. Canceled Music (Maria)
+    (14, 8, 'My Debut Jazz Album', 'Recording my first studio album.', 8000.00, NOW() - INTERVAL '1 day', 'canceled', NOW() - INTERVAL '30 days'),
+    -- 4. Suspended/Scam (Victor)
+    (15, 1, 'Quantum Energy Generator', 'Infinite free energy for your home.', 100000.00, NOW() + INTERVAL '60 days', 'suspended', NOW() - INTERVAL '2 days'),
+    -- 5. Active Medical (Diana)
+    (5, 5, 'Surgery for Rex the Dog', 'Emergency vet bills for our mascot.', 2500.00, NOW() + INTERVAL '5 days', 'active', NOW() - INTERVAL '1 day'),
+    -- 6. Active Game (George)
+    (8, 4, 'Pixel Knights RPG', 'A retro style RPG with modern mechanics.', 15000.00, NOW() + INTERVAL '45 days', 'active', NOW() - INTERVAL '15 days'),
+    -- 7. Active Education (Hannah)
+    (9, 6, 'Books for Lincoln High', 'Replacing library books destroyed by flood.', 3000.00, NOW() + INTERVAL '20 days', 'active', NOW() - INTERVAL '8 days'),
+    -- 8. Active Tech (Evan)
+    (6, 1, 'Solar Powered Smartwatch', 'Never charge your watch again.', 20000.00, NOW() + INTERVAL '40 days', 'active', NOW() - INTERVAL '12 days'),
+    -- 9. Completed Film (Julia) - Will be completed by contributions
+    (11, 3, 'The Last Glacier', 'A documentary about climate change.', 12000.00, NOW() + INTERVAL '15 days', 'active', NOW() - INTERVAL '20 days'),
+    -- 10. Active Sport (Kevin)
+    (12, 2, 'City Marathon Sponsor', 'Funding water stations for the marathon.', 1000.00, NOW() + INTERVAL '5 days', 'active', NOW() - INTERVAL '3 days'),
+    -- 11. Canceled Theater (Diana)
+    (5, 3, 'Community Theater: Hamlet', 'Production costs for summer play.', 5000.00, NOW() - INTERVAL '5 days', 'canceled', NOW() - INTERVAL '40 days'),
+    -- 12. Active Food (Charlie)
+    (4, 2, 'Organic Food Truck', 'Bringing healthy food to the business district.', 35000.00, NOW() + INTERVAL '50 days', 'active', NOW() - INTERVAL '5 days'),
+    -- 13. Active Art (Evan)
+    (6, 3, 'Giant Metal Sculpture', 'Art for the central park.', 40000.00, NOW() + INTERVAL '90 days', 'active', NOW() - INTERVAL '1 day'),
+    -- 14. Active VR (Alice)
+    (2, 1, 'VR Headset for Schools', 'Affordable VR for education.', 10000.00, NOW() + INTERVAL '25 days', 'active', NOW() - INTERVAL '10 days'),
+    -- 15. Active Animal (Fiona)
+    (7, 7, 'Winter Cat Shelter', 'Building insulated homes for stray cats.', 1500.00, NOW() + INTERVAL '10 days', 'active', NOW() - INTERVAL '4 days');
 
-INSERT INTO campaign_media (campaign_id, media_id, display_order)
-VALUES
-(1, 3, 1),
-(2, 4, 1),
-(3, 5, 1);
+-- 5. CAMPAIGN MEDIA
+-- Constraint: Every campaign must have at least one media item.
+INSERT INTO campaign_media (campaign_id, media_id, display_order) VALUES
+    (1, 16, 0), (1, 17, 1), -- EcoPhone
+    (2, 18, 0), (2, 19, 1), -- Garden
+    (3, 20, 0),             -- Album
+    (4, 21, 0),             -- Scam
+    (5, 22, 0),             -- Medical
+    (6, 23, 0), (6, 24, 1), -- Game
+    (7, 25, 0),             -- School
+    (8, 26, 0),             -- Watch
+    (9, 27, 0),             -- Documentary
+    (10, 28, 0),            -- Marathon
+    (11, 29, 0),            -- Theater
+    (12, 30, 0),            -- Food Truck
+    (13, 31, 0),            -- Sculpture
+    (14, 32, 0),            -- VR
+    (15, 33, 0);            -- Cat Shelter
 
-INSERT INTO contributions (campaign_id, user_id, amount, is_anonymous)
-VALUES
-(1, 5, 20.00, FALSE),
-(1, 3, 10.00, TRUE),
-(2, 4, 50.00, FALSE),
-(3, 2, 100.00, FALSE),
-(4, 1, 25.00, FALSE);
+-- 6. CAMPAIGN MANAGERS
+INSERT INTO campaign_managers (campaign_id, user_id, is_creator) VALUES
+    (1, 2, TRUE), (1, 3, FALSE), -- Alice & Bob (EcoPhone)
+    (2, 3, TRUE),                -- Bob (Garden)
+    (3, 14, TRUE),               -- Maria (Album)
+    (4, 15, TRUE),               -- Victor (Scam)
+    (5, 5, TRUE),                -- Diana (Medical)
+    (6, 8, TRUE), (6, 9, FALSE), -- George & Hannah (Game)
+    (7, 9, TRUE),                -- Hannah (School)
+    (8, 6, TRUE),                -- Evan (Watch)
+    (9, 11, TRUE),               -- Julia (Docu)
+    (10, 12, TRUE),              -- Kevin (Marathon)
+    (11, 5, TRUE),               -- Diana (Theater)
+    (12, 4, TRUE),               -- Charlie (Food Truck)
+    (13, 6, TRUE),               -- Evan (Sculpture)
+    (14, 2, TRUE),               -- Alice (VR)
+    (15, 7, TRUE);               -- Fiona (Cats)
 
-INSERT INTO refunds (refund_amount, user_id, contribution_id)
-VALUES
-(15.00, 2, 4),
-(25.00, 3, 5);
+-- 7. CAMPAIGN UPDATES
+INSERT INTO campaign_updates (campaign_id, manager_id, message, created_at) VALUES
+    (1, 1, 'First prototype is printed!', NOW() - INTERVAL '3 days'),
+    (2, 3, 'City permit approved.', NOW() - INTERVAL '8 days'),
+    (4, 5, 'Guaranteed 200% returns!', NOW() - INTERVAL '1 day'),
+    (6, 7, 'New character art revealed.', NOW() - INTERVAL '10 days'),
+    (9, 11, 'Filming in Iceland completed.', NOW() - INTERVAL '5 days');
 
-INSERT INTO comments (campaign_id, user_id, content, created_at, updated_at)
-VALUES
-(1, 2, 'Excelente iniciativa!', '2025-10-01 12:00:00', NULL),
-(3, 5, 'Mal posso esperar para ajudar nesta causa.', '2025-10-03 12:04:08', '2025-10-04 17:06:07'),
-(2, 4, 'Muito interessante o projeto!','2025-10-08 09:00:00', NULL);
+-- 8. CONTRIBUTIONS
+-- These inserts will fire 'trg_update_raised_amount' and 'complete_campaign_if_goal_met'.
+INSERT INTO contributions (campaign_id, user_id, amount, is_anonymous) VALUES
+    -- EcoPhone (Active)
+    (1, 10, 500.00, FALSE), (1, 11, 1200.00, FALSE), (1, 13, 50.00, TRUE),
+    
+    -- Garden (Goal 5000) - Let's COMPLETE this one
+    (2, 10, 1000.00, FALSE), (2, 13, 4000.00, FALSE), -- This triggers completion status
+    
+    -- Medical (Rex the Dog)
+    (5, 2, 50.00, FALSE), (5, 3, 50.00, FALSE), (5, 4, 100.00, FALSE),
+    (5, 6, 20.00, TRUE), (5, 8, 200.00, FALSE),
+    
+    -- Game (Pixel Knights)
+    (6, 10, 5000.00, FALSE), (6, 12, 25.00, TRUE),
+    
+    -- Documentary (Goal 12000) - Let's COMPLETE this one too
+    (9, 10, 10000.00, FALSE), (9, 13, 2000.00, FALSE), -- This triggers completion status
+    
+    -- Marathon
+    (10, 2, 100.00, FALSE),
+    
+    -- Food Truck
+    (12, 11, 1500.00, FALSE),
+    
+    -- Cat Shelter
+    (15, 12, 20.00, TRUE), (15, 14, 50.00, FALSE);
 
-INSERT INTO follows (user_id, campaign_id)
-VALUES
-(2, 1),
-(3, 3);
+-- 9. REFUNDS
+    INSERT INTO contributions (campaign_id, user_id, amount) VALUES (3, 10, 500.00); -- Late donation to canceled campaign
+    INSERT INTO refunds (refund_amount, user_id, contribution_id) VALUES (500.00, 10, currval('contributions_id_seq'));
 
-INSERT INTO favorites (user_id, campaign_id)
-VALUES
-(1, 2),
-(5, 1);
+-- 10. COMMENTS
+INSERT INTO comments (campaign_id, user_id, content) VALUES
+    (1, 10, 'Can we see the battery specs?'),
+    (1, 2, 'Posting them in the next update!'),
+    (2, 4, 'Will there be tomatoes?'),
+    (4, 13, 'This looks like a ponzi scheme...'),
+    (5, 8, 'Get well soon Rex!'),
+    (6, 2, 'Love the art style.'),
+    (12, 10, 'Do you offer vegan options?'),
+    (15, 11, 'Sending love to the kitties.');
 
-INSERT INTO reports (reporter_id, reported_campaign_id, reported_comment_id, reason)
-VALUES
-(3, 2, NULL, 'Conteúdo enganoso');
+-- 11. FAVORITES
+INSERT INTO favorites (user_id, campaign_id) VALUES
+    (10, 1), (10, 6),
+    (2, 15),
+    (13, 9);
+
+-- 12. REPORTS
+INSERT INTO reports (reporter_id, reported_campaign_id, reported_comment_id, reason, status) VALUES
+    -- Report the Scam
+    (13, 4, NULL, 'Unrealistic financial promises, likely fraud.', 'reviewed'),
+    (10, 4, NULL, 'Same here, looks fake.', 'pending'),
+    -- Report a rude comment (Simulated)
+    (2, NULL, 4, 'User is making accusations without proof.', 'dismissed');

@@ -24,4 +24,37 @@ class CampaignPolicy
     {
         return $user->id === $campaign->creator_id;
     }
+
+    /**
+     * Determine whether the user can manage the campaign team.
+     */
+    public function manageTeam(User $user, Campaign $campaign)
+    {
+        return $user->id === $campaign->creator_id;
+
+    }
+
+    /**
+     * Determine whether the user can create a campaign.
+     */
+    public function create(User $user)
+    {
+        return !$user->is_admin;
+    }
+
+    /**
+     * Determine whether the user can contribute to the campaign.
+     */
+    public function contribute(User $user, Campaign $campaign)
+    {
+        return !$user->is_admin && !$campaign->hasManager($user->id);
+    }
+
+    /**
+     * Determine whether the user can bookmark the campaign.
+     */
+    public function bookmark(User $user, Campaign $campaign)
+    {
+        return !$user->is_admin && !$campaign->hasManager($user->id);
+    }
 }

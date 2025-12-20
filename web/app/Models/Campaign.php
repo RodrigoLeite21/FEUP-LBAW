@@ -27,7 +27,6 @@ class Campaign extends Model
         'updated_at' => 'datetime',
     ];
 
-    // Relationships
     public function creator()
     {
         return $this->belongsTo(User::class, 'creator_id');
@@ -64,13 +63,29 @@ class Campaign extends Model
         return $this->hasMany(Contribution::class);
     }
 
-    public function followers()
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    public function bookmarkedBy()
     {
         return $this->belongsToMany(
             User::class,
-            'follows',
+            'favorites',
             'campaign_id',
             'user_id'
         );
     }
+
+    public function bookmarks()
+    {
+        return $this->bookmarkedBy();
+    }
+
+    public function owner()
+    {
+        return $this->creator();
+    }
+
 }

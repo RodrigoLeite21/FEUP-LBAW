@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,20 +11,12 @@ use Illuminate\Support\Facades\Hash;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
-    // Disable default created_at and updated_at timestamps for this model.
+    // This project manages timestamps manually.
     public $timestamps = false;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * Only these fields may be filled using methods like create() or update().
-     * This protects against mass-assignment vulnerabilities.
-     *
-     * @var list<string>
-     */
+    /** @var list<string> */
     protected $fillable = [
         'name',
         'username',
@@ -36,12 +29,7 @@ class User extends Authenticatable
         'created_at',
     ];
 
-    /**
-     * The attributes that should be hidden when serializing the model
-     * (e.g., to arrays or JSON).
-     *
-     * @var list<string>
-     */
+    /** @var list<string> */
      protected $hidden = [
         'hashed_password',
     ];
@@ -66,10 +54,29 @@ class User extends Authenticatable
         return $this->belongsTo(Media::class, 'profile_picture');
     }
 
-     /**
-     * Override the default password setter.
-     * Hashes the password automatically when it’s set.
-     */
+    public function getProfileImage(): string
+    {
+        if ($this->profilePicture && $this->profilePicture->relative_path) {
+            $path = public_path($this->profilePicture->relative_path);
+            if (file_exists($path)) {
+                return asset($this->profilePicture->relative_path);
+            }
+        }
+        
+        if (file_exists(public_path('uploads_profile_media/default.svg'))) {
+            return asset('uploads_profile_media/default.svg');
+        }
+        if (file_exists(public_path('uploads_profile_media/default.jpg'))) {
+            return asset('uploads_profile_media/default.jpg');
+        }
+        if (file_exists(public_path('uploads_profile_media/default.jpg'))) {
+            return asset('uploads_profile_media/default.jpg');
+        }
+        
+        return asset('uploads_profile_media/default.jpg');
+    }
+
+    /** Hash password automatically when setting "hashed_password". */
     public function setHashedPasswordAttribute($value): void
     {
         $this->attributes['hashed_password'] = Hash::make($value);
@@ -109,19 +116,19 @@ class User extends Authenticatable
         return $campaign->creator_id === $this->id;
     }
 
-    public function followedCampaigns()
+    public function bookmarkedCampaigns()
     {
         return $this->belongsToMany(
             Campaign::class,
-            'follows',
+            'favorites',
             'user_id',
             'campaign_id'
         );
     }
 
-    public function follows(Campaign $campaign): bool
+    public function isBookmarked(Campaign $campaign): bool
     {
-        return $this->followedCampaigns()
+        return $this->bookmarkedCampaigns()
                     ->where('campaign_id', $campaign->id)
                     ->exists();
     }
@@ -134,6 +141,26 @@ class User extends Authenticatable
     public function unreadNotifications()
     {
         return $this->hasMany(Notification::class)->where('is_read', false)->orderBy('created_at', 'desc');
+    }
+
+    public function contributions(): HasMany
+    {
+        return $this->hasMany(Contribution::class)->orderBy('created_at','desc');
+    }
+
+    public function createdActiveCampaigns(): bool
+    {
+        return Campaign::where('creator_id', $this->id)
+                       ->where('status', 'active')
+                       ->exists();
+    }
+
+    public function managesActiveCampaigns(): bool
+    {
+        return $this->managedCampaigns()
+                    ->where('campaigns.status', 'active')
+                    ->where('campaign_managers.is_creator', false)
+                    ->exists();
     }
 
 }

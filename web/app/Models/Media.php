@@ -14,20 +14,11 @@ use Illuminate\Http\UploadedFile;
 use App\Enums\MediaContext;
 class Media extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\MediaFactory> */
     use HasFactory;
 
-    // Disable default created_at and updated_at timestamps for this model.
     public $timestamps = false;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * Only these fields may be filled using methods like create() or update().
-     * This protects against mass-assignment vulnerabilities.
-     *
-     * @var list<string>
-     */
+    /** @var list<string> */
     protected $fillable = [
         'is_video',
         'relative_path',
@@ -62,17 +53,45 @@ class Media extends Authenticatable
         return $this->hasOne(User::class, 'profile_picture');
     }
 
+    public function getUrl(): string
+    {
+        if ($this->relative_path) {
+            $path = public_path($this->relative_path);
+            if (file_exists($path)) {
+                return asset($this->relative_path);
+            }
+        }
+        
+        $folder = 'campaigns';
+        
+        if (file_exists(public_path($folder . '/default.jpg'))) {
+            return asset($folder . '/default.jpg');
+        }
+        if (file_exists(public_path($folder . '/default.jpg'))) {
+            return asset($folder . '/default.jpg');
+        }
+        if (file_exists(public_path($folder . '/default.svg'))) {
+            return asset($folder . '/default.svg');
+        }
+        
+        return asset($folder . '/default.jpg');
+    }
+
     public static function upload(UploadedFile $file, MediaContext $context): self
     {
-        // Validate the file first
         self::validateFile($file, $context);
 
-        return DB::transaction(function () use ($file) {
+        return DB::transaction(function () use ($file, $context) {
             try {
-                $folder = 'uploads';
-                $filename = now()->format('Ymd_His') . '_' . $file->getClientOriginalName();
+                $folder = match($context) {
+                    MediaContext::PROFILE => 'uploads_profile_media',
+                    MediaContext::CAMPAIGN => 'uploads_campaign_media',
+                };
+                
+                $filename = $file->hashName();
+                $path = $folder . '/' . $filename;
 
-                $path = $file->storeAs($folder, $filename, 'public');
+                $file->storeAs($folder, $filename, 'fundly');
 
                 return self::create([
                     'is_video' => str_starts_with($file->getMimeType(), 'video'),
@@ -81,9 +100,8 @@ class Media extends Authenticatable
                 ]);
 
             } catch (\Throwable $e) {
-                // Roll back file if DB transaction fails
-                if (isset($path) && Storage::disk('public')->exists($path)) {
-                    Storage::disk('public')->delete($path);
+                if (isset($path) && \Storage::disk('fundly')->exists($path)) {
+                    \Storage::disk('fundly')->delete($path);
                 }
 
                 throw $e;

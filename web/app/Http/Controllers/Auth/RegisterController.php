@@ -16,9 +16,6 @@ use App\Models\User;
 
 class RegisterController extends Controller
 {
-    /**
-     * Aux functions to create a profile picture
-     */
     private function getInitials(string $name): string
     {
         $words = preg_split('/\s+/', trim($name));
@@ -48,22 +45,17 @@ class RegisterController extends Controller
 
         $img = imagecreatetruecolor($width, $height);
 
-        // background
         $bg = imagecolorallocate($img, $color['r'], $color['g'], $color['b']);
         imagefill($img, 0, 0, $bg);
 
-        // text color (white)
         $white = imagecolorallocate($img, 255, 255, 255);
 
-        // Use a TTF font — place one in /storage/app/fonts/
         $fontPath = storage_path('app/private/fonts/Inter-Bold.ttf');
 
-        // Text bounding box
         $bbox = imagettfbbox($fontSize, 0, $fontPath, $initials);
         $textWidth = $bbox[2] - $bbox[0];
         $textHeight = $bbox[1] - $bbox[7];
 
-        // Center text
         $x = ($width - $textWidth) / 2;
         $y = ($height + $textHeight) / 2;
 
@@ -80,31 +72,16 @@ class RegisterController extends Controller
 
 
 
-    /**
-     * Show the user registration form.
-     */
     public function showRegistrationForm(): View
     {
-        // Render the registration view.
         return view('auth.register');
     }
 
-    /**
-     * Handle a new user registration request.
-     *
-     * This method:
-     * - Validates the registration input data.
-     * - Creates a new user with a hashed password.
-     * - Logs the user in automatically after registration.
-     * - Regenerates the session to prevent fixation attacks.
-     * - Redirects the user to the cards page with a success message.
-     */
     public function register(Request $request)
     {
         DB::beginTransaction();
 
         try {
-            // Validate registration input.
             $mediaId = null;
 
             $request->validate([
@@ -132,7 +109,6 @@ class RegisterController extends Controller
                 $media = Media::upload($file, MediaContext::PROFILE);
                 $mediaId = $media->id;
             }
-            // Create the new user.
             User::create([
                 'name' => $request->name,
                 'email' => $request->email,
@@ -147,19 +123,15 @@ class RegisterController extends Controller
             error_log($e->getMessage());
             throw $e;
         } catch (\Exception $e) {
-            // Rollback database changes
             DB::rollBack();
             error_log($e->getMessage());
-            // Re-throw or return an error
             return redirect()->back()
                 ->withErrors(['register_error' => 'Registration failed, please try again.']);
         }
 
-        // Attempt login for the newly registered user.
         $credentials = $request->only('email', 'password');
         Auth::attempt($credentials);
 
-        // Regenerate session for security (protection against session fixation).
         $request->session()->regenerate();
 
         return redirect()->route('home')

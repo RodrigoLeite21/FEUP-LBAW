@@ -9,12 +9,11 @@
         </div>
         @csrf
         <div class="w-full flex flex-col gap-1">
-            <label class="text-sm font-semibold" for="email">E-mail</label>
-            <input class="w-full border-b border-gray-400 py-1.5 outline-none bg-gray-100 rounded-t pl-2" id="email"
-                name="email" type="email" value="{{ old('email') }}" required autofocus inputmode="email"
-                autocomplete="email">
-            @error('email')
-                <span id="email-error" class="text-xs font-medium text-red-600" role="alert" role="alert">
+            <label class="text-sm font-semibold" for="account">E-mail or Username</label>
+            <input class="w-full border-b border-gray-400 py-1.5 outline-none bg-gray-100 rounded-t pl-2" id="account"
+                name="account" type="text" value="{{ old('account') }}" required autofocus autocomplete="username">
+            @error('account')
+                <span id="account-error" class="text-xs font-medium text-red-600" role="alert">
                     {{ $message }}
                 </span>
             @enderror
@@ -37,7 +36,6 @@
                 <svg data-icon="hide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                     class="lucide lucide-eye-icon lucide-eye w-5 h-5 inline" style="display: none;">
-
                     <path
                         d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
                     <circle cx="12" cy="12" r="3" />
@@ -58,6 +56,11 @@
             Remember me
         </label>
 
+        <div class="w-full flex justify-end">
+            <a href="{{ route('password.request') }}" class="text-sm text-green-700 hover:underline">
+                Forgot your password?
+            </a>
+        </div>
 
         <button
             class="w-full h-10 flex items-center justify-center text-sm font-bold bg-green-700 text-white rounded-lg hover:cursor-pointer hover:bg-green-800 transition-colors"

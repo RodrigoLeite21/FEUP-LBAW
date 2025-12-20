@@ -1,87 +1,219 @@
 document.addEventListener('DOMContentLoaded', () => {
     const track = document.getElementById('carousel-track');
-    if (!track) {
+    if (track) {
+        const slides = Array.from(track.children);
+        const prevButton = document.getElementById('prev');
+        const nextButton = document.getElementById('next');
+        let currentIndex = 0;
+
+        function updateCarousel() {
+            const offset = -currentIndex * 100;
+            track.style.transform = `translateX(${offset}%)`;
+        }
+
+        if (prevButton && nextButton && slides.length > 1) {
+            prevButton.addEventListener('click', () => {
+                currentIndex = (currentIndex - 1 + slides.length) % slides.length;
+                updateCarousel();
+            });
+
+            nextButton.addEventListener('click', () => {
+                currentIndex = (currentIndex + 1) % slides.length;
+                updateCarousel();
+            });
+        }
+    }
+
+    function sortModalContributions() {
+        const list = document.getElementById('contributions-list-modal');
+        if (!list) return;
+
+        const mode = document.getElementById('modal-sort')?.value || 'newest';
+        const items = Array.from(list.querySelectorAll('.contribution-item-modal'));
+
+        items.forEach((it, idx) => {
+            if (typeof it.dataset.originalIndex === 'undefined' || it.dataset.originalIndex === '') {
+                it.dataset.originalIndex = idx;
+            }
+        });
+
+        items.sort((a, b) => {
+            if (mode === 'newest') {
+                const ta = Date.parse(a.dataset.createdAt || a.getAttribute('data-created-at')) || 0;
+                const tb = Date.parse(b.dataset.createdAt || b.getAttribute('data-created-at')) || 0;
+                if (tb !== ta) return tb - ta;
+            } else if (mode === 'highest') {
+                const va = parseFloat(a.dataset.amount || a.getAttribute('data-amount')) || 0;
+                const vb = parseFloat(b.dataset.amount || b.getAttribute('data-amount')) || 0;
+                if (vb !== va) return vb - va;
+            }
+            return (parseInt(a.dataset.originalIndex, 10) || 0) - (parseInt(b.dataset.originalIndex, 10) || 0);
+        });
+
+        const frag = document.createDocumentFragment();
+        items.forEach(it => frag.appendChild(it));
+        list.appendChild(frag);
+    }
+
+    const modalSortEl = document.getElementById('modal-sort');
+    if (modalSortEl) {
+        modalSortEl.addEventListener('change', sortModalContributions);
+        modalSortEl.addEventListener('input', sortModalContributions);
+    }
+
+    document.addEventListener('click', (e) => {
+        if (e.target && e.target.getAttribute('onclick')?.includes("openModal('contributions-modal')")) {
+            setTimeout(() => {
+                sortModalContributions();
+                const list = document.getElementById('contributions-list-modal');
+                if (list) {
+                    list.classList.remove('overflow-hidden');
+                    list.classList.add('overflow-y-auto');
+                    list.style.maxHeight = list.style.maxHeight || '24rem';
+                }
+            }, 50);
+        }
+    });
+});
+
+async function deleteComment(commentId) {
+    const url = `/comments/${commentId}`;
+
+    sendAjaxRequest('DELETE', url, null, function (resp) {
+        if (!resp || resp.success === false) {
+            alert(resp && resp.message ? resp.message : 'Could not delete comment. Please try again.');
+            return;
+        }
+
+        const commentElement = document.querySelector(`[data-comment-id="${commentId}"]`);
+        if (commentElement) commentElement.remove();
+
+        const countElement = document.getElementById('comment-count');
+        if (countElement) {
+            const text = countElement.textContent.trim();
+            const currentCount = parseInt(text, 10) || 0;
+            const newCount = Math.max(0, currentCount - 1);
+
+            countElement.textContent = `${newCount} ${newCount === 1 ? 'comment' : 'comments'}`;
+        }
+
+        const noCommentsMsg = document.getElementById('no-comments-msg');
+        const list = document.getElementById('comments-list');
+        if (list && list.children.length === 0 && !noCommentsMsg) {
+            const p = document.createElement('p');
+            p.id = 'no-comments-msg';
+            p.className = 'text-gray-500 py-4';
+            p.textContent = 'No comments yet. Be the first to comment!';
+            list.appendChild(p);
+        }
+
+        closeModal(`delete-comment-modal-${commentId}`);
+    });
+}
+
+function editComment(commentId) {
+    const commentElement = document.querySelector(`[data-comment-id="${commentId}"]`);
+    if (!commentElement) return;
+
+    const contentElement = commentElement.querySelector('.comment-content');
+    const form = commentElement.querySelector('.edit-form');
+
+    if (contentElement && form) {
+        contentElement.classList.add('hidden');
+        form.classList.remove('hidden');
+    }
+}
+
+function cancelEdit(commentId) {
+    const commentElement = document.querySelector(`[data-comment-id="${commentId}"]`);
+    if (!commentElement) return;
+
+    const contentElement = commentElement.querySelector('.comment-content');
+    const form = commentElement.querySelector('.edit-form');
+
+    if (contentElement && form) {
+        form.classList.add('hidden');
+        contentElement.classList.remove('hidden');
+    }
+}
+
+async function adminDeleteComment(commentId) {
+    if (!confirm('Are you sure you want to delete this comment?')) {
         return;
     }
 
-    const slides = Array.from(track.children);
-    const nextButton = document.getElementById('next');
-    const prevButton = document.getElementById('prev');
+    const url = `/admin/comments/${commentId}`;
 
-    let i = 0;
-
-    function updatePosition() {
-        track.style.transform = `translateX(-${i * 100}%)`;
-    }
-
-    if (nextButton) {
-        nextButton.addEventListener('click', () => {
-            if (!slides.length) {
-                return;
-            }
-            i = (i + 1) % slides.length;
-            updatePosition();
-        });
-    }
-
-    if (prevButton) {
-        prevButton.addEventListener('click', () => {
-            if (!slides.length) {
-                return;
-            }
-            i = (i - 1 + slides.length) % slides.length;
-            updatePosition();
-        });
-    }
-
-    const seeAllBtn = document.getElementById('see-all');
-    const cList = document.getElementById('contribution-list');
-
-    if (seeAllBtn && cList) {
-        const items = Array.from(cList.querySelectorAll('.contribution-item'));
-
-        function showAll() {
-            cList.classList.remove('overflow-hidden');
-            cList.classList.add('overflow-y-auto');
-
-            items.forEach(it => {
-                it.classList.remove('hidden');
-            });
-
-            seeAllBtn.style.display = 'none';
+    sendAjaxRequest('DELETE', url, null, function (resp) {
+        if (!resp || resp.success === false) {
+            alert(resp && resp.message ? resp.message : 'Could not delete comment. Please try again.');
+            return;
         }
 
-        seeAllBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            showAll();
-        });
-    }
-});
+        const commentElement = document.querySelector(`[data-comment-id="${commentId}"]`);
+        if (commentElement) commentElement.remove();
 
-function openModal(id) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.classList.remove('hidden');
-    el.classList.add('flex');
-    document.body.classList.add('overflow-hidden');
+        const countElement = document.getElementById('comment-count');
+        if (countElement) {
+            const text = countElement.textContent.trim();
+            const currentCount = parseInt(text, 10) || 0;
+            const newCount = Math.max(0, currentCount - 1);
+
+            countElement.textContent = `${newCount} ${newCount === 1 ? 'comment' : 'comments'}`;
+        }
+
+        const noCommentsMsg = document.getElementById('no-comments-msg');
+        const list = document.getElementById('comments-list');
+        if (list && list.children.length === 0 && !noCommentsMsg) {
+            const p = document.createElement('p');
+            p.id = 'no-comments-msg';
+            p.className = 'text-gray-500 py-4';
+            p.textContent = 'No comments yet. Be the first to comment!';
+            list.appendChild(p);
+        }
+    });
 }
 
-function closeModal(id) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.classList.add('hidden');
-    el.classList.remove('flex');
-    document.body.classList.remove('overflow-hidden');
-}
+document.addEventListener('DOMContentLoaded', () => {
+    const commentForm = document.getElementById('comment-form');
+    if (!commentForm) return;
 
-window.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-        document.querySelectorAll('.modal').forEach(function(modal) {
-            if (!modal.classList.contains('hidden')) {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-                document.body.classList.remove('overflow-hidden');
+    commentForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const content = document.getElementById('comment-content').value.trim();
+        if (!content) return;
+
+        const url = new URL(window.location) + '/comments';
+
+        sendAjaxRequest('POST', url, { content: content }, function (resp) {
+            if (!resp || resp.success === false) {
+                alert(resp && resp.message ? resp.message : 'Could not post comment. Please try again.');
+                return;
             }
+
+            const data = resp;
+            console.log(data);
+            const list = document.getElementById('comments-list');
+            const noCommentsMsg = document.getElementById('no-comments-msg');
+            if (noCommentsMsg) noCommentsMsg.remove();
+
+            const newComment = document.createElement('div');
+            newComment.className = 'py-4 relative group';
+            newComment.setAttribute('data-comment-id', data.comment.id);
+            newComment.innerHTML = data.html;
+            list.prepend(newComment);
+
+            const countElement = document.getElementById('comment-count');
+            if (countElement) {
+                const text = countElement.textContent.trim();
+                const currentCount = parseInt(text, 10) || 0;
+                const newCount = currentCount + 1;
+
+                countElement.textContent = `${newCount} ${newCount === 1 ? 'comment' : 'comments'}`;
+            }
+
+            document.getElementById('comment-content').value = '';
         });
-    }
+    });
 });

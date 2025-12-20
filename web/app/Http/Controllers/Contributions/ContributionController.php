@@ -5,20 +5,28 @@ namespace App\Http\Controllers\Contributions;
 use App\Http\Controllers\Controller;
 use App\Models\Campaign;
 use App\Models\Contribution;
+use App\Models\Notification;
+use App\Models\NotificationContribution;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\StoreContributionRequest;
 
 class ContributionController extends Controller
 {
+    public function index()
+    {
+        $contributions = Auth::user()
+            ->contributions()
+            ->with(['campaign', 'refund'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json($contributions);
+    }
+    
     public function create($campaignId)
     {
         $campaign = Campaign::findOrFail($campaignId);
-
-        if ($campaign->hasManager(Auth::id())) {
-            return redirect()
-                ->route('campaigns.show', $campaign->id)
-                ->withErrors(['error' => 'Managers cannot contribute to their own campaign.']);
-        }
+        $this->authorize('contribute', $campaign);
 
         return view('pages.contributions.create', [
             'campaign' => $campaign,
@@ -28,12 +36,7 @@ class ContributionController extends Controller
     public function store(StoreContributionRequest $request, $campaignId)
     {
         $campaign = Campaign::findOrFail($campaignId);
-
-        if ($campaign->hasManager(Auth::id())) {
-            return redirect(route('campaigns.show', $campaign->id))
-                ->withErrors(['error' => 'Managers cannot contribute to their own campaign.'])
-                ->withInput();
-        }
+        $this->authorize('contribute', $campaign);
 
         $remaining = $campaign->goal_amount - $campaign->raised_amount;
         if ($request->amount > $remaining) {
@@ -44,12 +47,35 @@ class ContributionController extends Controller
         }
 
         try {
-            Contribution::create([
-                'campaign_id' => $campaign->id,
-                'user_id' => Auth::id(),
-                'amount' => $request->amount,
+            $contribution = Contribution::create([
+                'campaign_id'  => $campaign->id,
+                'user_id'      => Auth::id(),
+                'amount'       => $request->amount,
                 'is_anonymous' => $request->boolean('is_anonymous'),
             ]);
+
+            $managerIds = $campaign->managers()->pluck('user_id')->map(fn ($v) => (int) $v)->all();
+            $recipientIds = array_values(array_unique(array_merge([$campaign->creator_id], $managerIds)));
+
+            $message = sprintf(
+                'Your campaign "%s" received a new contribution of €%0.2f.',
+                $campaign->title,
+                $contribution->amount
+            );
+
+            foreach ($recipientIds as $userId) {
+                $notification = Notification::create([
+                    'user_id'    => $userId,
+                    'message'    => $message,
+                    'is_read'    => false,
+                    'created_at' => now(),
+                ]);
+
+                NotificationContribution::create([
+                    'notification_id' => $notification->id,
+                    'contribution_id' => $contribution->id,
+                ]);
+            }
 
             return redirect()
                 ->route('campaigns.show', $campaign->id)

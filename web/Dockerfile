@@ -17,6 +17,7 @@ FROM php:8.3-fpm
 # - nginx: web server
 # - libpq-dev: PostgreSQL client libraries (needed for pdo_pgsql)
 # - ca-certificates: enable HTTPS in PHP/cURL
+# - cron: task scheduler for Laravel scheduling
 # Also remove default nginx site to avoid conflicts.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -29,6 +30,7 @@ RUN apt-get update \
        libfreetype6-dev \
        libjpeg62-turbo-dev \
        libpng-dev \
+       cron \
     && docker-php-ext-configure gd \
        --with-freetype \
        --with-jpeg \

@@ -5,20 +5,8 @@
     <h1 class="text-3xl font-bold mb-6">My Profile</h1>
     
     <div class="bg-white border border-gray-300 shadow rounded-lg p-8">
-        <!-- Profile Picture -->
         <div class="flex justify-center mb-6">
-            <div class="w-32 h-32 bg-gray-200 rounded-full overflow-hidden border-4 border-gray-100 shadow-sm flex items-center justify-center">
-                @if($user->profilePicture)
-                    <img src="{{ asset('storage/' . $user->profilePicture->relative_path) }}" class="w-full h-full object-cover" alt="Profile Photo">
-                @else
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                        class="w-16 h-16 text-gray-400">
-                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                        <circle cx="12" cy="7" r="4" />
-                    </svg>
-                @endif
-            </div>
+            @include('partials.avatar', ['user' => $user, 'size' => 'lg', 'class' => 'border-4 border-gray-100 shadow-sm'])
         </div>
 
         <!-- Profile Information -->
@@ -37,13 +25,54 @@
             </div>
         </div>
 
-        <!-- Edit Button -->
-        <div class="flex justify-end mt-6">
+        <div class="flex justify-between items-center mt-6 gap-4">
+            <a href="{{ route('profile.contributions.show') }}"
+               class="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-medium text-sm rounded-lg hover:bg-gray-50 transition-colors shadow-sm">
+                View Contributions
+            </a>
             <a href="{{ route('profile.edit') }}"
                class="px-6 py-2.5 bg-green-800 text-white font-medium text-sm rounded-lg hover:bg-green-900 transition-colors shadow-sm">
                 Edit Profile
             </a>
         </div>
+
+        <div class="mt-6 flex justify-end">
+            @if (auth()->user()->createdActiveCampaigns())
+                <div class="inline-block relative group">
+                    <button onclick="openModal('delete-user-modal-{{ $user->id }}')"
+                        class="px-6 py-2.5 bg-gray-400 text-white text-sm rounded-lg transition-colors cursor-not-allowed" disabled>
+                        Delete Account
+                    </button>
+                    <div class="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity text-[12px] bg-gray-800 text-white px-2 py-1 rounded whitespace-nowrap z-10">
+                        You cannot delete your account while you have active campaigns.
+                    </div>
+                </div>
+            @else
+                <button onclick="openModal('delete-user-modal-{{ $user->id }}')"
+                    class="px-6 py-2.5 bg-red-600 text-white font-medium text-sm rounded-lg hover:bg-red-700 transition-colors shadow-sm">
+                    Delete Account
+                </button>
+            @endif
+        </div>
+
+        <div id="delete-user-modal-{{ $user->id }}" class="modal fixed inset-0 items-center justify-center bg-black/30 backdrop-blur-sm hidden z-50">
+            <div class="bg-white rounded-lg w-full max-w-md p-6 relative shadow-xl ring-1 ring-black/10 mx-4">
+                <button class="absolute top-3 right-3 text-gray-600 text-2xl leading-none"
+                    onclick="closeModal('delete-user-modal-{{ $user->id }}')">&times;</button>
+                <p class="mb-4">Are you sure you want to delete your account?<br>This action cannot be undone.</p>
+                <div class="flex justify-end gap-2">
+                    <button type="button" class="px-4 py-2 bg-gray-500 text-white rounded hover:opacity-90"
+                        onclick="closeModal('delete-user-modal-{{ $user->id }}')">Cancel</button>
+                    <form action="{{ route('profile.destroy', $user) }}" method="POST" class="inline">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit"
+                            class="px-4 py-2 bg-red-600 text-white rounded hover:opacity-90">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
+<script src="{{ asset('js/modal.js') }}" defer></script>
 @endsection

@@ -13,25 +13,31 @@
             <div>
                 <label for="email" class="text-sm font-medium">Email</label>
                 <input id="email" type="email" name="email" value="{{ old('email', $email) }}" required
-                       class="mt-1 block w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                       class="mt-1 block w-full border border-gray-300 rounded px-3 py-2 text-sm"
+                       @error('email') aria-describedby="email-error" @enderror>
                 @error('email')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    <p id="email-error" class="text-sm text-red-600 mt-1" role="alert">{{ $message }}</p>
                 @enderror
             </div>
 
             <div>
                 <label for="password" class="text-sm font-medium">New password</label>
                 <input id="password" type="password" name="password" required
-                       class="mt-1 block w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                       class="mt-1 block w-full border border-gray-300 rounded px-3 py-2 text-sm"
+                       @error('password') aria-describedby="password-error" @enderror>
                 @error('password')
-                    <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+                    <p id="password-error" class="text-sm text-red-600 mt-1" role="alert">{{ $message }}</p>
                 @enderror
             </div>
 
             <div>
                 <label for="password_confirmation" class="text-sm font-medium">Confirm password</label>
                 <input id="password_confirmation" type="password" name="password_confirmation" required
-                       class="mt-1 block w-full border border-gray-300 rounded px-3 py-2 text-sm">
+                       class="mt-1 block w-full border border-gray-300 rounded px-3 py-2 text-sm"
+                       @error('password_confirmation') aria-describedby="password_confirmation-error" @enderror>
+                @error('password_confirmation')
+                    <p id="password_confirmation-error" class="text-sm text-red-600 mt-1" role="alert">{{ $message }}</p>
+                @enderror
             </div>
 
             <button type="submit"

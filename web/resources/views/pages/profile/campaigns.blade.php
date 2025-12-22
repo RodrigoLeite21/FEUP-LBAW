@@ -216,7 +216,7 @@
                                         <form method="POST" action="{{ route('campaigns.updates.store', $campaign) }}">
                                             @csrf
                                             <div class="mb-4">
-                                                <label for="message" class="block text-gray-700 font-bold mb-2"></label>
+                                                <label for="message" type="hidden" class="block text-gray-700 font-bold mb-2">Message</label>
                                                 <textarea id="message" name="message" rows="4"
                                                     placeholder="Write an update for users who bookmarked this campaign..."
                                                     class="w-full p-2 border border-gray-300 rounded" required></textarea>

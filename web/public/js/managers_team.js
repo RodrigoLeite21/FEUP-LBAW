@@ -128,7 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
                          data-profile-url="${u.profile_url ?? ''}">
                          
                          ${u.profile_url 
-                             ? `<img src="${u.profile_url}" class="w-8 h-8 rounded-full object-cover">`
+                             ? `<img src="${u.profile_url}" class="w-8 h-8 rounded-full object-cover" alt="${u.name}">`
                              : `<div class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
                                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"

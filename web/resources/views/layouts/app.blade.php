@@ -74,8 +74,8 @@
                                        focus:outline focus:outline-green-800 text-black focus:shadow"
                                        placeholder="Search for a campaign" />
                                 <button id="searchSubmitButton" type="submit"
-                                        class="hidden items-center hover:scale-105 transition-transform hover:cursor-pointer justify-center h-3 w-6 shadow-xl absolute right-4 z-10">
-                                    <img src="{{ url('/images/enter.png') }}" />
+                                    class="hidden items-center hover:scale-105 transition-transform hover:cursor-pointer justify-center h-3 w-6  shadow-xl absolute right-4 z-10">
+                                    <img src="{{ url('/images/enter.png') }}" alt="Submit Search" />
                                 </button>
                             </form>
                             <button class="lg:hidden flex items-center justify-center w-6 h-6">

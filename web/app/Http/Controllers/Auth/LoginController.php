@@ -47,7 +47,7 @@ class LoginController extends Controller
         $user = User::where('email', $request->input('account'))->orWhere('username', $request->input('account'))->first();
         if ($user && $user->is_banned) {
             return back()
-                ->withErrors(['account' => 'Your account has been banned. Please contact an administrator.'])
+                ->withErrors(['account' => 'Your account has been banned. Please contact support@fundly.com.'])
                 ->onlyInput('account');
         }
 

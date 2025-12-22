@@ -16,7 +16,7 @@
                 placeholder="Search for a campaign" value="{{ old('search', request('search')) }}" />
             <button type="submit" id="searchSubmitButton"
                 class="items-center justify-center hover:scale-105 transition-transform hover:cursor-pointer h-3 w-6 hidden shadow-xl absolute right-4 z-10">
-                <img src="{{ url('/images/enter.png') }}" />
+                <img src="{{ url('/images/enter.png') }}" alt="Submit Search" />
             </button>
         </form>
 

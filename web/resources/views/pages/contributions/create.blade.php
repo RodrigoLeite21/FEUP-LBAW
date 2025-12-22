@@ -125,7 +125,7 @@
                         style="@error('amount') border-color: #ef4444; @enderror" placeholder="0.00" required>
                 </div>
                 @error('amount')
-                    <span class="text-xs text-red-600">{{ $message }}</span>
+                    <span id="amount-error" class="text-xs text-red-600" role="alert">{{ $message }}</span>
                 @enderror
             </div>
 

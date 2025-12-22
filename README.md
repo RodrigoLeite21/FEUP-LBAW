@@ -107,7 +107,7 @@ This stops and removes the database container.
 To test the platform simply pull and run the docker image with 
 
 ```bash
-docker run -d --name lbawYYXX -p 8001:80 gitlab.up.pt:5050/lbaw/lbawYYYY/lbawYYXX
+docker run -d --name lbaw2515 -p 8001:80 gitlab.up.pt:5050/lbaw/lbaw2526/lbaw2515
 ```
 
 This will pull the latest image of our project. If you already had downloaded the image previously make sure to delete it.

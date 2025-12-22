@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'FAQ – Fundly')
+
 @section('content')
 <div class="max-w-4xl mx-auto">
     <h1 class="text-3xl font-bold mb-6">Frequently Asked Questions</h1>

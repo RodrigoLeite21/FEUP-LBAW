@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'My saved campaigns – Fundly')
+
 @section('content')
 <div class="max-w-4xl mx-auto">
     <div class="mb-6">

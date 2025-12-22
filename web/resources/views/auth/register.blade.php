@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Create your account – Fundly')
+
 @section('content')
 
   <form class="w-full flex flex-col max-w-lg gap-4 mx-auto p-6" method="POST" enctype="multipart/form-data"

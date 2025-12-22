@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', $campaign->title . ' – Fundly')
+
 @section('content')
 
     <div class="w-full grid grid-cols-1 lg:grid-cols-3 gap-6">

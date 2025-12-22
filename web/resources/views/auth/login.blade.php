@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Login – Fundly')
+
 @section('content')
     <form method="POST" class="w-full flex flex-col max-w-lg gap-4 mx-auto p-6" action="{{ route('login') }}">
         <div class="flex flex-col gap-1 items-start">

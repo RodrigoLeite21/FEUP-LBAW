@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Reset password – Fundly')
+
 @section('content')
 <div class="w-full flex justify-center mt-10">
     <div class="w-full max-w-md bg-white border border-gray-200 rounded-lg shadow p-6">

@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Find fundraisers – Fundly')
+
 @section('content')
     <div class="w-full flex flex-col gap-4 items-center">
         <h1 class="text-4xl font-bold text-center">Find fundraisers</h1>

@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Administration – Fundly')
+
 @section('content')
 <div class="w-full">
     <h1 class="text-3xl font-bold mb-6">Administration</h1>

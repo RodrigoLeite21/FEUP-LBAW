@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'My profile – Fundly')
+
 @section('content')
 <div class="max-w-2xl mx-auto">
     <h1 class="text-3xl font-bold mb-6">My Profile</h1>

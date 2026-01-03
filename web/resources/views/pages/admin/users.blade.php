@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-section('title', 'Manage users – Fundly')
+@section('title', 'Manage users – Fundly')
 
 @section('content')
 <div class="w-full">
